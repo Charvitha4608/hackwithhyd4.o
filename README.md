@@ -53,3 +53,4 @@ Paste the whole output into the Core session.
 | `backend/` · `frontend/` · `data/` · `scripts/` | FastAPI · Vite React · task maps, voice lines, personas · scripts |
 
 Everything shown about Amma, Nanna and their family is **fictional or simulated**. "DemoBank" is a made-up bank. No real bank names, logos, PINs or personal data.
+
