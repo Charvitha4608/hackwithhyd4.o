@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "last_seen": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Seen"
+    },
+    "line_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Line Id"
+    },
+    "memory_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Memory Ids",
+      "type": "array"
+    },
+    "proof_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Proof Count"
+    },
+    "source": {
+      "enum": [
+        "own",
+        "community",
+        "rule",
+        "family"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "text",
+    "source"
+  ],
+  "title": "Chip",
+  "type": "object"
+}

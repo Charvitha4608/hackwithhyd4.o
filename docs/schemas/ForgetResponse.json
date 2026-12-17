@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "bank_id": {
+      "title": "Bank Id",
+      "type": "string"
+    },
+    "deleted": {
+      "title": "Deleted",
+      "type": "boolean"
+    },
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    }
+  },
+  "required": [
+    "deleted",
+    "bank_id",
+    "document_id"
+  ],
+  "title": "ForgetResponse",
+  "type": "object"
+}

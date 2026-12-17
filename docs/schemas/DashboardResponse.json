@@ -1,0 +1,247 @@
+{
+  "$defs": {
+    "Alert": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "chips": {
+          "items": {
+            "$ref": "#/$defs/Chip"
+          },
+          "title": "Chips",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "stop",
+            "approval",
+            "lost"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "summary_en": {
+          "title": "Summary En",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "at",
+        "summary_en"
+      ],
+      "title": "Alert",
+      "type": "object"
+    },
+    "Chip": {
+      "additionalProperties": false,
+      "properties": {
+        "last_seen": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Seen"
+        },
+        "line_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line Id"
+        },
+        "memory_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Memory Ids",
+          "type": "array"
+        },
+        "proof_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proof Count"
+        },
+        "source": {
+          "enum": [
+            "own",
+            "community",
+            "rule",
+            "family"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "source"
+      ],
+      "title": "Chip",
+      "type": "object"
+    },
+    "SkillRow": {
+      "additionalProperties": false,
+      "properties": {
+        "effective": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Effective",
+          "type": "number"
+        },
+        "kc": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Kc",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "p_known": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "P Known",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kc",
+        "level",
+        "p_known",
+        "effective"
+      ],
+      "title": "SkillRow",
+      "type": "object"
+    },
+    "SlipRow": {
+      "additionalProperties": false,
+      "properties": {
+        "kc": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Kc",
+          "type": "string"
+        },
+        "label_en": {
+          "title": "Label En",
+          "type": "string"
+        },
+        "last_seen": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Seen"
+        },
+        "proof_count": {
+          "minimum": 0,
+          "title": "Proof Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kc",
+        "label_en",
+        "proof_count"
+      ],
+      "title": "SlipRow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "alerts": {
+      "items": {
+        "$ref": "#/$defs/Alert"
+      },
+      "title": "Alerts",
+      "type": "array"
+    },
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "practice": {
+      "additionalProperties": {
+        "enum": [
+          "practice",
+          "ready",
+          "real"
+        ],
+        "type": "string"
+      },
+      "title": "Practice",
+      "type": "object"
+    },
+    "sim_now": {
+      "format": "date-time",
+      "title": "Sim Now",
+      "type": "string"
+    },
+    "skills": {
+      "items": {
+        "$ref": "#/$defs/SkillRow"
+      },
+      "title": "Skills",
+      "type": "array"
+    },
+    "slips": {
+      "items": {
+        "$ref": "#/$defs/SlipRow"
+      },
+      "title": "Slips",
+      "type": "array"
+    }
+  },
+  "required": [
+    "elder_id",
+    "sim_now",
+    "skills",
+    "slips",
+    "alerts"
+  ],
+  "title": "DashboardResponse",
+  "type": "object"
+}

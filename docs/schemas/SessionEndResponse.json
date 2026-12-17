@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "bank_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Bank Id"
+    },
+    "learned_today": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Learned Today",
+      "type": "array"
+    },
+    "reason_not_written": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Not Written"
+    },
+    "retained_lines": {
+      "minimum": 0,
+      "title": "Retained Lines",
+      "type": "integer"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "written": {
+      "title": "Written",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "session_id",
+    "learned_today",
+    "retained_lines",
+    "bank_id",
+    "written"
+  ],
+  "title": "SessionEndResponse",
+  "type": "object"
+}

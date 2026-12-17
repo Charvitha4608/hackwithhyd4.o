@@ -1,0 +1,95 @@
+{
+  "_note": "Deterministic scam phrases per rule (docs/CONTRACTS.md 11). English seeds only; native speakers (EX/CL) add Telugu-script and romanised-Telugu phrases; agents must not invent Telugu. Matching: case-insensitive; English and Telugu-script phrases match on word boundaries (so 'pin' does not match 'spinach', 'nia' does not match 'pneumonia'); rapidfuzz fuzzy matching is used ONLY for multi-word romanised phrases. R5 fires when a secret word appears with a request verb, unless that verb is directly negated: a negation counts only within the 2 tokens before the verb, and not when a conditional ('if', 'unless', ...) comes within the 3 tokens before the negation. So 'Never share this code with anyone' (the bank's own OTP SMS) does NOT stop, but 'If you do not share the OTP your account will be blocked' and 'Share the OTP with me and no one else' DO stop. Never send any of this text, or the message being checked, to an LLM.",
+  "R3_secrecy": {
+    "en": [
+      "don't tell anyone",
+      "do not tell anyone",
+      "do not tell your family",
+      "don't tell your family",
+      "keep this secret",
+      "keep it confidential",
+      "do not inform anyone",
+      "not even your family"
+    ],
+    "romanised": [],
+    "te": []
+  },
+  "R4_fake_authority": {
+    "en": [
+      "cbi",
+      "police",
+      "nia",
+      "rbi",
+      "customs",
+      "digital arrest",
+      "enforcement directorate",
+      "narcotics",
+      "money laundering",
+      "arrest warrant",
+      "cyber crime officer",
+      "trai"
+    ],
+    "romanised": [],
+    "te": []
+  },
+  "R5_asks_for_secret": {
+    "en": [
+      "otp",
+      "pin",
+      "cvv",
+      "password",
+      "one time password",
+      "verification code",
+      "upi pin"
+    ],
+    "romanised": [],
+    "te": [],
+    "request_verbs_en": [
+      "tell",
+      "share",
+      "send",
+      "give",
+      "say",
+      "read out",
+      "provide",
+      "enter",
+      "type",
+      "confirm",
+      "forward",
+      "what is"
+    ],
+    "negations_en": [
+      "never",
+      "do not",
+      "don't",
+      "dont",
+      "not"
+    ],
+    "request_verbs_romanised": [],
+    "negations_romanised": [],
+    "conditionals_en": [
+      "if",
+      "unless",
+      "otherwise",
+      "or else"
+    ],
+    "conditionals_romanised": []
+  },
+  "R6_install_request": {
+    "en": [
+      "anydesk",
+      "any desk",
+      "quicksupport",
+      "quick support",
+      "teamviewer",
+      "team viewer",
+      "screen share",
+      "share your screen",
+      "screen sharing",
+      ".apk",
+      "install this app"
+    ],
+    "romanised": [],
+    "te": []
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "correct_line": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correct Line"
+    },
+    "element": {
+      "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+      "title": "Element",
+      "type": "string"
+    },
+    "fix_line": {
+      "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+      "title": "Fix Line",
+      "type": "string"
+    },
+    "label_en": {
+      "title": "Label En",
+      "type": "string"
+    },
+    "recover_via": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recover Via"
+    },
+    "warn_line": {
+      "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+      "title": "Warn Line",
+      "type": "string"
+    }
+  },
+  "required": [
+    "element",
+    "warn_line",
+    "fix_line",
+    "label_en"
+  ],
+  "title": "KnownSlip",
+  "type": "object"
+}

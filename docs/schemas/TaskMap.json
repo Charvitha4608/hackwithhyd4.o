@@ -1,0 +1,294 @@
+{
+  "$defs": {
+    "KnownSlip": {
+      "additionalProperties": false,
+      "properties": {
+        "correct_line": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correct Line"
+        },
+        "element": {
+          "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+          "title": "Element",
+          "type": "string"
+        },
+        "fix_line": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "Fix Line",
+          "type": "string"
+        },
+        "label_en": {
+          "title": "Label En",
+          "type": "string"
+        },
+        "recover_via": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recover Via"
+        },
+        "warn_line": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "Warn Line",
+          "type": "string"
+        }
+      },
+      "required": [
+        "element",
+        "warn_line",
+        "fix_line",
+        "label_en"
+      ],
+      "title": "KnownSlip",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+            "type": "string"
+          },
+          "title": "Allowed",
+          "type": "array"
+        },
+        "describe_en": {
+          "title": "Describe En",
+          "type": "string"
+        },
+        "expect_screen": {
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,2}$",
+          "title": "Expect Screen",
+          "type": "string"
+        },
+        "kc": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Kc",
+          "type": "string"
+        },
+        "kind": {
+          "default": "tap",
+          "enum": [
+            "tap",
+            "input",
+            "secure"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "known_slips": {
+          "items": {
+            "$ref": "#/$defs/KnownSlip"
+          },
+          "title": "Known Slips",
+          "type": "array"
+        },
+        "lines": {
+          "$ref": "#/$defs/StepLines"
+        },
+        "risky": {
+          "default": false,
+          "title": "Risky",
+          "type": "boolean"
+        },
+        "safety_check": {
+          "default": false,
+          "title": "Safety Check",
+          "type": "boolean"
+        },
+        "screen": {
+          "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\*)){1,2}$",
+          "title": "Screen",
+          "type": "string"
+        },
+        "step_id": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Step Id",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target"
+        }
+      },
+      "required": [
+        "step_id",
+        "screen",
+        "target",
+        "expect_screen",
+        "kc",
+        "lines",
+        "describe_en"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepLines": {
+      "additionalProperties": false,
+      "properties": {
+        "L0": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "L0",
+          "type": "string"
+        },
+        "L1": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "L1",
+          "type": "string"
+        },
+        "L2": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "L2",
+          "type": "string"
+        },
+        "correct": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correct"
+        },
+        "praise": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Praise"
+        }
+      },
+      "required": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "title": "StepLines",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "app": {
+      "enum": [
+        "home",
+        "phone",
+        "call",
+        "chat",
+        "bank",
+        "messages",
+        "nav"
+      ],
+      "title": "App",
+      "type": "string"
+    },
+    "goal_screen": {
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,2}$",
+      "title": "Goal Screen",
+      "type": "string"
+    },
+    "home_base": {
+      "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+      "title": "Home Base",
+      "type": "string"
+    },
+    "home_base_screen": {
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,2}$",
+      "title": "Home Base Screen",
+      "type": "string"
+    },
+    "params": {
+      "items": {
+        "enum": [
+          "contact",
+          "amount"
+        ],
+        "type": "string"
+      },
+      "title": "Params",
+      "type": "array"
+    },
+    "rescue_line": {
+      "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+      "title": "Rescue Line",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "checked_task_map",
+        "learned_app_map"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "task_id": {
+      "enum": [
+        "video_call",
+        "send_money",
+        "stop_switch"
+      ],
+      "title": "Task Id",
+      "type": "string"
+    },
+    "verified_by_human": {
+      "default": false,
+      "title": "Verified By Human",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "task_id",
+    "app",
+    "home_base",
+    "home_base_screen",
+    "rescue_line",
+    "goal_screen",
+    "source",
+    "steps"
+  ],
+  "title": "TaskMap",
+  "type": "object"
+}

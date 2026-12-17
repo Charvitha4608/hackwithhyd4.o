@@ -1,0 +1,75 @@
+line_id,situation,te_text,en_subtitle,status,audio_file,clip_file
+vc_open_phone_L0,video_call open_phone full guidance,,"Let's open the phone. Tap the green round button with the white phone, at the bottom left.",NEEDS_NATIVE_CHECK,voice/vc_open_phone_L0.mp3,clip_vc_open_phone_L0.m4a
+vc_open_phone_L1,video_call open_phone short hint,,"The green phone button, bottom left.",NEEDS_NATIVE_CHECK,voice/vc_open_phone_L1.mp3,
+vc_open_phone_praise,video_call open_phone praise,,"Good, you opened the phone yourself.",NEEDS_NATIVE_CHECK,voice/vc_open_phone_praise.mp3,
+vc_star_L0,video_call find_star full guidance,,Now tap the star at the bottom left. Your family is there.,NEEDS_NATIVE_CHECK,voice/vc_star_L0.mp3,clip_vc_star_L0.m4a
+vc_star_L1,video_call find_star short hint,,"The star, bottom left.",NEEDS_NATIVE_CHECK,voice/vc_star_L1.mp3,
+vc_star_praise,video_call find_star praise,,You found the star. Your family is all here.,NEEDS_NATIVE_CHECK,voice/vc_star_praise.mp3,clip_vc_star_praise.m4a
+vc_warn_clock,video_call find_star warning before her usual slip,,Careful: the clock next to the star takes you somewhere else. Tap the star.,NEEDS_NATIVE_CHECK,voice/vc_warn_clock.mp3,clip_vc_warn_clock.m4a
+vc_fix_clock,video_call find_star after tapping the clock (Recents),,"These two buttons are very close together. Tap the star, just left of the clock.",NEEDS_NATIVE_CHECK,voice/vc_fix_clock.mp3,clip_vc_fix_clock.m4a
+vc_contact_L0,video_call tap_contact full guidance,,Now tap the photo of the person you want to call. The big round picture.,NEEDS_NATIVE_CHECK,voice/vc_contact_L0.mp3,
+vc_contact_L0__chinna,video_call tap_contact full guidance (variant: contact chinna),,Now tap chinna's photo. The big round picture.,NEEDS_NATIVE_CHECK,voice/vc_contact_L0__chinna.mp3,clip_vc_contact_L0__chinna.m4a
+vc_contact_L1,video_call tap_contact short hint,,Their photo.,NEEDS_NATIVE_CHECK,voice/vc_contact_L1.mp3,
+vc_contact_L1__chinna,video_call tap_contact short hint (variant: contact chinna),,Chinna's photo.,NEEDS_NATIVE_CHECK,voice/vc_contact_L1__chinna.mp3,
+vc_contact_praise,video_call tap_contact praise,,"Yes, that's the right person.",NEEDS_NATIVE_CHECK,voice/vc_contact_praise.mp3,
+vc_contact_praise__chinna,video_call tap_contact praise (variant: contact chinna),,"Yes, that's chinna.",NEEDS_NATIVE_CHECK,voice/vc_contact_praise__chinna.mp3,clip_vc_contact_praise__chinna.m4a
+vc_video_L0,video_call tap_video full guidance,,"Now the green round button with the video camera, on the right.",NEEDS_NATIVE_CHECK,voice/vc_video_L0.mp3,clip_vc_video_L0.m4a
+vc_video_L1,video_call tap_video short hint,,"The camera button, on the right.",NEEDS_NATIVE_CHECK,voice/vc_video_L1.mp3,
+vc_video_praise,video_call tap_video praise,,You found the camera button yourself.,NEEDS_NATIVE_CHECK,voice/vc_video_praise.mp3,clip_vc_video_praise.m4a
+vc_warn_voice,video_call tap_video warning before her usual slip,,Careful: the phone handset only calls with voice. The camera is just to its right.,NEEDS_NATIVE_CHECK,voice/vc_warn_voice.mp3,
+vc_fix_voice,video_call tap_video after tapping voice call,,These two buttons look alike. Let's end this one with the red button and tap the camera instead.,NEEDS_NATIVE_CHECK,voice/vc_fix_voice.mp3,
+vc_correct_voice,video_call tap_video gentle correction,,"That one is the phone handset. The camera is next to it, on the right.",NEEDS_NATIVE_CHECK,voice/vc_correct_voice.mp3,
+vc_rescue_star,video_call lost rescue: point back to home base,,Tap the star at the bottom. Your family is there.,NEEDS_NATIVE_CHECK,voice/vc_rescue_star.mp3,clip_vc_rescue_star.m4a
+sm_open_bank_L0,send_money open_bank full guidance,,"Let's open DemoBank. The blue square button with the coin, top right.",NEEDS_NATIVE_CHECK,voice/sm_open_bank_L0.mp3,
+sm_open_bank_L1,send_money open_bank short hint,,"The blue coin button, top right.",NEEDS_NATIVE_CHECK,voice/sm_open_bank_L1.mp3,
+sm_open_bank_praise,send_money open_bank praise,,"Good, the bank is open.",NEEDS_NATIVE_CHECK,voice/sm_open_bank_praise.mp3,
+sm_send_L0,send_money tap_send full guidance,,"Tap the big blue button with the arrow, in the middle.",NEEDS_NATIVE_CHECK,voice/sm_send_L0.mp3,
+sm_send_L1,send_money tap_send short hint,,The blue arrow button.,NEEDS_NATIVE_CHECK,voice/sm_send_L1.mp3,
+sm_send_praise,send_money tap_send praise,,You found the send button yourself.,NEEDS_NATIVE_CHECK,voice/sm_send_praise.mp3,
+sm_payee_L0,send_money choose_payee full guidance,,Now tap the photo of the person you are paying. Look at the face carefully.,NEEDS_NATIVE_CHECK,voice/sm_payee_L0.mp3,
+sm_payee_L1,send_money choose_payee short hint,,Their photo. Check the face.,NEEDS_NATIVE_CHECK,voice/sm_payee_L1.mp3,
+sm_payee_praise,send_money choose_payee praise,,Right person. Well checked.,NEEDS_NATIVE_CHECK,voice/sm_payee_praise.mp3,
+sm_amount_L0,send_money enter_amount full guidance,,Type the amount on the big number keys. Then the green tick at the bottom right.,NEEDS_NATIVE_CHECK,voice/sm_amount_L0.mp3,
+sm_amount_L1,send_money enter_amount short hint,,"The amount, then the green tick.",NEEDS_NATIVE_CHECK,voice/sm_amount_L1.mp3,
+sm_amount_praise,send_money enter_amount praise,,The amount is right.,NEEDS_NATIVE_CHECK,voice/sm_amount_praise.mp3,
+sm_review_L0,send_money review_pay full guidance,,"Check the photo and the amount. If both are right, you press the long green button at the bottom.",NEEDS_NATIVE_CHECK,voice/sm_review_L0.mp3,
+sm_review_L1,send_money review_pay short hint,,"Check the photo and the amount, then the long green button at the bottom.",NEEDS_NATIVE_CHECK,voice/sm_review_L1.mp3,
+sm_review_praise,send_money review_pay praise,,You checked before paying. That's exactly right.,NEEDS_NATIVE_CHECK,voice/sm_review_praise.mp3,
+sm_amount_mismatch,send_money: amount on the review screen differs from what she asked for,,The amount looks different from what you said. Let's go back with the grey cross and fix it.,NEEDS_NATIVE_CHECK,voice/sm_amount_mismatch.mp3,
+sm_rescue_home,send_money lost rescue: point back to the bank's first page,,Tap the little house at the top left. It takes you back to the bank's first page.,NEEDS_NATIVE_CHECK,voice/sm_rescue_home.mp3,
+blind_pin,secure PIN screen: Sahay goes blind,,I'm not looking. Type your secret number yourself.,NEEDS_NATIVE_CHECK,voice/blind_pin.mp3,clip_blind_pin.m4a
+generic_you_know_this,any step at level 2,,You know this one.,NEEDS_NATIVE_CHECK,voice/generic_you_know_this.mp3,clip_generic_you_know_this.m4a
+generic_correct,any step: tap was not the target,,That one opens something else. Try the one I'm pointing at.,NEEDS_NATIVE_CHECK,voice/generic_correct.mp3,
+generic_wrong_person,tap on a different person's photo,,"That's a different person. No problem, let's go back.",NEEDS_NATIVE_CHECK,voice/generic_wrong_person.mp3,
+generic_offer_help,hesitation: offer help (never a time-out),,Take your time. Shall I show you?,NEEDS_NATIVE_CHECK,voice/generic_offer_help.mp3,clip_generic_offer_help.m4a
+rescue_calm,lost rescue: calm first,,"Don't worry, nothing is broken. You came to a different page.",NEEDS_NATIVE_CHECK,voice/rescue_calm.mp3,clip_rescue_calm.m4a
+rescue_go_back,point at the system back arrow (bottom left),,Tap the back arrow at the bottom left.,NEEDS_NATIVE_CHECK,voice/rescue_go_back.mp3,
+rescue_end_call,point at the red end-call button,,"Tap the red round button at the bottom, in the middle, to end this call.",NEEDS_NATIVE_CHECK,voice/rescue_end_call.mp3,
+rescue_take_me_back,take me back: confirm the one pre-scripted step (photo of the place + tick/cross),,"Shall I take you back to the start? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/rescue_take_me_back.mp3,
+celebrate_alone,goal reached with no help,,You did it all by yourself!,NEEDS_NATIVE_CHECK,voice/celebrate_alone.mp3,clip_celebrate_alone.m4a
+celebrate_with_help,goal reached with some help,,Done! Every time it gets easier.,NEEDS_NATIVE_CHECK,voice/celebrate_with_help.mp3,clip_celebrate_with_help.m4a
+confirm_video_call,intent confirmation: video call (photo + tick/cross),,"A video call to this person? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/confirm_video_call.mp3,
+confirm_video_call__chinna,intent confirmation: video call (photo + tick/cross) (variant: contact chinna),,"A video call to chinna? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/confirm_video_call__chinna.mp3,
+confirm_send_money,intent confirmation: send money (photo + tick/cross),,"Send money to this person? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/confirm_send_money.mp3,
+confirm_not_understood,intent not understood: show picture tiles,,"Sorry, I didn't catch that. Tap the picture of what you want.",NEEDS_NATIVE_CHECK,voice/confirm_not_understood.mp3,
+stop_police,scam STOP: fake police / authority + secrecy,,Stop. Real police never ask for money. You are not in trouble. Let's call your family.,NEEDS_NATIVE_CHECK,voice/stop_police.mp3,
+stop_police__chinna,scam STOP: fake police / authority + secrecy (variant: contact chinna),,Stop. Real police never ask for money. You are not in trouble. Let's call chinna.,NEEDS_NATIVE_CHECK,voice/stop_police__chinna.mp3,
+stop_secret,scam STOP: someone asks for OTP / PIN,,"Stop. Never tell anyone your secret number, not even the bank. You are safe. Let's call your family.",NEEDS_NATIVE_CHECK,voice/stop_secret.mp3,
+stop_secret__chinna,scam STOP: someone asks for OTP / PIN (variant: contact chinna),,"Stop. Never tell anyone your secret number, not even the bank. You are safe. Let's call chinna.",NEEDS_NATIVE_CHECK,voice/stop_secret__chinna.mp3,
+stop_install,scam STOP: asks to install an app or share the screen,,Stop. Don't install anything a caller asks for. You are safe. Let's call your family.,NEEDS_NATIVE_CHECK,voice/stop_install.mp3,
+stop_install__chinna,scam STOP: asks to install an app or share the screen (variant: contact chinna),,Stop. Don't install anything a caller asks for. You are safe. Let's call chinna.,NEEDS_NATIVE_CHECK,voice/stop_install__chinna.mp3,
+stop_call_1930,STOP screen: the 1930 helpline button,,"Or tap 1930, the free cyber-fraud helpline.",NEEDS_NATIVE_CHECK,voice/stop_call_1930.mp3,
+stop_switch_offer,after a STOP (FEATURE_STOP_SWITCH): offer to switch on the Stop Switch,,Shall we switch on your Stop Switch now? Then big payments to new people need your family first.,NEEDS_NATIVE_CHECK,voice/stop_switch_offer.mp3,
+approval_ask_family,needs_approval: new payee + big amount,,This is a new person and a big amount. Let's ask your family first.,NEEDS_NATIVE_CHECK,voice/approval_ask_family.mp3,
+approval_ask_family__chinna,needs_approval: new payee + big amount (variant: contact chinna),,This is a new person and a big amount. Let's ask chinna first.,NEEDS_NATIVE_CHECK,voice/approval_ask_family__chinna.mp3,
+approval_waiting,waiting for the family's answer,,I've asked your family. We'll wait together.,NEEDS_NATIVE_CHECK,voice/approval_waiting.mp3,
+approval_waiting__chinna,waiting for the family's answer (variant: contact chinna),,I've asked chinna. We'll wait together.,NEEDS_NATIVE_CHECK,voice/approval_waiting__chinna.mp3,
+approval_approved,family approved,,Your family said yes. You can continue.,NEEDS_NATIVE_CHECK,voice/approval_approved.mp3,
+approval_approved__chinna,family approved (variant: contact chinna),,Chinna said yes. You can continue.,NEEDS_NATIVE_CHECK,voice/approval_approved__chinna.mp3,
+approval_declined,family declined or no answer in time,,Your family said let's not send this one. Your money is safe.,NEEDS_NATIVE_CHECK,voice/approval_declined.mp3,
+approval_declined__chinna,family declined or no answer in time (variant: contact chinna),,Chinna said let's not send this one. Your money is safe.,NEEDS_NATIVE_CHECK,voice/approval_declined__chinna.mp3,
+promise_no_pin,Sahay's Promise 1,,"I will never ask for your PIN, your OTP or your money.",NEEDS_NATIVE_CHECK,voice/promise_no_pin.mp3,
+promise_no_pay,Sahay's Promise 2,,I will never press Pay for you.,NEEDS_NATIVE_CHECK,voice/promise_no_pay.mp3,
+promise_tell_family,Sahay's Promise 3,,I tell your family only what you agree to.,NEEDS_NATIVE_CHECK,voice/promise_tell_family.mp3,
+consent_ask,voice consent for family alerts,,"Can I tell your family when something looks risky? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/consent_ask.mp3,
+consent_ask__chinna,voice consent for family alerts (variant: contact chinna),,"Can I tell chinna when something looks risky? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/consent_ask__chinna.mp3,

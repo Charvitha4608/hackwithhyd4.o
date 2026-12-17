@@ -1,0 +1,432 @@
+{
+  "$defs": {
+    "Chip": {
+      "additionalProperties": false,
+      "properties": {
+        "last_seen": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Seen"
+        },
+        "line_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line Id"
+        },
+        "memory_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Memory Ids",
+          "type": "array"
+        },
+        "proof_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proof Count"
+        },
+        "source": {
+          "enum": [
+            "own",
+            "community",
+            "rule",
+            "family"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "source"
+      ],
+      "title": "Chip",
+      "type": "object"
+    },
+    "Guidance": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "point",
+            "praise",
+            "correct",
+            "rescue",
+            "warn",
+            "celebrate",
+            "stop",
+            "blind",
+            "confirm_intent",
+            "offer",
+            "ask_family"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "allowed": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.([a-z0-9_]+|\\{[a-z_]+\\}|\\*)){2,3}$",
+            "type": "string"
+          },
+          "title": "Allowed",
+          "type": "array"
+        },
+        "approval_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Id"
+        },
+        "audio_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audio Url"
+        },
+        "chips": {
+          "items": {
+            "$ref": "#/$defs/Chip"
+          },
+          "title": "Chips",
+          "type": "array"
+        },
+        "clip_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clip Url"
+        },
+        "contact_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contact Id"
+        },
+        "hint_level": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Hint Level",
+          "type": "integer"
+        },
+        "line_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line Id"
+        },
+        "navigate_to": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Navigate To"
+        },
+        "soft_lock": {
+          "default": false,
+          "title": "Soft Lock",
+          "type": "boolean"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
+        },
+        "subtitle_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle En"
+        },
+        "target_element_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){2,3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Element Id"
+        },
+        "wait_ms_before_hint": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wait Ms Before Hint"
+        }
+      },
+      "required": [
+        "action",
+        "hint_level",
+        "wait_ms_before_hint"
+      ],
+      "title": "Guidance",
+      "type": "object"
+    },
+    "MemoryTrace": {
+      "additionalProperties": false,
+      "properties": {
+        "hindsight_calls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Hindsight Calls",
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "on",
+            "off"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "recalled": {
+          "items": {
+            "$ref": "#/$defs/RecalledItem"
+          },
+          "title": "Recalled",
+          "type": "array"
+        },
+        "retained": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Retained",
+          "type": "array"
+        },
+        "source": {
+          "enum": [
+            "hindsight",
+            "cache",
+            "off"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "source"
+      ],
+      "title": "MemoryTrace",
+      "type": "object"
+    },
+    "RecalledItem": {
+      "additionalProperties": false,
+      "properties": {
+        "bank_id": {
+          "title": "Bank Id",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "occurred_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Occurred At"
+        },
+        "proof_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proof Count"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "observation",
+            "world",
+            "experience",
+            "mental_model",
+            "directive",
+            "scoreboard"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "type",
+        "bank_id"
+      ],
+      "title": "RecalledItem",
+      "type": "object"
+    },
+    "SessionProgress": {
+      "additionalProperties": false,
+      "properties": {
+        "done": {
+          "default": false,
+          "title": "Done",
+          "type": "boolean"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Step Id"
+        },
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        },
+        "total_steps": {
+          "minimum": 0,
+          "title": "Total Steps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "step_id",
+        "step_index",
+        "total_steps"
+      ],
+      "title": "SessionProgress",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One response may carry several guidance items, played in order (e.g. calm line, then point).",
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/Guidance"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "memory_trace": {
+      "$ref": "#/$defs/MemoryTrace"
+    },
+    "progress": {
+      "$ref": "#/$defs/SessionProgress"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "session_id",
+    "progress",
+    "memory_trace"
+  ],
+  "title": "GuidanceResponse",
+  "type": "object"
+}

@@ -1,0 +1,228 @@
+{
+  "$defs": {
+    "ScreenElement": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Bbox",
+          "type": "array"
+        },
+        "colour": {
+          "anyOf": [
+            {
+              "enum": [
+                "green",
+                "red",
+                "grey",
+                "blue",
+                "yellow",
+                "orange",
+                "purple",
+                "white",
+                "black"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Colour"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){2,3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "button",
+            "tab",
+            "icon",
+            "photo",
+            "key",
+            "text",
+            "input",
+            "link",
+            "list_item"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "tappable": {
+          "title": "Tappable",
+          "type": "boolean"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 12,
+              "pattern": "^[0-9,.]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "label",
+        "bbox",
+        "tappable"
+      ],
+      "title": "ScreenElement",
+      "type": "object"
+    },
+    "ScreenSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/ScreenElement"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "screen_id": {
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,2}$",
+          "title": "Screen Id",
+          "type": "string"
+        },
+        "secure": {
+          "default": false,
+          "title": "Secure",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "screen_id"
+      ],
+      "title": "ScreenSnapshot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "element_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){2,3}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Element Id"
+    },
+    "helper": {
+      "anyOf": [
+        {
+          "enum": [
+            "repeat",
+            "slower",
+            "show_me",
+            "call_family",
+            "take_me_back"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Helper"
+    },
+    "hint_shown": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Hint Shown"
+    },
+    "screen": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScreenSnapshot"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "t_ms": {
+      "minimum": 0,
+      "title": "T Ms",
+      "type": "integer"
+    },
+    "type": {
+      "enum": [
+        "screen",
+        "tap",
+        "hesitation",
+        "helper"
+      ],
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "session_id",
+    "type",
+    "t_ms"
+  ],
+  "title": "SessionEvent",
+  "type": "object"
+}

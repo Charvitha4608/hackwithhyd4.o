@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* Calm base. Red is reserved for STOP / "down" (AGENTS.md UX rules). */
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-slate-50);
+  color: var(--color-slate-800);
+  font-family: system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

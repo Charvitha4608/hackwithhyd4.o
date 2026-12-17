@@ -1,0 +1,15 @@
+# Keep line endings stable across the team's Windows laptops and CI (Linux).
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Binary assets
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp3 binary
+*.m4a binary
+*.wav binary
+*.webm binary

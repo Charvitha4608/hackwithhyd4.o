@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "kc": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Kc",
+      "type": "string"
+    },
+    "label_en": {
+      "title": "Label En",
+      "type": "string"
+    },
+    "last_seen": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Seen"
+    },
+    "proof_count": {
+      "minimum": 0,
+      "title": "Proof Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "kc",
+    "label_en",
+    "proof_count"
+  ],
+  "title": "SlipRow",
+  "type": "object"
+}

@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "RecalledItem": {
+      "additionalProperties": false,
+      "properties": {
+        "bank_id": {
+          "title": "Bank Id",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "occurred_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Occurred At"
+        },
+        "proof_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proof Count"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "observation",
+            "world",
+            "experience",
+            "mental_model",
+            "directive",
+            "scoreboard"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "type",
+        "bank_id"
+      ],
+      "title": "RecalledItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "hindsight_calls": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Hindsight Calls",
+      "type": "integer"
+    },
+    "mode": {
+      "enum": [
+        "on",
+        "off"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "recalled": {
+      "items": {
+        "$ref": "#/$defs/RecalledItem"
+      },
+      "title": "Recalled",
+      "type": "array"
+    },
+    "retained": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Retained",
+      "type": "array"
+    },
+    "source": {
+      "enum": [
+        "hindsight",
+        "cache",
+        "off"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode",
+    "source"
+  ],
+  "title": "MemoryTrace",
+  "type": "object"
+}

@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "contact_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Contact Id",
+      "type": "string"
+    },
+    "photo": {
+      "title": "Photo",
+      "type": "string"
+    },
+    "relation_en": {
+      "title": "Relation En",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contact_id",
+    "relation_en",
+    "photo"
+  ],
+  "title": "Person",
+  "type": "object"
+}

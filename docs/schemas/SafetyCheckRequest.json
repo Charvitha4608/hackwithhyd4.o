@@ -1,0 +1,117 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "amount": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Amount"
+    },
+    "day": {
+      "default": 1,
+      "maximum": 60,
+      "minimum": 1,
+      "title": "Day",
+      "type": "integer"
+    },
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "payment",
+        "message"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "memory": {
+      "default": "on",
+      "enum": [
+        "on",
+        "off"
+      ],
+      "title": "Memory",
+      "type": "string"
+    },
+    "message_text": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Message Text"
+    },
+    "payee_contact_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Payee Contact Id"
+    },
+    "payee_masked": {
+      "anyOf": [
+        {
+          "pattern": "^[xX*]{4,}[0-9]{4}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Payee Masked"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Session Id"
+    },
+    "thread_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Thread Id"
+    }
+  },
+  "required": [
+    "elder_id",
+    "kind"
+  ],
+  "title": "SafetyCheckRequest",
+  "type": "object"
+}

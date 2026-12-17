@@ -1,0 +1,99 @@
+{
+  "task_id": "video_call",
+  "app": "phone",
+  "home_base": "phone.tab.favourites",
+  "home_base_screen": "phone.favourites",
+  "rescue_line": "vc_rescue_star",
+  "goal_screen": "call.video.ringing",
+  "source": "checked_task_map",
+  "params": [
+    "contact"
+  ],
+  "verified_by_human": false,
+  "steps": [
+    {
+      "step_id": "open_phone",
+      "kind": "tap",
+      "screen": "home.main",
+      "target": "home.app.phone",
+      "expect_screen": "phone.keypad",
+      "kc": "open_phone_app",
+      "lines": {
+        "L0": "vc_open_phone_L0",
+        "L1": "vc_open_phone_L1",
+        "L2": "generic_you_know_this",
+        "praise": "vc_open_phone_praise"
+      },
+      "known_slips": [],
+      "risky": false,
+      "describe_en": "the green round button with the white phone handset, bottom left of the home screen"
+    },
+    {
+      "step_id": "find_star",
+      "kind": "tap",
+      "screen": "phone.keypad",
+      "target": "phone.tab.favourites",
+      "expect_screen": "phone.favourites",
+      "kc": "find_star",
+      "lines": {
+        "L0": "vc_star_L0",
+        "L1": "vc_star_L1",
+        "L2": "generic_you_know_this",
+        "praise": "vc_star_praise"
+      },
+      "known_slips": [
+        {
+          "element": "phone.tab.recents",
+          "warn_line": "vc_warn_clock",
+          "fix_line": "vc_fix_clock",
+          "label_en": "the clock icon (Recents) next to the star"
+        }
+      ],
+      "risky": false,
+      "describe_en": "the star at the bottom left, next to the clock"
+    },
+    {
+      "step_id": "tap_contact",
+      "kind": "tap",
+      "screen": "phone.favourites",
+      "target": "phone.fav.{contact}",
+      "expect_screen": "phone.contact",
+      "kc": "find_contact_photo",
+      "lines": {
+        "L0": "vc_contact_L0",
+        "L1": "vc_contact_L1",
+        "L2": "generic_you_know_this",
+        "praise": "vc_contact_praise"
+      },
+      "known_slips": [],
+      "risky": false,
+      "describe_en": "the big round photo of the person she wants to call"
+    },
+    {
+      "step_id": "tap_video",
+      "kind": "tap",
+      "screen": "phone.contact",
+      "target": "phone.contact.btn.video",
+      "expect_screen": "call.video.ringing",
+      "kc": "find_video_button",
+      "lines": {
+        "L0": "vc_video_L0",
+        "L1": "vc_video_L1",
+        "L2": "generic_you_know_this",
+        "praise": "vc_video_praise"
+      },
+      "known_slips": [
+        {
+          "element": "phone.contact.btn.voice",
+          "warn_line": "vc_warn_voice",
+          "fix_line": "vc_fix_voice",
+          "label_en": "the voice-call handset next to the video camera",
+          "recover_via": "call.btn.end",
+          "correct_line": "vc_correct_voice"
+        }
+      ],
+      "risky": false,
+      "describe_en": "the green round button with the video camera, on the right, next to the phone handset"
+    }
+  ]
+}

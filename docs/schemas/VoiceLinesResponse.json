@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "ResolvedLine": {
+      "additionalProperties": false,
+      "description": "A spoken line the frontend plays on its own (STOP screen 1930 button, Promises, consent).",
+      "properties": {
+        "audio_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audio Url"
+        },
+        "clip_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clip Url"
+        },
+        "line_id": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "Line Id",
+          "type": "string"
+        },
+        "requested_id": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "Requested Id",
+          "type": "string"
+        },
+        "subtitle_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle En"
+        }
+      },
+      "required": [
+        "requested_id",
+        "line_id"
+      ],
+      "title": "ResolvedLine",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/ResolvedLine"
+      },
+      "title": "Lines",
+      "type": "array"
+    }
+  },
+  "required": [
+    "elder_id",
+    "lines"
+  ],
+  "title": "VoiceLinesResponse",
+  "type": "object"
+}

@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "description": "The ONLY thing the LLM may return (Groq strict JSON). contact_id is an enum at call time.",
+  "properties": {
+    "amount": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Amount"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "contact_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Contact Id"
+    },
+    "intent": {
+      "enum": [
+        "video_call",
+        "send_money",
+        "im_lost",
+        "stop_switch",
+        "unknown"
+      ],
+      "title": "Intent",
+      "type": "string"
+    }
+  },
+  "required": [
+    "intent",
+    "contact_id",
+    "amount",
+    "confidence"
+  ],
+  "title": "LlmIntent",
+  "type": "object"
+}

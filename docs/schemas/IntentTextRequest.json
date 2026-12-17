@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "description": "Director \"pretend she said...\" and tests: skip the microphone.",
+  "properties": {
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "text": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "elder_id",
+    "text"
+  ],
+  "title": "IntentTextRequest",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "day": {
+      "minimum": 1,
+      "title": "Day",
+      "type": "integer"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "day",
+    "value"
+  ],
+  "title": "ChartPoint",
+  "type": "object"
+}

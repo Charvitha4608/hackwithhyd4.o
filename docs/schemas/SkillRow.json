@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "effective": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Effective",
+      "type": "number"
+    },
+    "kc": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Kc",
+      "type": "string"
+    },
+    "level": {
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Level",
+      "type": "integer"
+    },
+    "p_known": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "P Known",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kc",
+    "level",
+    "p_known",
+    "effective"
+  ],
+  "title": "SkillRow",
+  "type": "object"
+}

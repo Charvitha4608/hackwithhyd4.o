@@ -1,0 +1,4 @@
+{
+  "_note": "line_id -> grandchild clip file in frontend/public/clips/. Real recordings only, with consent; never voice cloning. Empty until EX adds the clips (BUILD_GUIDE 0.6 / feature A).",
+  "clips": {}
+}

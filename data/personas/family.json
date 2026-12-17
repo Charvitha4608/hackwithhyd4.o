@@ -1,0 +1,106 @@
+{
+  "_note": "FICTIONAL family for the demo. Replace photos only with consenting team members' photos. Aliases: only English names plus the nickname 'chinna' from the spec. Native speakers (EX/CL) add Telugu-script and romanised-Telugu aliases after the interviews; agents must not invent Telugu. trusted_payee drives safety rule R1 deterministically. The approval timeout comes only from the APPROVAL_TIMEOUT_S env var.",
+  "family_id": "reddy",
+  "elders": [
+    {
+      "elder_id": "amma",
+      "display_en": "Amma",
+      "photo": "/photos/amma.jpg",
+      "usual_max_payment": 2000,
+      "trusted_person": "chinna",
+      "consent": {
+        "tell_family": true,
+        "at": "2026-11-25T18:00:00+05:30",
+        "source": "demo persona"
+      }
+    },
+    {
+      "elder_id": "nanna",
+      "display_en": "Nanna",
+      "photo": "/photos/nanna.jpg",
+      "usual_max_payment": 5000,
+      "trusted_person": "ravi",
+      "consent": {
+        "tell_family": true,
+        "at": "2026-11-25T18:00:00+05:30",
+        "source": "demo persona"
+      }
+    }
+  ],
+  "contacts": [
+    {
+      "contact_id": "chinna",
+      "name_en": "Arjun",
+      "relation_en": "grandson, lives in Pune",
+      "photo": "/photos/chinna.jpg",
+      "trusted_payee": true,
+      "aliases": {
+        "te": [],
+        "romanised": [
+          "chinna",
+          "arjun"
+        ],
+        "translated": [
+          "little one",
+          "small one",
+          "grandson"
+        ]
+      }
+    },
+    {
+      "contact_id": "ravi",
+      "name_en": "Ravi",
+      "relation_en": "son",
+      "photo": "/photos/ravi.jpg",
+      "trusted_payee": true,
+      "aliases": {
+        "te": [],
+        "romanised": [
+          "ravi"
+        ],
+        "translated": [
+          "son",
+          "elder son"
+        ]
+      }
+    },
+    {
+      "contact_id": "lakshmi",
+      "name_en": "Lakshmi",
+      "relation_en": "daughter",
+      "photo": "/photos/lakshmi.jpg",
+      "trusted_payee": true,
+      "aliases": {
+        "te": [],
+        "romanised": [
+          "lakshmi"
+        ],
+        "translated": [
+          "daughter"
+        ]
+      }
+    },
+    {
+      "contact_id": "dr_rao",
+      "name_en": "Dr. Rao",
+      "relation_en": "family doctor",
+      "photo": "/photos/dr_rao.jpg",
+      "trusted_payee": false,
+      "aliases": {
+        "te": [],
+        "romanised": [
+          "doctor",
+          "dr rao",
+          "rao"
+        ],
+        "translated": [
+          "doctor"
+        ]
+      }
+    }
+  ],
+  "family_alerts": {
+    "telegram_chat_env": "TELEGRAM_FAMILY_CHAT_ID",
+    "approval_threshold": 5000
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "added": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Added",
+      "type": "array"
+    },
+    "from_day": {
+      "title": "From Day",
+      "type": "integer"
+    },
+    "model_name": {
+      "pattern": "^[a-z][a-z0-9-]{0,63}$",
+      "title": "Model Name",
+      "type": "string"
+    },
+    "removed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Removed",
+      "type": "array"
+    },
+    "to_day": {
+      "title": "To Day",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "from_day",
+    "to_day",
+    "model_name",
+    "added",
+    "removed"
+  ],
+  "title": "NotebookDiff",
+  "type": "object"
+}

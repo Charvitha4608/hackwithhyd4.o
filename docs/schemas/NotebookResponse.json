@@ -1,0 +1,134 @@
+{
+  "$defs": {
+    "NotebookDay": {
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "minimum": 1,
+          "title": "Day",
+          "type": "integer"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/NotebookModel"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "sim_date": {
+          "format": "date",
+          "title": "Sim Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "day",
+        "sim_date",
+        "models"
+      ],
+      "title": "NotebookDay",
+      "type": "object"
+    },
+    "NotebookDiff": {
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Added",
+          "type": "array"
+        },
+        "from_day": {
+          "title": "From Day",
+          "type": "integer"
+        },
+        "model_name": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Model Name",
+          "type": "string"
+        },
+        "removed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Removed",
+          "type": "array"
+        },
+        "to_day": {
+          "title": "To Day",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "from_day",
+        "to_day",
+        "model_name",
+        "added",
+        "removed"
+      ],
+      "title": "NotebookDiff",
+      "type": "object"
+    },
+    "NotebookModel": {
+      "additionalProperties": false,
+      "properties": {
+        "based_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Based On",
+          "type": "array"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "title_en": {
+          "title": "Title En",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "title_en",
+        "content"
+      ],
+      "title": "NotebookModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "days": {
+      "items": {
+        "$ref": "#/$defs/NotebookDay"
+      },
+      "title": "Days",
+      "type": "array"
+    },
+    "diffs": {
+      "items": {
+        "$ref": "#/$defs/NotebookDiff"
+      },
+      "title": "Diffs",
+      "type": "array"
+    },
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "elder_id",
+    "days"
+  ],
+  "title": "NotebookResponse",
+  "type": "object"
+}

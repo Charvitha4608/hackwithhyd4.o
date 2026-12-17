@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "description": "Re-ask for approval of an earlier needs_approval decision. The server rebuilds the amount,\npayee and chips from its own record of check_id; a STOP check can never be approved.",
+  "properties": {
+    "check_id": {
+      "title": "Check Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "check_id"
+  ],
+  "title": "ApprovalRequest",
+  "type": "object"
+}

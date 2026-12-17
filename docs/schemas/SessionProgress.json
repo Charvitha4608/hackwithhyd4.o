@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "done": {
+      "default": false,
+      "title": "Done",
+      "type": "boolean"
+    },
+    "step_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Step Id"
+    },
+    "step_index": {
+      "minimum": 0,
+      "title": "Step Index",
+      "type": "integer"
+    },
+    "total_steps": {
+      "minimum": 0,
+      "title": "Total Steps",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "step_id",
+    "step_index",
+    "total_steps"
+  ],
+  "title": "SessionProgress",
+  "type": "object"
+}

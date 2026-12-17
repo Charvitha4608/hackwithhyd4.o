@@ -1,0 +1,124 @@
+{
+  "task_id": "send_money",
+  "app": "bank",
+  "home_base": "bank.btn.home",
+  "home_base_screen": "bank.home",
+  "rescue_line": "sm_rescue_home",
+  "goal_screen": "bank.success",
+  "source": "checked_task_map",
+  "params": [
+    "contact",
+    "amount"
+  ],
+  "verified_by_human": false,
+  "steps": [
+    {
+      "step_id": "open_bank",
+      "kind": "tap",
+      "screen": "home.main",
+      "target": "home.app.bank",
+      "expect_screen": "bank.home",
+      "kc": "open_bank_app",
+      "lines": {
+        "L0": "sm_open_bank_L0",
+        "L1": "sm_open_bank_L1",
+        "L2": "generic_you_know_this",
+        "praise": "sm_open_bank_praise"
+      },
+      "known_slips": [],
+      "risky": false,
+      "describe_en": "the blue square DemoBank button with the rupee coin, top right of the home screen"
+    },
+    {
+      "step_id": "tap_send",
+      "kind": "tap",
+      "screen": "bank.home",
+      "target": "bank.btn.send",
+      "expect_screen": "bank.payees",
+      "kc": "bank_find_send",
+      "lines": {
+        "L0": "sm_send_L0",
+        "L1": "sm_send_L1",
+        "L2": "generic_you_know_this",
+        "praise": "sm_send_praise"
+      },
+      "known_slips": [],
+      "risky": false,
+      "describe_en": "the big blue button with the arrow going up-right, in the middle of the screen"
+    },
+    {
+      "step_id": "choose_payee",
+      "kind": "tap",
+      "screen": "bank.payees",
+      "target": "bank.payee.{contact}",
+      "expect_screen": "bank.amount",
+      "kc": "bank_choose_payee",
+      "lines": {
+        "L0": "sm_payee_L0",
+        "L1": "sm_payee_L1",
+        "L2": "sm_payee_L1",
+        "praise": "sm_payee_praise"
+      },
+      "known_slips": [],
+      "risky": true,
+      "describe_en": "the big round photo of the person she is paying"
+    },
+    {
+      "step_id": "enter_amount",
+      "kind": "input",
+      "screen": "bank.amount",
+      "target": "bank.amount.next",
+      "expect_screen": "bank.review",
+      "allowed": [
+        "bank.amount.key.*"
+      ],
+      "kc": "bank_enter_amount",
+      "lines": {
+        "L0": "sm_amount_L0",
+        "L1": "sm_amount_L1",
+        "L2": "sm_amount_L1",
+        "praise": "sm_amount_praise"
+      },
+      "known_slips": [],
+      "risky": true,
+      "describe_en": "type the amount on the big number keys, then the green tick button at the bottom right"
+    },
+    {
+      "step_id": "review_pay",
+      "kind": "tap",
+      "screen": "bank.review",
+      "target": "bank.review.pay",
+      "expect_screen": "bank.pin",
+      "kc": "bank_review_and_pay",
+      "lines": {
+        "L0": "sm_review_L0",
+        "L1": "sm_review_L1",
+        "L2": "sm_review_L1",
+        "praise": "sm_review_praise"
+      },
+      "known_slips": [],
+      "risky": true,
+      "safety_check": true,
+      "describe_en": "check the photo and the amount, then the long green button at the bottom. She presses it herself",
+      "allowed": [
+        "bank.review.cancel"
+      ]
+    },
+    {
+      "step_id": "enter_pin",
+      "kind": "secure",
+      "screen": "bank.pin",
+      "target": null,
+      "expect_screen": "bank.success",
+      "kc": "bank_enter_pin_alone",
+      "lines": {
+        "L0": "blind_pin",
+        "L1": "blind_pin",
+        "L2": "blind_pin"
+      },
+      "known_slips": [],
+      "risky": true,
+      "describe_en": "secure screen: Sahay covers its eyes; she types her secret number herself"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "L0": {
+      "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+      "title": "L0",
+      "type": "string"
+    },
+    "L1": {
+      "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+      "title": "L1",
+      "type": "string"
+    },
+    "L2": {
+      "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+      "title": "L2",
+      "type": "string"
+    },
+    "correct": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correct"
+    },
+    "praise": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Praise"
+    }
+  },
+  "required": [
+    "L0",
+    "L1",
+    "L2"
+  ],
+  "title": "StepLines",
+  "type": "object"
+}

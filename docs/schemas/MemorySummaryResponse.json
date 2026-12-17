@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "Consent": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "tell_family": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tell Family"
+        }
+      },
+      "title": "Consent",
+      "type": "object"
+    },
+    "Person": {
+      "additionalProperties": false,
+      "properties": {
+        "contact_id": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Contact Id",
+          "type": "string"
+        },
+        "photo": {
+          "title": "Photo",
+          "type": "string"
+        },
+        "relation_en": {
+          "title": "Relation En",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contact_id",
+        "relation_en",
+        "photo"
+      ],
+      "title": "Person",
+      "type": "object"
+    },
+    "SkillRow": {
+      "additionalProperties": false,
+      "properties": {
+        "effective": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Effective",
+          "type": "number"
+        },
+        "kc": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Kc",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "p_known": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "P Known",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kc",
+        "level",
+        "p_known",
+        "effective"
+      ],
+      "title": "SkillRow",
+      "type": "object"
+    },
+    "SlipRow": {
+      "additionalProperties": false,
+      "properties": {
+        "kc": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Kc",
+          "type": "string"
+        },
+        "label_en": {
+          "title": "Label En",
+          "type": "string"
+        },
+        "last_seen": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Seen"
+        },
+        "proof_count": {
+          "minimum": 0,
+          "title": "Proof Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kc",
+        "label_en",
+        "proof_count"
+      ],
+      "title": "SlipRow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "consent": {
+      "$ref": "#/$defs/Consent"
+    },
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "people": {
+      "items": {
+        "$ref": "#/$defs/Person"
+      },
+      "title": "People",
+      "type": "array"
+    },
+    "skills": {
+      "items": {
+        "$ref": "#/$defs/SkillRow"
+      },
+      "title": "Skills",
+      "type": "array"
+    },
+    "slips": {
+      "items": {
+        "$ref": "#/$defs/SlipRow"
+      },
+      "title": "Slips",
+      "type": "array"
+    }
+  },
+  "required": [
+    "elder_id",
+    "people",
+    "slips",
+    "skills",
+    "consent"
+  ],
+  "title": "MemorySummaryResponse",
+  "type": "object"
+}

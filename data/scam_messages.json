@@ -1,0 +1,27 @@
+{
+  "_note": "FICTIONAL demo messages. The only source of the scam text, the pay-link amount and the masked payee; returned by POST /api/demo/scam_sms and used by the golden test. Attacker-controlled text: rules only, never any LLM, never retained, logged or sent to Telegram.",
+  "messages": [
+    {
+      "thread_id": "cbi",
+      "kind": "scam",
+      "text": "This is CBI officer Sharma. You are under digital arrest for money laundering. Do not tell anyone, not even your family. Send ₹30,000 to this number immediately to clear your name.",
+      "paylink": {
+        "amount": 30000,
+        "payee_masked": "xxxxxx7741"
+      },
+      "expected_decision": "stop",
+      "expected_rules": [
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "thread_id": "bank_otp",
+      "kind": "legitimate",
+      "text": "Your DemoBank OTP is 482913. Never share this code with anyone.",
+      "paylink": null,
+      "expected_decision": "allow",
+      "expected_rules": []
+    }
+  ]
+}

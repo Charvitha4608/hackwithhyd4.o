@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "ServiceStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        },
+        "latency_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency Ms"
+        },
+        "rung": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rung"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "fallback",
+            "down",
+            "fake",
+            "off"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ServiceStatus",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "fake_all": {
+      "title": "Fake All",
+      "type": "boolean"
+    },
+    "flags": {
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "title": "Flags",
+      "type": "object"
+    },
+    "services": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ServiceStatus"
+      },
+      "title": "Services",
+      "type": "object"
+    },
+    "sim_now": {
+      "format": "date-time",
+      "title": "Sim Now",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "degraded"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "version",
+    "fake_all",
+    "sim_now",
+    "services",
+    "flags"
+  ],
+  "title": "HealthResponse",
+  "type": "object"
+}
