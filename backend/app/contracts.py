@@ -426,6 +426,9 @@ class SessionEndResponse(Model):
     #: False for memory OFF or a read-only demo bank
     written: bool
     reason_not_written: str | None = None
+    #: something to play after the session, e.g. practice mode's "You're ready!" offer
+    #: (action "offer", line practice_ready*, with a Why? chip). None most of the time.
+    next: Guidance | None = None
 
 
 class IntentTextRequest(Model):
@@ -600,6 +603,8 @@ class Person(Model):
     contact_id: Slug
     relation_en: str
     photo: str
+    #: display name for the family dashboard ("Arjun", "Dr. Rao")
+    name_en: str | None = None
 
 
 class Consent(Model):
@@ -609,12 +614,126 @@ class Consent(Model):
     source: str | None = None
 
 
+class RememberedSession(Model):
+    """One live-bank session she can ask Sahay to forget ("Forget this")."""
+
+    session_id: str
+    task_id: TaskId
+    day: int = Field(ge=1)
+    #: the English event lines retained for it (already scrubbed)
+    lines: list[str] = Field(default_factory=list)
+    #: True only for the live/scratch bank (frozen demo banks can never be changed)
+    forgettable: bool = True
+
+
 class MemorySummaryResponse(Model):
     elder_id: Slug
     people: list[Person]
     slips: list[SlipRow]
     skills: list[SkillRow]
     consent: Consent
+    #: live-bank sessions of this elder (newest first), each with a "Forget this" button
+    sessions: list[RememberedSession] = Field(default_factory=list)
+
+
+class ConsentRequest(Model):
+    """Voice consent: "Can I tell chinna when something looks risky?" -> tick / cross."""
+
+    tell_family: bool
+    source: str = Field(default="voice", max_length=40)
+
+
+class FamilyFactRequest(Model):
+    """Teach Sahay: a family member adds a fact (scrubbed, retained to the live bank, source:family)."""
+
+    elder_id: Slug
+    text: str = Field(min_length=1, max_length=300)
+
+
+class FamilyFactResponse(Model):
+    retained: bool
+    bank_id: str | None
+    #: the scrubbed English line actually stored (PINs, numbers, UPI ids removed)
+    line: str
+    reason_not_written: str | None = None
+
+
+class ClipSlot(Model):
+    """A voice line that can carry a grandchild's recorded clip (feature A)."""
+
+    line_id: LineId
+    subtitle_en: str | None = None
+    #: expected file name in frontend/public/clips/
+    clip_file: str
+    #: data/clip_map.json maps this line to a file
+    has_clip: bool
+    #: /clips/<file> when has_clip and FEATURE_CLIPS is on
+    clip_url: str | None = None
+
+
+class ClipSlotsResponse(Model):
+    slots: list[ClipSlot]
+
+
+# ---------------------------------------------------------------------------
+# Demo controls (judge toggles + Director panel)
+# ---------------------------------------------------------------------------
+
+
+class DemoStateRequest(Model):
+    """Judge toggles. Omitted fields keep their current value."""
+
+    elder_id: Slug | None = None
+    day: int | None = Field(default=None, ge=1, le=60)
+    memory: MemoryMode | None = None
+
+
+class DemoState(Model):
+    elder_id: Slug
+    day: int = Field(ge=1, le=60)
+    memory: MemoryMode
+    #: SimClock "now" for this day (18:00 IST)
+    sim_now: datetime
+    #: the read-only demo bank used (nearest built day <= day); None with memory off or none built
+    demo_bank_id: str | None
+    #: where live sessions are retained (None with memory off)
+    live_bank_id: str | None
+    #: every bank a session would read right now (empty with memory off)
+    banks: list[str] = Field(default_factory=list)
+    #: hindsight = live Hindsight (or its fake) · cache = scoreboard + snapshots · off = memory OFF
+    source: Literal["hindsight", "cache", "off"]
+    #: contact_id of the elder's trusted family member (family.json); the call-family shortcut uses it
+    trusted_person: Slug | None = None
+
+
+class DemoResetResponse(Model):
+    reset: bool
+    #: names of the in-process stores that were cleared
+    cleared: list[str]
+    #: live banks whose memories were deleted (never a demo bank)
+    forgotten_banks: list[str] = Field(default_factory=list)
+
+
+class ScamSmsRequest(Model):
+    #: which message to deliver to the simulated inbox (data/scam_messages.json)
+    thread_id: Slug = "cbi"
+
+
+class PayLink(Model):
+    amount: int = Field(ge=1)
+    payee_masked: Annotated[str, StringConstraints(pattern=PAYEE_MASKED_PATTERN)]
+
+
+class InboxMessage(Model):
+    thread_id: Slug
+    #: written by ANOTHER person (attacker-controlled for a scam). Shown on the phone so judges
+    #: can read it (the blur toggle hides it); sent back only in /safety/check message_text.
+    text: str
+    paylink: PayLink | None = None
+
+
+class ScamSmsResponse(Model):
+    message: InboxMessage
 
 
 class Alert(Model):

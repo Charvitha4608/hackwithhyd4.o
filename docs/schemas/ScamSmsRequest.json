@@ -1,0 +1,13 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "thread_id": {
+      "default": "cbi",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Thread Id",
+      "type": "string"
+    }
+  },
+  "title": "ScamSmsRequest",
+  "type": "object"
+}

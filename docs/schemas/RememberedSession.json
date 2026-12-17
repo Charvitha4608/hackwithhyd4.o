@@ -1,0 +1,43 @@
+{
+  "additionalProperties": false,
+  "description": "One live-bank session she can ask Sahay to forget (\"Forget this\").",
+  "properties": {
+    "day": {
+      "minimum": 1,
+      "title": "Day",
+      "type": "integer"
+    },
+    "forgettable": {
+      "default": true,
+      "title": "Forgettable",
+      "type": "boolean"
+    },
+    "lines": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Lines",
+      "type": "array"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "task_id": {
+      "enum": [
+        "video_call",
+        "send_money",
+        "stop_switch"
+      ],
+      "title": "Task Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "session_id",
+    "task_id",
+    "day"
+  ],
+  "title": "RememberedSession",
+  "type": "object"
+}

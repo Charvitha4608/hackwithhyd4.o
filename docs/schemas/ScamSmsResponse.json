@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "InboxMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "paylink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PayLink"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "thread_id": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Thread Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "thread_id",
+        "text"
+      ],
+      "title": "InboxMessage",
+      "type": "object"
+    },
+    "PayLink": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "minimum": 1,
+          "title": "Amount",
+          "type": "integer"
+        },
+        "payee_masked": {
+          "pattern": "^[xX*]{4,}[0-9]{4}$",
+          "title": "Payee Masked",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "payee_masked"
+      ],
+      "title": "PayLink",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "message": {
+      "$ref": "#/$defs/InboxMessage"
+    }
+  },
+  "required": [
+    "message"
+  ],
+  "title": "ScamSmsResponse",
+  "type": "object"
+}

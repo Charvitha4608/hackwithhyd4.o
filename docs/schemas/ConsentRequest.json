@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "description": "Voice consent: \"Can I tell chinna when something looks risky?\" -> tick / cross.",
+  "properties": {
+    "source": {
+      "default": "voice",
+      "maxLength": 40,
+      "title": "Source",
+      "type": "string"
+    },
+    "tell_family": {
+      "title": "Tell Family",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "tell_family"
+  ],
+  "title": "ConsentRequest",
+  "type": "object"
+}

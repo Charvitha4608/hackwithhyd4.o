@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cleared": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cleared",
+      "type": "array"
+    },
+    "forgotten_banks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Forgotten Banks",
+      "type": "array"
+    },
+    "reset": {
+      "title": "Reset",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "reset",
+    "cleared"
+  ],
+  "title": "DemoResetResponse",
+  "type": "object"
+}

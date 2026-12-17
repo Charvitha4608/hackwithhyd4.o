@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "description": "Teach Sahay: a family member adds a fact (scrubbed, retained to the live bank, source:family).",
+  "properties": {
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "text": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "elder_id",
+    "text"
+  ],
+  "title": "FamilyFactRequest",
+  "type": "object"
+}

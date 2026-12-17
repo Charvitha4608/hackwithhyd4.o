@@ -1,0 +1,91 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "banks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Banks",
+      "type": "array"
+    },
+    "day": {
+      "maximum": 60,
+      "minimum": 1,
+      "title": "Day",
+      "type": "integer"
+    },
+    "demo_bank_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Demo Bank Id"
+    },
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "live_bank_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Live Bank Id"
+    },
+    "memory": {
+      "enum": [
+        "on",
+        "off"
+      ],
+      "title": "Memory",
+      "type": "string"
+    },
+    "sim_now": {
+      "format": "date-time",
+      "title": "Sim Now",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "hindsight",
+        "cache",
+        "off"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "trusted_person": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trusted Person"
+    }
+  },
+  "required": [
+    "elder_id",
+    "day",
+    "memory",
+    "sim_now",
+    "demo_bank_id",
+    "live_bank_id",
+    "source"
+  ],
+  "title": "DemoState",
+  "type": "object"
+}

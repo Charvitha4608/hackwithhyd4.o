@@ -1,0 +1,51 @@
+{
+  "additionalProperties": false,
+  "description": "Judge toggles. Omitted fields keep their current value.",
+  "properties": {
+    "day": {
+      "anyOf": [
+        {
+          "maximum": 60,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Day"
+    },
+    "elder_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Elder Id"
+    },
+    "memory": {
+      "anyOf": [
+        {
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Memory"
+    }
+  },
+  "title": "DemoStateRequest",
+  "type": "object"
+}

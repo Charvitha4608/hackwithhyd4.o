@@ -127,11 +127,53 @@ export function countsAsHint(action: Action): boolean {
  * How long to wait before showing a finger item's spotlight, finger and line.
  * null = silent (L3): nothing appears unless she asks or hesitates. Non-finger actions: 0.
  */
-export function hintDelayMs(g: Guidance): number | null {
+export function hintDelayMs(g: Guidance, opts: { ignoreWait?: boolean } = {}): number | null {
   if (!FINGER_ACTIONS.includes(g.action)) return 0
   const w = g.wait_ms_before_hint
   if (w === null || w === undefined) return null
+  // A replay she asked for ("slower") shows the hint at once: she already waited for it once.
+  if (opts.ignoreWait) return 0
   return Math.max(0, w)
+}
+
+export interface HintState {
+  /** had the current point's finger/line appeared? (the next tap's hint_shown) */
+  hintShown: boolean
+  /** has the hesitation offer been made for the current point? */
+  offered: boolean
+}
+
+/**
+ * Hint state after a response is absorbed. A NEW finger item resets both; a replay of the same
+ * items ("slower") does not, so a tap after asking for help is never reported as unprompted.
+ */
+export function hintStateAfter(prev: HintState, items: readonly Guidance[], replay: boolean): HintState {
+  if (replay || !bringsNewPoint(items)) return prev
+  return { hintShown: false, offered: false }
+}
+
+/**
+ * Does play(items) start a new "repeat" memory? Every non-empty response does, a silent L3 point
+ * too, so "repeat" never says an older step's line about a button that is no longer the target.
+ */
+export function resetsRepeat(items: readonly Guidance[], muteAudio: boolean): boolean {
+  return items.length > 0 && !muteAudio
+}
+
+/**
+ * "repeat" / "slower" with nothing voiced for the current step (a silent L3 point): there is no
+ * identical audio to replay, so the phone asks for "show me" (one rung more help) instead.
+ */
+export function helperWithFallback(h: 'repeat' | 'slower', hasSomethingToRepeat: boolean): 'repeat' | 'slower' | 'show_me' {
+  return hasSomethingToRepeat ? h : 'show_me'
+}
+
+/**
+ * The `hint_shown` a tap event carries: always an explicit boolean (a missing field would let the
+ * engine count a `warn` as a shown hint and take away her unprompted credit).
+ */
+export function tapHintShown(hintShown: boolean | null | undefined): boolean {
+  return hintShown === true
 }
 
 /** Has this item anything to say? (line, audio, clip or subtitle) */
@@ -210,14 +252,147 @@ export function opensPaylinkReview(
   return next.screen === 'bank.review' && !!next.paylinkThread && prev.screen !== 'bank.review'
 }
 
-/** Inside a send_money session the engine runs the rules at review_pay: never double-check. */
+/**
+ * Does the frontend run the payment check for an ORDINARY bank.review (Send -> payee -> amount)?
+ * Inside a send_money session the engine runs the rules at review_pay: never double-check.
+ * Everywhere else (no session, a video_call session, ...) the frontend must, or Pay would be live
+ * without any rule having run (invariant 8). Message threads and pay links are always checked
+ * by the frontend, whatever the session (see reviewCheckFor).
+ */
 export function frontendRunsSafety(sessionTask: TaskId | null): boolean {
   return sessionTask !== 'send_money'
+}
+
+/**
+ * Which frontend payment check a newly opened bank.review needs (CONTRACTS section 11):
+ * 'paylink' = opened from an SMS pay link (always: its payee is the link's, never the session's),
+ * 'payment' = an ordinary review outside a send_money session, null = none (not a fresh review,
+ * or the engine checks it at review_pay). Pay is inert meanwhile (the store makes every fresh
+ * bank.review start inert).
+ */
+export function reviewCheckFor(
+  prev: { screen: ScreenId },
+  next: { screen: ScreenId; paylinkThread?: Slug | null },
+  sessionTask: TaskId | null,
+): 'paylink' | 'payment' | null {
+  if (next.screen !== 'bank.review' || prev.screen === 'bank.review') return null
+  if (next.paylinkThread) return 'paylink'
+  return frontendRunsSafety(sessionTask) ? 'payment' : null
+}
+
+/**
+ * The frontend safety checks a screen change triggers (CONTRACTS section 11). The message check
+ * runs whenever a thread opens, in EVERY session (a send_money session too: the engine only
+ * checks payments); the payment check follows reviewCheckFor.
+ */
+export function frontendSafetyChecks(
+  prev: { screen: ScreenId; thread?: Slug | null },
+  next: { screen: ScreenId; thread?: Slug | null; paylinkThread?: Slug | null },
+  sessionTask: TaskId | null,
+): { message: boolean; review: 'paylink' | 'payment' | null } {
+  return {
+    message: opensMessageThread(prev, next),
+    review: reviewCheckFor(prev, next, sessionTask),
+  }
+}
+
+/** What bank.review shows (PhoneParams, structurally). */
+export interface ReviewParams {
+  contact_id?: Slug | null
+  payee_masked?: string | null
+  amount?: string | null
+  paylink?: { thread_id: Slug; payee_masked: string; amount: number } | null
+}
+
+export interface PaymentCheckFields {
+  payee_contact_id: Slug
+  payee_masked: string | null
+  amount: number | null
+  thread_id: Slug | null
+}
+
+/**
+ * The payee / amount fields of a kind:'payment' /safety/check for the review on screen.
+ * A pay link uses the link's payee and amount (+ its thread, so the SMS rules fire again); an
+ * ordinary review uses the payee photo and typed amount. null = nothing checkable (Pay stays inert).
+ * `payee_masked` is sent only with the "new" payee (the contract wants both or neither).
+ */
+export function paymentCheckFields(params: ReviewParams): PaymentCheckFields | null {
+  const link = params.paylink
+  if (link) return { payee_contact_id: NEW_PAYEE, payee_masked: link.payee_masked, amount: link.amount, thread_id: link.thread_id }
+  const contact = params.contact_id
+  if (!contact) return null
+  const typed = Number(params.amount ?? '')
+  const amount = Number.isFinite(typed) && typed > 0 ? typed : null
+  if (contact === NEW_PAYEE) {
+    if (!params.payee_masked) return null
+    return { payee_contact_id: NEW_PAYEE, payee_masked: params.payee_masked, amount, thread_id: null }
+  }
+  return { payee_contact_id: contact, payee_masked: null, amount, thread_id: null }
 }
 
 /** A response item that makes Pay usable (the engine pointed at Pay = allow or approved). */
 export function enablesPay(g: Guidance): boolean {
   return (g.action === 'point' || g.action === 'warn') && g.target_element_id === 'bank.review.pay'
+}
+
+/**
+ * May an engine item lift the Pay lock right now? Never on a replay ("slower" re-sends old items,
+ * which must not undo a later STOP) and never on a pay-link review (the engine checks the
+ * session's payee, not the link's: only the frontend pay-link check may allow that payment).
+ */
+export function engineMayEnablePay(g: Guidance, ctx: { replay: boolean; paylinkReview: boolean }): boolean {
+  return enablesPay(g) && !ctx.replay && !ctx.paylinkReview
+}
+
+export const APPROVAL_DECLINED_LINE = 'approval_declined'
+
+/**
+ * An ask_family item's status. Every ask_family item carries its approval_id, the final
+ * "family said no" one too, so the LINE decides: approval_declined* = declined (final: no polling,
+ * Pay inert, the session ends as stopped when she leaves); otherwise pending (poll the approval).
+ * No approval id at all = nothing to wait for = declined.
+ */
+export function askFamilyStatus(g: Pick<Guidance, 'line_id' | 'approval_id'>): 'pending' | 'declined' {
+  if (lineBase(g.line_id) === APPROVAL_DECLINED_LINE) return 'declined'
+  return g.approval_id ? 'pending' : 'declined'
+}
+
+/** Mic button phases ('starting' = pressed, waiting for the browser to open the microphone). */
+export type MicPhase = 'idle' | 'starting' | 'recording' | 'thinking'
+export type MicPressAction = 'start' | 'cancel_start' | 'stop_and_send' | 'ignore'
+
+/**
+ * What one mic press does, and the filler sound it plays at once (AGENTS 7: a filler sound within
+ * 300 ms of EVERY mic press). A press while the mic is still opening cancels it (otherwise the
+ * recorder would start later and never be stopped).
+ */
+export function micPressPlan(phase: MicPhase): { action: MicPressAction; chime: 'start' | 'stop' | null } {
+  switch (phase) {
+    case 'idle':
+      return { action: 'start', chime: 'start' }
+    case 'starting':
+      return { action: 'cancel_start', chime: 'stop' }
+    case 'recording':
+      return { action: 'stop_and_send', chime: 'stop' }
+    default:
+      return { action: 'ignore', chime: null }
+  }
+}
+
+/** The 25 s cap fired: send if she is recording, otherwise just release the microphone. */
+export function micAutoStopPlan(phase: MicPhase): 'stop_and_send' | 'release' {
+  return phase === 'recording' ? 'stop_and_send' : 'release'
+}
+
+/**
+ * Is the English subtitle drawn on the phone? When the judge toggle is on, or when the line has
+ * no audio at all (the last rung of the speech-out ladder: clip -> mp3 -> subtitles only), so a
+ * line is never silent AND invisible. `voice` null with a subtitle = the subtitle-only rung.
+ */
+export function showSubtitle(toggleOn: boolean, text: string | null | undefined, voice: 'clip' | 'sahay' | null): boolean {
+  if (!text || !text.trim()) return false
+  return toggleOn || voice === null
 }
 
 /** A response item that keeps Pay inert (STOP is final; ask_family waits for the family). */

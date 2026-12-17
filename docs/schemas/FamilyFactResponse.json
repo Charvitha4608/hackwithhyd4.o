@@ -1,0 +1,43 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "bank_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Bank Id"
+    },
+    "line": {
+      "title": "Line",
+      "type": "string"
+    },
+    "reason_not_written": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Not Written"
+    },
+    "retained": {
+      "title": "Retained",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "retained",
+    "bank_id",
+    "line"
+  ],
+  "title": "FamilyFactResponse",
+  "type": "object"
+}

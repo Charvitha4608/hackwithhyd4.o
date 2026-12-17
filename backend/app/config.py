@@ -48,6 +48,15 @@ DEFAULT_SIM_START_DATE = "2026-11-25"
 DEFAULT_HINDSIGHT_BASE_URL = "https://api.hindsight.ai"
 DEFAULT_APPROVAL_TIMEOUT_S = 3600
 GROQ_TIMEOUT_S = 4.0
+#: Sarvam speech-to-text (docs/CONTRACTS.md 13): saaras:v4, never "translate" on the main path
+SARVAM_STT_MODEL = "saaras:v4"
+DEFAULT_SARVAM_STT_MODE = "transcribe"
+SARVAM_STT_MODES: frozenset[str] = frozenset({"transcribe", "codemix"})
+#: Sarvam text-to-speech for scripts/render_voice_pack.py (voice picked by ear at Gate 0, H4)
+DEFAULT_SARVAM_TTS_MODEL = "bulbul:v3"
+DEFAULT_SARVAM_TTS_SPEAKER = "neha"
+#: Groq Whisper fallback for speech-to-text, forced to Telugu
+DEFAULT_WHISPER_MODEL = "whisper-large-v3"
 
 #: env var -> default. Day 3 features default on and are switched off at the freeze if unfinished.
 FEATURE_DEFAULTS: dict[str, bool] = {
@@ -135,6 +144,12 @@ class Settings:
     # Groq (intent classification only)
     groq_models: tuple[str, ...] = DEFAULT_GROQ_MODELS
     groq_timeout_s: float = GROQ_TIMEOUT_S
+    whisper_model: str = DEFAULT_WHISPER_MODEL
+
+    # Sarvam
+    sarvam_stt_mode: str = DEFAULT_SARVAM_STT_MODE
+    sarvam_tts_model: str = DEFAULT_SARVAM_TTS_MODEL
+    sarvam_tts_speaker: str = DEFAULT_SARVAM_TTS_SPEAKER
 
     # secrets: repr=False so they never appear in logs, tracebacks or test output
     groq_api_key: str | None = field(default=None, repr=False)
@@ -160,6 +175,16 @@ class Settings:
         return SimClock(self.sim_start_date)
 
 
+def _stt_mode(raw: str | None) -> str:
+    """transcribe | codemix only: "translate" can turn the nickname "chinna" into "little one"."""
+    if raw is None:
+        return DEFAULT_SARVAM_STT_MODE
+    mode = raw.lower()
+    if mode not in SARVAM_STT_MODES:
+        raise ValueError(f"SARVAM_STT_MODE must be one of {sorted(SARVAM_STT_MODES)}, got {raw!r}")
+    return mode
+
+
 def load_settings() -> Settings:
     """Build Settings from os.environ (plus REPO_ROOT/.env, loaded once at import)."""
     flags = {name.lower(): _env_bool(name, default) for name, default in FEATURE_DEFAULTS.items()}
@@ -169,6 +194,10 @@ def load_settings() -> Settings:
         **flags,
         groq_models=_env_list("GROQ_MODELS", DEFAULT_GROQ_MODELS),
         groq_timeout_s=GROQ_TIMEOUT_S,
+        whisper_model=_env_str("WHISPER_MODEL") or DEFAULT_WHISPER_MODEL,
+        sarvam_stt_mode=_stt_mode(_env_str("SARVAM_STT_MODE")),
+        sarvam_tts_model=_env_str("SARVAM_TTS_MODEL") or DEFAULT_SARVAM_TTS_MODEL,
+        sarvam_tts_speaker=_env_str("SARVAM_TTS_SPEAKER") or DEFAULT_SARVAM_TTS_SPEAKER,
         groq_api_key=_env_str("GROQ_API_KEY"),
         sarvam_api_key=_env_str("SARVAM_API_KEY"),
         hindsight_api_key=_env_str("HINDSIGHT_API_KEY"),

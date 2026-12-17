@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "amount": {
+      "minimum": 1,
+      "title": "Amount",
+      "type": "integer"
+    },
+    "payee_masked": {
+      "pattern": "^[xX*]{4,}[0-9]{4}$",
+      "title": "Payee Masked",
+      "type": "string"
+    }
+  },
+  "required": [
+    "amount",
+    "payee_masked"
+  ],
+  "title": "PayLink",
+  "type": "object"
+}

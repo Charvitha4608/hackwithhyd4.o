@@ -16,6 +16,7 @@ import { Badge, FOCUS_RING, errorMessage } from './dashboard/shared'
 import { DemoDirector, MemoryPanel, ScreenAsSahayReadsIt, SplitCompare, StatusBar, Toggles, type DirectorBeat, type DirectorBusy } from './judge'
 import { LearnedToday, SahayDock, SessionOverlay } from './overlay'
 import { PhoneShell } from './phone/PhoneShell'
+import { PHONE_PAGE_SCALE } from './phone/sizes'
 import { PersonPhoto } from './phone/Tap'
 import { beatPlan, hashFor, parseHash, type Route, type RouteState } from './session/director'
 import { useAttachedController, useSahay } from './session/hooks'
@@ -212,8 +213,10 @@ function PhonePage() {
   return (
     <main className="flex flex-wrap items-start gap-6 p-4 xl:flex-nowrap">
       <div className="flex shrink-0 items-start gap-4">
-        <div className="h-[calc(100vh-150px)] min-h-[560px] w-[440px]">
-          <PhoneShell overlay={<SessionOverlay />} />
+        {/* Real size (scale 1): a scaled-down phone would shrink the 72 / 48 px targets on screen.
+            On a short window the page scrolls instead. */}
+        <div className="w-[440px]">
+          <PhoneShell overlay={<SessionOverlay />} scale={PHONE_PAGE_SCALE} />
         </div>
         <SahayDock />
       </div>

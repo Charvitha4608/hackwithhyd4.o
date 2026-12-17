@@ -20,12 +20,25 @@ import { ELEMENT_ID_PATTERN, SCREEN_ID_PATTERN } from '../contracts'
 import { CATALOGUE, NAV_IDS, SCREEN_IDS, type PhoneScreenId } from './catalogue'
 import { isSecureElement, isSecureScreen } from './secure'
 import {
+  BANK_HEADER_PX,
+  BANK_ICON_BTN_PX,
+  MAIN_TARGET_PX,
+  MIN_TAP_PX,
+  NAV_BAR_PX,
+  NAV_BTN_H_PX,
+  NAV_BTN_W_PX,
+  PHONE_PAGE_SCALE,
+  fitScale,
+  onScreenPx,
+} from './sizes'
+import {
   DEFAULT_CONTEXT,
   PARENT,
   TRANSITIONS,
   afterPinEntered,
   locationFor,
   matchesPattern,
+  payDisabledAfterMove,
   transition,
   type PhoneLocation,
   type TransitionContext,
@@ -259,6 +272,37 @@ export function checkCatalogue(renderedScreens?: readonly string[]): string[] {
   if (transition(locationFor('bank.safety'), 'bank.safety.stop_switch').effects.stopSwitch !== true) {
     problems.push('bank.safety.stop_switch does not switch the Stop Switch on')
   }
+
+  // Invariant 8: Pay is inert every time bank.review opens, whatever opened it (Send -> new payee
+  // -> amount outside a session included); only a gate lifts it later.
+  if (!payDisabledAfterMove('bank.amount', 'bank.review', false)) problems.push('bank.amount -> bank.review leaves Pay live')
+  if (!payDisabledAfterMove('messages.thread', 'bank.review', false)) problems.push('pay link -> bank.review leaves Pay live')
+  if (!payDisabledAfterMove('bank.pin', 'bank.review', false)) problems.push('back from the PIN to bank.review leaves Pay live')
+  if (payDisabledAfterMove('bank.review', 'bank.review', false)) problems.push('a tap that stays on bank.review re-locks an allowed Pay')
+  if (payDisabledAfterMove('home.main', 'bank.home', false)) problems.push('leaving for another screen locks Pay for no reason')
+  // ...and a review reached by real taps is inert until a gate speaks (the store applies this rule)
+  let walk: PhoneLocation = locationFor('bank.home')
+  let pay = false
+  for (const id of ['bank.btn.send', 'bank.payee.new', 'bank.amount.key.3', 'bank.amount.key.0', 'bank.amount.key.0', 'bank.amount.key.0', 'bank.amount.key.0', 'bank.amount.next']) {
+    const out = transition(walk, id, { ...SAMPLE_CTX, payDisabled: pay })
+    pay = payDisabledAfterMove(walk.screen, out.location.screen, pay)
+    walk = out.location
+  }
+  if (walk.screen !== 'bank.review' || !pay) problems.push('Send -> new payee -> ₹30,000 reaches bank.review with Pay live')
+  if (transition(walk, 'bank.review.pay', { ...SAMPLE_CTX, payDisabled: pay }).location.screen !== 'bank.review') {
+    problems.push('Pay on an unchecked review opens the PIN screen')
+  }
+
+  // AGENTS 7 UX sizes (frame px): finger targets >= 72, nothing tappable under 48, and the phone
+  // page keeps real size so the floors hold in CSS px too.
+  if (NAV_BTN_H_PX < MAIN_TARGET_PX || NAV_BTN_W_PX < MAIN_TARGET_PX) problems.push('nav.btn.* (rescue_go_back target) is under 72 px')
+  if (NAV_BAR_PX < NAV_BTN_H_PX) problems.push('the system bar is shorter than its buttons')
+  if (BANK_ICON_BTN_PX < MAIN_TARGET_PX) problems.push('bank.btn.home / bank.review.cancel are under 72 px')
+  if (BANK_HEADER_PX < BANK_ICON_BTN_PX) problems.push('the DemoBank header is shorter than its buttons')
+  if (onScreenPx(MAIN_TARGET_PX, PHONE_PAGE_SCALE) < MAIN_TARGET_PX) problems.push('the phone page shrinks 72 px targets on screen')
+  if (onScreenPx(MIN_TAP_PX, PHONE_PAGE_SCALE) < MIN_TAP_PX) problems.push('the phone page shrinks 48 px taps on screen')
+  if (fitScale(418, 700, 418, 872, 1, 1) !== 1) problems.push('fitScale ignores minScale 1 on a short window')
+  if (fitScale(418, 436, 418, 872) !== 0.5) problems.push('fitScale no longer fits a small container')
   return problems
 }
 

@@ -3,7 +3,8 @@
  *
  * Why it is on stage: every fallback ladder (AGENTS.md section 7.5) is visible here, so when Groq
  * rate-limits or Hindsight is slow the presenter can point at an amber dot instead of apologising.
- * Colours: green ok · amber fallback/fake · red down (red only for "down") · grey off (no key).
+ * Colours: green ok · amber fallback/fake · dark slate with a cross = down / unreachable · light
+ * grey off (no key). No red: red is reserved for the scam STOP (AGENTS 7 UX).
  *
  * The "memory offline" badge is NOT derived from /health (fake mode is not offline): the caller
  * passes `memoryOffline`, computed from the last guidance's memory_trace.source === "cache" (or
@@ -13,6 +14,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type { HealthResponse, ServiceState, ServiceStatus } from '../contracts'
 import { Badge, errorMessage, formatSimDateTime } from '../dashboard/shared'
+import { CrossIcon } from '../icons'
 
 export const HEALTH_POLL_MS = 5000
 export const SERVICE_ORDER = ['groq', 'sarvam', 'whisper', 'hindsight', 'telegram'] as const
@@ -21,8 +23,18 @@ const DOT: Record<ServiceState, string> = {
   ok: 'bg-emerald-500',
   fallback: 'bg-amber-400',
   fake: 'bg-amber-400',
-  down: 'bg-red-600',
-  off: 'bg-slate-400',
+  down: 'bg-slate-700',
+  off: 'bg-slate-300',
+}
+
+/** One service dot; "down" also carries a cross, so it never relies on colour alone. */
+function Dot({ state }: { state: ServiceState }) {
+  const down = state === 'down'
+  return (
+    <span className={`flex h-4 w-4 items-center justify-center rounded-full text-white ${DOT[state] ?? DOT.off}`} aria-hidden="true">
+      {down ? <CrossIcon size={11} strokeWidth={3.5} /> : null}
+    </span>
+  )
 }
 
 const SERVICE_NAMES: Record<string, string> = {
@@ -92,7 +104,7 @@ export function StatusBar({ pollMs = HEALTH_POLL_MS, onHealth, memoryOffline = f
     <div role="status" aria-label="Service status" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-white px-4 py-2 shadow-sm ring-1 ring-slate-200">
       {error ? (
         <span className="flex items-center gap-2 text-base font-semibold text-slate-800" title={error}>
-          <span className="h-4 w-4 rounded-full bg-red-600" aria-hidden="true" /> backend unreachable
+          <Dot state="down" /> backend unreachable
         </span>
       ) : null}
       {health
@@ -101,7 +113,7 @@ export function StatusBar({ pollMs = HEALTH_POLL_MS, onHealth, memoryOffline = f
             const text = describeService(key, s)
             return (
               <span key={key} className="flex items-center gap-2 text-base text-slate-700" title={text} aria-label={text} tabIndex={0}>
-                <span className={`h-4 w-4 rounded-full ${DOT[s.state] ?? DOT.off}`} aria-hidden="true" />
+                <Dot state={s.state} />
                 <span className="font-semibold">{key}</span>
                 {s.rung && s.state !== 'ok' ? <span className="text-sm text-slate-500">{s.rung}</span> : null}
               </span>

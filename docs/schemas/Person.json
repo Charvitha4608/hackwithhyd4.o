@@ -6,6 +6,18 @@
       "title": "Contact Id",
       "type": "string"
     },
+    "name_en": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Name En"
+    },
     "photo": {
       "title": "Photo",
       "type": "string"

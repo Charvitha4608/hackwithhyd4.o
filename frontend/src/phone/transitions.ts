@@ -511,3 +511,14 @@ export function safetyScreenFor(screen: ScreenId, stopSwitchOn: boolean): Screen
   if (screen === 'bank.safety.on' && !stopSwitchOn) return 'bank.safety'
   return screen
 }
+
+/**
+ * Pay is inert every time bank.review opens (invariant 8, CONTRACTS section 11): the move onto the
+ * review and the lock happen in one store update, so Pay is never live before a gate has spoken.
+ * Only the engine's point at Pay (send_money session), an `allow` from the frontend payment check
+ * or an approved family approval lifts it (session/controller.ts). Other moves keep the value.
+ */
+export function payDisabledAfterMove(before: ScreenId, after: ScreenId, current: boolean): boolean {
+  if (after === 'bank.review' && before !== 'bank.review') return true
+  return current
+}

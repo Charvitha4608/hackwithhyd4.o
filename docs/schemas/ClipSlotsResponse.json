@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "ClipSlot": {
+      "additionalProperties": false,
+      "description": "A voice line that can carry a grandchild's recorded clip (feature A).",
+      "properties": {
+        "clip_file": {
+          "title": "Clip File",
+          "type": "string"
+        },
+        "clip_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clip Url"
+        },
+        "has_clip": {
+          "title": "Has Clip",
+          "type": "boolean"
+        },
+        "line_id": {
+          "pattern": "^[a-z][a-z0-9_]*(_L[0-2])?(__[a-z][a-z0-9_]*)?$",
+          "title": "Line Id",
+          "type": "string"
+        },
+        "subtitle_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle En"
+        }
+      },
+      "required": [
+        "line_id",
+        "clip_file",
+        "has_clip"
+      ],
+      "title": "ClipSlot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "slots": {
+      "items": {
+        "$ref": "#/$defs/ClipSlot"
+      },
+      "title": "Slots",
+      "type": "array"
+    }
+  },
+  "required": [
+    "slots"
+  ],
+  "title": "ClipSlotsResponse",
+  "type": "object"
+}

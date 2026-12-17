@@ -40,22 +40,27 @@ import {
   CELEBRATE_HOLD_MS,
   TILES,
   STOP_SWITCH_OFFER_LINE,
-  bringsNewPoint,
+  askFamilyStatus,
   callFamilyTarget,
   disablesPay,
-  enablesPay,
-  frontendRunsSafety,
+  engineMayEnablePay,
+  helperWithFallback,
+  hintStateAfter,
   interpretVoice,
   lockAllows,
+  micAutoStopPlan,
+  micPressPlan,
   nextFingerItem,
   offerAnswerIntent,
   offersStopSwitchAfterStop,
-  opensMessageThread,
-  opensPaylinkReview,
+  frontendSafetyChecks,
+  paymentCheckFields,
   shouldWatchHesitation,
   splitAnswerOffers,
+  tapHintShown,
   tileIntent,
   trustedPersonFor,
+  type MicPhase,
   type StartIntent,
 } from './match'
 import { GuidancePlayer, type PlayOptions } from './player'
@@ -68,11 +73,14 @@ interface ApplyOptions {
   restore?: Visual
   /** apply side effects only; do not play (repeat already replayed the audio) */
   silent?: boolean
+  /** the engine re-sent its last items ("slower"): keep hint_shown / offered, never lift Pay */
+  replay?: boolean
 }
 
 interface Poll {
   id: string
-  origin: 'session' | 'paylink'
+  /** session = the engine's review_pay approval; local = the frontend's own payment check */
+  origin: 'session' | 'local'
   timer: number
 }
 
@@ -117,6 +125,10 @@ export class SessionController {
   private heldOffer: Guidance | 'stop_switch' | null = null
 
   private poll: Poll | null = null
+  /** the microphone was asked for and has not opened yet (a press now cancels it) */
+  private micStarting = false
+  /** one per frontend payment check: a late answer for an older review never lifts Pay */
+  private reviewSeq = 0
   /** SMS threads that produced a STOP: their pay links stay inert */
   private readonly stoppedThreads = new Set<Slug>()
   private readonly lineCache = new Map<string, ResolvedLine>()
@@ -169,6 +181,7 @@ export class SessionController {
     this.clearHesitation()
     this.stopPolling()
     this.player.cancelPlayback()
+    this.micStarting = false
     this.mic.cancel()
   }
 
@@ -259,7 +272,9 @@ export class SessionController {
     window.clearTimeout(this.celebrateTimer)
     this.stopPolling()
     this.player.interrupt()
+    this.micStarting = false
     this.mic.cancel()
+    this.reviewSeq++
     this.stoppedThreads.clear()
     this.lineCache.clear()
     const ui = this.ui.getState()
@@ -439,7 +454,7 @@ export class SessionController {
         type: 'tap',
         element_id: elementId,
         screen,
-        hint_shown: hint,
+        hint_shown: tapHintShown(hint),
         t_ms: tMs,
       })
       this.applyResponse(sid, res, { restore })
@@ -478,19 +493,23 @@ export class SessionController {
       if (prev.screen === 'bank.pin' && ui.blind) ui.patch({ blind: false })
       if (prev.screen === 'bank.review') {
         this.stopPolling()
+        this.reviewSeq++ // a check still in flight for the review she left never lifts Pay
         if (ui.askFamily) ui.patch({ askFamily: null })
       }
-      // In a send_money session Pay stays inert until the engine points at it (allow/approved).
-      if (s.screen === 'bank.review' && this.sessionId && this.taskId === 'send_money') this.phone.getState().setPayDisabled(true)
+      // Every fresh bank.review starts with Pay inert (the store does it in the same update as the
+      // move, see payDisabledAfterMove). Only the engine's point at Pay (send_money session), an
+      // `allow` from the frontend check below, or an approved family approval lifts it.
       void this.refreshSnapshot()
     }
-    if (!frontendRunsSafety(this.sessionId ? this.taskId : null)) return
-    if (opensMessageThread({ screen: prev.screen, thread: prev.params.thread_id }, { screen: s.screen, thread: s.params.thread_id })) {
-      void this.checkMessage()
-    }
-    if (opensPaylinkReview({ screen: prev.screen }, { screen: s.screen, paylinkThread: s.params.paylink?.thread_id })) {
-      void this.checkPaylink()
-    }
+    // CONTRACTS section 11: a message thread is checked whenever it opens, in every session too
+    // (a scam SMS opened in the middle of a send_money session still gets its STOP and alert).
+    const checks = frontendSafetyChecks(
+      { screen: prev.screen, thread: prev.params.thread_id },
+      { screen: s.screen, thread: s.params.thread_id, paylinkThread: s.params.paylink?.thread_id },
+      this.sessionId ? this.taskId : null,
+    )
+    if (checks.message) void this.checkMessage()
+    if (checks.review) void this.checkPayment()
   }
 
   private async refreshSnapshot(): Promise<ScreenSnapshot> {
@@ -533,7 +552,7 @@ export class SessionController {
       // (The replay re-arms hesitation when it finishes; call_family's screen event does too.)
       return
     }
-    this.absorb(items)
+    this.absorb(items, !!opts.replay)
     if (items.length === 0) {
       if (opts.restore) this.player.restore(opts.restore)
       if (this.heldOffer && !this.ui.getState().stop) {
@@ -546,21 +565,22 @@ export class SessionController {
     void this.playAndWatch(sid, items, opts.play)
   }
 
-  private absorb(items: readonly Guidance[]): void {
-    if (bringsNewPoint(items)) {
-      this.hintShown = false
-      this.offered = false
-    }
+  private absorb(items: readonly Guidance[], replay: boolean): void {
+    const hint = hintStateAfter({ hintShown: this.hintShown, offered: this.offered }, items, replay)
+    this.hintShown = hint.hintShown
+    this.offered = hint.offered
     this.finger = nextFingerItem(this.finger, items)
     const p = this.phone.getState()
+    const paylinkReview = p.screen === 'bank.review' && !!p.params.paylink
     for (const g of items) {
-      if (enablesPay(g)) p.setPayDisabled(false)
+      if (engineMayEnablePay(g, { replay, paylinkReview })) p.setPayDisabled(false)
       if (disablesPay(g)) p.setPayDisabled(true)
       if (g.action === 'offer') this.offered = true
       if (g.action === 'stop') this.leaveScreen = p.screen
       if (g.action === 'ask_family') {
-        if (g.approval_id) this.startPolling(g.approval_id, 'session')
-        else this.leaveScreen = p.screen // declined earlier: final for this payee and amount
+        // Every ask_family carries its approval_id, the final "declined" one too: the line decides.
+        if (askFamilyStatus(g) === 'pending' && g.approval_id) this.startPolling(g.approval_id, 'session')
+        else this.leaveScreen = p.screen // declined: final for this payee and amount
       }
     }
   }
@@ -601,7 +621,7 @@ export class SessionController {
           askFamily: {
             guidance: item,
             approvalId: item.approval_id ?? null,
-            status: item.approval_id ? 'pending' : 'declined',
+            status: askFamilyStatus(item),
             contactId: item.contact_id ?? null,
           },
         })
@@ -690,6 +710,11 @@ export class SessionController {
     this.clearHesitation()
     switch (h) {
       case 'repeat': {
+        // Nothing voiced for this step (a silent L3 point): show her instead of saying nothing.
+        if (sid && helperWithFallback('repeat', this.player.hasSomethingToRepeat) === 'show_me') {
+          this.sendHelper(sid, 'show_me', {})
+          return
+        }
         // The identical audio first (no wait for the network), then tell the engine.
         const replay = this.player.replay()
         if (sid) this.sendHelper(sid, 'repeat', { silent: true })
@@ -697,8 +722,17 @@ export class SessionController {
         return
       }
       case 'slower':
-        if (sid) this.sendHelper(sid, 'slower', { play: { slow: true } })
-        else void this.player.replay({ slow: true })
+        if (!sid) {
+          void this.player.replay({ slow: true })
+          return
+        }
+        if (helperWithFallback('slower', this.player.hasSomethingToRepeat) === 'show_me') {
+          this.sendHelper(sid, 'show_me', {})
+          return
+        }
+        // The engine answers with its last items: play them at once (she asked; the hint wait is
+        // over) and keep hint_shown, so her next tap is not reported as unprompted.
+        this.sendHelper(sid, 'slower', { play: { slow: true, ignoreWait: true }, replay: true })
         return
       case 'show_me':
         if (sid) this.sendHelper(sid, 'show_me', {})
@@ -904,26 +938,63 @@ export class SessionController {
   // voice in
   // =========================================================================
 
-  /** Mic button: first press records (chime at once), second press (or 25 s) sends. */
-  async micPress(): Promise<void> {
+  private micPhase(): MicPhase {
     const listening = this.ui.getState().listening
-    if (listening === 'recording') return this.micStop()
-    if (listening === 'thinking') return
-    chime('start')
+    if (listening === 'recording' && this.micStarting) return 'starting'
+    return listening
+  }
+
+  /**
+   * Mic button: first press records, second press (or 25 s) sends. EVERY press plays its filler
+   * chime at once (start / stop), before any await. A press while the browser is still opening
+   * the microphone cancels it (the recorder must never start unobserved and stay open).
+   */
+  async micPress(): Promise<void> {
+    const plan = micPressPlan(this.micPhase())
+    if (plan.chime) chime(plan.chime)
+    switch (plan.action) {
+      case 'ignore':
+        return
+      case 'stop_and_send':
+        return this.micStop(false)
+      case 'cancel_start':
+        this.micStarting = false
+        this.mic.cancel()
+        this.ui.getState().patch({ listening: 'idle' })
+        void this.showTiles()
+        return
+      case 'start':
+        break
+    }
     this.player.interrupt()
     this.clearHesitation()
+    this.micStarting = true
     this.ui.getState().patch({ listening: 'recording', tiles: false })
     try {
-      await this.mic.start(() => void this.micStop())
+      const started = await this.mic.start(() => this.onMicAutoStop())
+      if (!started) return // cancelled while the mic was opening (second press, reset)
+      this.micStarting = false
     } catch (err) {
+      this.micStarting = false
       this.ui.getState().patch({ listening: 'idle' })
       this.fail(err)
       void this.showTiles()
     }
   }
 
-  private async micStop(): Promise<void> {
-    if (this.ui.getState().listening !== 'recording') return
+  /** The 25 s cap: send if she is recording; otherwise just release the microphone. */
+  private onMicAutoStop(): void {
+    if (micAutoStopPlan(this.micPhase()) === 'stop_and_send') void this.micStop()
+    else this.mic.cancel()
+  }
+
+  private async micStop(playChime = true): Promise<void> {
+    if (this.ui.getState().listening !== 'recording') {
+      this.mic.cancel() // never leave a recorder running behind the UI's back
+      return
+    }
+    // The filler sound for the wait on speech-to-text and intent (AGENTS 7), before any await.
+    if (playChime) chime('stop')
     this.ui.getState().patch({ listening: 'thinking' })
     const blob = await this.mic.stop()
     if (!blob) {
@@ -1011,47 +1082,52 @@ export class SessionController {
     }
   }
 
-  private async checkPaylink(): Promise<void> {
+  /**
+   * kind:'payment' check for the bank.review that just opened outside the engine's review_pay:
+   * a pay link (any session), or an ordinary Send -> payee -> amount review outside a send_money
+   * session. Pay stays inert until the answer is `allow` (or the family approves); the backend's
+   * STOP-flagged payee registry applies here too (invariant 8).
+   */
+  private async checkPayment(): Promise<void> {
     const p = this.phone.getState()
-    const link = p.params.paylink
-    if (!link) return
+    const seq = ++this.reviewSeq
     p.setPayDisabled(true)
-    const thread = p.inbox.find((m) => m.thread_id === link.thread_id) ?? null
+    const fields = paymentCheckFields(p.params)
+    if (!fields) return // nothing checkable: Pay stays inert
+    const thread = fields.thread_id ? (p.inbox.find((m) => m.thread_id === fields.thread_id) ?? null) : null
     const demo = this.demoValues()
     try {
       const res = await api.safetyCheck({
         elder_id: demo.elder_id,
         kind: 'payment',
-        payee_contact_id: NEW_PAYEE_SLOT,
-        payee_masked: link.payee_masked,
-        amount: link.amount,
-        thread_id: link.thread_id,
+        payee_contact_id: fields.payee_contact_id,
+        payee_masked: fields.payee_masked,
+        amount: fields.amount,
+        thread_id: fields.thread_id,
         message_text: thread?.text ?? null,
         memory: demo.memory,
         day: demo.day,
       })
       this.applyTrace(res.memory_trace)
-      const still = this.phone.getState().screen === 'bank.review'
+      // Still the same review? (She may have left, or opened another one, meanwhile.)
+      const current = seq === this.reviewSeq && this.phone.getState().screen === 'bank.review'
       if (res.decision === 'stop') {
-        this.stoppedThreads.add(link.thread_id)
-        this.presentStop(res, 'payment')
+        if (fields.thread_id) this.stoppedThreads.add(fields.thread_id)
+        this.presentStop(res, 'payment') // a STOP is shown even if she already left the review
       } else if (res.decision === 'needs_approval') {
+        if (!current) return
         const g = res.guidance ?? this.fallbackItem('ask_family', res)
+        const status = askFamilyStatus(g)
         this.ui.getState().patch({
-          askFamily: {
-            guidance: g,
-            approvalId: res.approval_id ?? null,
-            status: 'pending',
-            contactId: g.contact_id ?? null,
-          },
+          askFamily: { guidance: g, approvalId: res.approval_id ?? null, status, contactId: g.contact_id ?? null },
         })
         void this.player.say(g)
-        if (res.approval_id && still) this.startPolling(res.approval_id, 'paylink')
-      } else if (still && !this.stoppedThreads.has(link.thread_id)) {
+        if (status === 'pending' && res.approval_id) this.startPolling(res.approval_id, 'local')
+      } else if (current && !(fields.thread_id && this.stoppedThreads.has(fields.thread_id))) {
         this.phone.getState().setPayDisabled(false)
       }
     } catch (err) {
-      this.fail(err)
+      this.fail(err) // no answer: Pay stays inert
     }
   }
 

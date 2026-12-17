@@ -1,0 +1,142 @@
+"""Deterministic intent matching: the ladder's keyword rung and the FakeLLM's brain.
+
+Why it exists: when every Groq model is rate-limited or down (or the demo runs offline), "video
+call chinna" must still work. This is plain code, so it is predictable on stage:
+
+* **Task keywords** (English only: agents never invent Telugu, including romanised Telugu; native
+  speakers can extend ``TASK_KEYWORDS``). A word matches exactly, or by rapidfuzz ``ratio >= 85``
+  for words of 5+ letters ("vidio" -> "video"). Priority when several tasks match:
+  stop_switch > send_money > video_call > im_lost ("help me video call chinna" is a call).
+* **Contact aliases** from ``Contact.all_aliases()`` (English name, Telugu-script, romanised and
+  translated aliases, e.g. "little one" -> chinna) with rapidfuzz ``token_set_ratio >= 85``.
+  Two different contacts tied for the best score = ambiguous = no contact (picture tiles).
+* **Amount**: the first number in the transcript ("500", "Rs.5,000", Telugu digits too).
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from rapidfuzz import fuzz
+
+from app.contracts import Intent
+from app.data import Contact
+
+ALIAS_THRESHOLD = 85
+KEYWORD_THRESHOLD = 85
+#: shorter words only match exactly ("pay" must not fuzzy-match "play")
+FUZZY_MIN_LEN = 5
+
+#: phrases (one or more words) per intent, in priority order
+TASK_KEYWORDS: dict[Intent, tuple[str, ...]] = {
+    "stop_switch": ("stop switch", "safety switch", "block payments", "block all payments"),
+    "send_money": ("money", "send", "pay", "rupees", "rupee", "rs", "transfer", "payment"),
+    "video_call": ("video", "call", "face", "camera"),
+    "im_lost": ("lost", "help", "back", "stuck", "confused", "home", "start again"),
+}
+#: tasks that need a contact before Sahay can show a confirmation photo
+NEEDS_CONTACT: frozenset[str] = frozenset({"video_call", "send_money"})
+
+_AMOUNT = re.compile(r"\d[\d,]*")
+_DIGIT_LETTER = re.compile(r"(\d)([^\W\d_])")
+_LETTER_DIGIT = re.compile(r"([^\W\d_])(\d)")
+
+
+@dataclass(frozen=True)
+class KeywordMatch:
+    intent: Intent
+    contact_id: str | None
+    amount: int | None
+    confidence: float
+
+
+def normalise(text: str) -> str:
+    """Lower case; every char that is not a letter, digit or combining mark becomes a space.
+    (Marks are kept on purpose: Telugu vowel signs are marks, and dropping them breaks words.)"""
+    out = []
+    for ch in str(text).lower().replace("₹", " rs "):
+        cat = unicodedata.category(ch)
+        out.append(ch if cat[0] in ("L", "N", "M") else " ")
+    # "500rs" -> "500 rs", "rs500" -> "rs 500": numbers and words are separate tokens
+    joined = _DIGIT_LETTER.sub(r"\1 \2", _LETTER_DIGIT.sub(r"\1 \2", "".join(out)))
+    return " ".join(joined.split())
+
+
+def _phrase_in(phrase: str, words: Sequence[str]) -> bool:
+    parts = phrase.split()
+    n = len(parts)
+    for i in range(len(words) - n + 1):
+        window = words[i : i + n]
+        if all(_word_match(p, w) for p, w in zip(parts, window, strict=True)):
+            return True
+    return False
+
+
+def _word_match(keyword: str, word: str) -> bool:
+    if keyword == word:
+        return True
+    if len(keyword) >= FUZZY_MIN_LEN and len(word) >= FUZZY_MIN_LEN - 1:
+        return fuzz.ratio(keyword, word) >= KEYWORD_THRESHOLD
+    return False
+
+
+def match_task(transcript: str) -> Intent | None:
+    """The highest-priority task whose keywords appear, or None."""
+    words = normalise(transcript).split()
+    if not words:
+        return None
+    for intent, phrases in TASK_KEYWORDS.items():
+        if any(_phrase_in(p, words) for p in phrases):
+            return intent
+    return None
+
+
+def match_contact(transcript: str, contacts: Sequence[Contact]) -> str | None:
+    """The contact whose alias best matches (token_set_ratio >= 85); None if none or a tie
+    between different contacts (a wrong photo is worse than picture tiles)."""
+    text = normalise(transcript)
+    if not text:
+        return None
+    best_score = 0.0
+    best: set[str] = set()
+    for contact in contacts:
+        for alias in contact.all_aliases():
+            a = normalise(alias)
+            if not a:
+                continue
+            score = fuzz.token_set_ratio(a, text)
+            if score < ALIAS_THRESHOLD:
+                continue
+            if score > best_score:
+                best_score, best = score, {contact.contact_id}
+            elif score == best_score:
+                best.add(contact.contact_id)
+    return next(iter(best)) if len(best) == 1 else None
+
+
+def parse_amount(transcript: str) -> int | None:
+    """First whole number in the text: "500", "5,000", Telugu digits. None if there is none."""
+    m = _AMOUNT.search(str(transcript))
+    if not m:
+        return None
+    digits = m.group(0).replace(",", "")
+    try:
+        value = int(digits)
+    except ValueError:
+        return None
+    return value if value > 0 else None
+
+
+def keyword_intent(transcript: str, contacts: Sequence[Contact]) -> KeywordMatch:
+    """Task keywords + alias match + amount, normalised so each intent carries only its fields."""
+    intent = match_task(transcript)
+    if intent is None:
+        return KeywordMatch("unknown", None, None, 0.0)
+    if intent in NEEDS_CONTACT:
+        contact = match_contact(transcript, contacts)
+        amount = parse_amount(transcript) if intent == "send_money" else None
+        return KeywordMatch(intent, contact, amount, 0.6 if contact else 0.4)
+    return KeywordMatch(intent, None, None, 0.6)

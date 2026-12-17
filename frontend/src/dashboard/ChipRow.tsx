@@ -52,7 +52,8 @@ export function ChipPill({ chip, size = 'md', iconOnly = false }: ChipPillProps)
         title={describe}
       >
         <Icon name={meta.icon} size={size === 'lg' ? 22 : 18} />
-        {proof ? <span>{proof}</span> : null}
+        {/* sahay-text: the "blur all text" QA toggle hides these digits on the phone too */}
+        {proof ? <span className="sahay-text">{proof}</span> : null}
       </span>
     )
   }

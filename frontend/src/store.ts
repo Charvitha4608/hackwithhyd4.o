@@ -24,6 +24,7 @@ import {
   HOME,
   afterPinEntered,
   locationFor,
+  payDisabledAfterMove,
   safetyScreenFor,
   transition,
   type HistoryEntry,
@@ -97,7 +98,10 @@ export interface PhoneState {
 
   /** practice mode: pretend money, watermark and a different background */
   practice: boolean
-  /** bank.review.pay is inert (STOP, or waiting for family approval); taps are still reported */
+  /**
+   * bank.review.pay is inert (every fresh review until a gate allows it, STOP, or waiting for
+   * family approval); taps are still reported
+   */
   payDisabled: boolean
   /** DemoBank Stop Switch */
   stopSwitchOn: boolean
@@ -179,7 +183,9 @@ const INITIAL: PhoneState = {
   inbox: [],
   readThreads: [],
   statusTime: '18:00',
-  subtitles: true,
+  // Off: the phone has no words (invariant 9). Judges switch them on; a line with no audio at
+  // all still shows its subtitle (speech-out ladder, see session/match.ts showSubtitle).
+  subtitles: false,
   blurText: false,
   elderId: null,
   day: 1,
@@ -227,8 +233,13 @@ export function createPhoneStore(initial: Partial<PhoneState> = {}): PhoneStoreA
 
     /** Apply a location; notify the screen handler when the screen id changed. */
     const moveTo = (loc: PhoneLocation, cause: ScreenChangeCause | null) => {
-      const before = get().screen
-      set({ screen: loc.screen, params: loc.params, history: loc.history })
+      const { screen: before, payDisabled } = get()
+      set({
+        screen: loc.screen,
+        params: loc.params,
+        history: loc.history,
+        payDisabled: payDisabledAfterMove(before, loc.screen, payDisabled),
+      })
       if (cause && hooks.screen && loc.screen !== before) hooks.screen(loc.screen, cause)
     }
 
@@ -260,6 +271,7 @@ export function createPhoneStore(initial: Partial<PhoneState> = {}): PhoneStoreA
           screen: out.location.screen,
           params: out.location.params,
           history: out.location.history,
+          payDisabled: payDisabledAfterMove(before, out.location.screen, s.payDisabled),
           lastTap: { elementId, before, after: out.location.screen, ignored: false },
         }
         if (out.effects.stopSwitch !== undefined) patch.stopSwitchOn = out.effects.stopSwitch

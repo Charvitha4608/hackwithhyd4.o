@@ -21,6 +21,7 @@ import {
   countsAsHint,
   hintDelayMs,
   isVoiced,
+  resetsRepeat,
   splitSentences,
   subtitleHoldMs,
   type Playable,
@@ -32,6 +33,8 @@ export interface PlayOptions {
   slow?: boolean
   /** visuals only (the identical audio was just replayed by "repeat") */
   muteAudio?: boolean
+  /** a replay she asked for ("slower"): show the hint at once instead of after its wait */
+  ignoreWait?: boolean
 }
 
 export type PlayOutcome = 'done' | 'cancelled'
@@ -65,7 +68,9 @@ export class GuidancePlayer {
     this.cancelPlayback()
     const ac = new AbortController()
     this.abort = ac
-    if (items.some((g) => isVoiced(g)) && !opts.muteAudio) this.lastVoiced = []
+    // Every new response replaces what "repeat" says, even a silent one (an L3 point): repeat must
+    // never replay an older step's line about a button that is no longer the target.
+    if (resetsRepeat(items, !!opts.muteAudio)) this.lastVoiced = []
     if (items.length) this.patch({ chips: [] })
     for (const item of items) {
       if (ac.signal.aborted) return 'cancelled'
@@ -152,7 +157,7 @@ export class GuidancePlayer {
       case 'warn':
       case 'correct': {
         this.patch({ currentTarget: item.target_element_id ?? null, visual: NO_VISUAL })
-        const wait = hintDelayMs(item)
+        const wait = hintDelayMs(item, { ignoreWait: opts.ignoreWait })
         if (wait === null) return true // silent (L3): help only if she asks or hesitates
         if (wait > 0 && !(await sleep(wait, signal))) return false
         if (item.target_element_id) this.show('spotlight', item, true)

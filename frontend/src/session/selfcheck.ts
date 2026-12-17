@@ -16,14 +16,26 @@ import {
   PRACTICE_READY_AMOUNT,
   SUBTITLE_MIN_MS,
   TILES,
+  askFamilyStatus,
   audioChoices,
   bringsNewPoint,
   callFamilyTarget,
   countsAsHint,
   disablesPay,
   enablesPay,
+  engineMayEnablePay,
   frontendRunsSafety,
+  frontendSafetyChecks,
+  helperWithFallback,
   hintDelayMs,
+  hintStateAfter,
+  micAutoStopPlan,
+  micPressPlan,
+  paymentCheckFields,
+  resetsRepeat,
+  reviewCheckFor,
+  showSubtitle,
+  tapHintShown,
   interpretVoice,
   isAnswerOffer,
   lineBase,
@@ -137,6 +149,43 @@ export function runSessionSelfCheck(): string[] {
   // L2 point: a tap after the 7 s wait sees the hint.
   ok(simulateHintShown([day12[3]], 9000)[0] === true, 'L2 hint counts once its wait has passed')
 
+  // A2: hint_shown is always an explicit boolean (a missing field would count the warn as a hint).
+  ok(tapHintShown(undefined) === false && tapHintShown(null) === false, 'hint_shown is sent as false, never left out')
+  ok(tapHintShown(true) === true && tapHintShown(false) === false, 'hint_shown passes booleans through')
+  ok(simulateHintShown([day12[1]], 0)[0] === false, 'a warn shown at once still sends hint_shown false')
+
+  // F3 ("slower"): the replay shows the hint at once and keeps hint_shown / offered.
+  const l2 = day12[3][0]
+  ok(hintDelayMs(l2, { ignoreWait: true }) === 0, 'slower replay: no 7 s wait before the L2 hint')
+  ok(hintDelayMs(g('point', { wait_ms_before_hint: null }), { ignoreWait: true }) === null, 'a silent L3 point stays silent (no line to replay)')
+  const seen = { hintShown: true, offered: true }
+  const afterReplay = hintStateAfter(seen, [l2], true)
+  ok(afterReplay.hintShown && afterReplay.offered, 'a replay of the same point keeps hint_shown true (her next tap is prompted)')
+  const afterNew = hintStateAfter(seen, [l2], false)
+  ok(!afterNew.hintShown && !afterNew.offered, 'a NEW point resets hint_shown and the offer')
+  ok(hintStateAfter(seen, [], false) === seen, 'an empty answer keeps the hint state')
+
+  // F2 ("repeat"): a silent response replaces what repeat says; nothing voiced -> show me.
+  ok(resetsRepeat([day12[2][0]], false), 'a silent L3 point clears the repeat memory (no stale line)')
+  ok(!resetsRepeat([], false), 'an empty answer keeps the repeat memory (same step)')
+  ok(!resetsRepeat([l2], true), 'a muted visual replay keeps the repeat memory')
+  ok(helperWithFallback('repeat', false) === 'show_me' && helperWithFallback('slower', false) === 'show_me', 'nothing to repeat -> show me')
+  ok(helperWithFallback('repeat', true) === 'repeat' && helperWithFallback('slower', true) === 'slower', 'something to repeat -> repeat / slower')
+
+  // F1 / F8: every mic press chimes at once; a press while the mic is opening cancels it.
+  ok(micPressPlan('idle').chime === 'start' && micPressPlan('idle').action === 'start', 'first press: start chime + record')
+  ok(micPressPlan('recording').chime === 'stop' && micPressPlan('recording').action === 'stop_and_send', 'second press: stop chime + send')
+  ok(micPressPlan('starting').chime === 'stop' && micPressPlan('starting').action === 'cancel_start', 'press while the mic opens: chime + cancel')
+  ok(micPressPlan('thinking').action === 'ignore', 'press while understanding: ignored')
+  ok(micAutoStopPlan('recording') === 'stop_and_send', '25 s cap while recording: send')
+  ok(micAutoStopPlan('idle') === 'release' && micAutoStopPlan('starting') === 'release', '25 s cap otherwise: release the microphone')
+
+  // F4 (subtitles): off by default; the judge toggle or a line with no audio at all shows them.
+  ok(!showSubtitle(false, 'Tap the star.', 'sahay'), 'toggle off + audio playing: no text on the phone')
+  ok(showSubtitle(true, 'Tap the star.', 'sahay'), 'toggle on: the judges see the subtitle')
+  ok(showSubtitle(false, 'Tap the star.', null), 'no audio at all: the subtitles-only rung shows it')
+  ok(!showSubtitle(true, '  ', null) && !showSubtitle(true, null, null), 'nothing to show')
+
   // --- subtitles and audio priority ---------------------------------------------
   ok(subtitleHoldMs('Tap the star.') === SUBTITLE_MIN_MS, 'short subtitles stay at least 1.6 s')
   ok(subtitleHoldMs('x'.repeat(100)) === 6000, '60 ms per character')
@@ -167,6 +216,47 @@ export function runSessionSelfCheck(): string[] {
   ok(enablesPay(g('point', { target_element_id: 'bank.review.pay' })), 'a point at Pay enables it')
   ok(!enablesPay(g('point', { target_element_id: 'bank.review.cancel' })), 'pointing elsewhere does not enable Pay')
   ok(disablesPay(g('stop')) && disablesPay(g('ask_family')), 'stop / ask_family keep Pay inert')
+
+  // F3 (invariant 8): EVERY fresh bank.review outside a send_money session gets a payment check.
+  ok(reviewCheckFor({ screen: 'bank.amount' }, { screen: 'bank.review' }, null) === 'payment', 'no session: an ordinary review is checked')
+  ok(reviewCheckFor({ screen: 'bank.amount' }, { screen: 'bank.review' }, 'video_call') === 'payment', 'video_call session: an ordinary review is checked')
+  ok(reviewCheckFor({ screen: 'bank.amount' }, { screen: 'bank.review' }, 'stop_switch') === 'payment', 'stop_switch session: an ordinary review is checked')
+  ok(reviewCheckFor({ screen: 'bank.amount' }, { screen: 'bank.review' }, 'send_money') === null, 'send_money session: the engine checks at review_pay')
+  ok(reviewCheckFor({ screen: 'messages.thread' }, { screen: 'bank.review', paylinkThread: 'cbi' }, 'send_money') === 'paylink', 'a pay link is checked in every session (its payee is not the session\'s)')
+  ok(reviewCheckFor({ screen: 'bank.review' }, { screen: 'bank.review' }, null) === null, 'staying on the review does not re-check')
+  ok(reviewCheckFor({ screen: 'bank.pin' }, { screen: 'bank.review' }, null) === 'payment', 'back from the PIN screen re-checks')
+  const scamNew = paymentCheckFields({ contact_id: 'new', payee_masked: 'xxxxxx7741', amount: '30000' })
+  ok(
+    scamNew?.payee_contact_id === 'new' && scamNew.payee_masked === 'xxxxxx7741' && scamNew.amount === 30000 && scamNew.thread_id === null,
+    'Send -> new payee -> ₹30,000 is checked as new / masked / 30000',
+  )
+  const toChinna = paymentCheckFields({ contact_id: 'chinna', payee_masked: null, amount: '500' })
+  ok(toChinna?.payee_contact_id === 'chinna' && toChinna.payee_masked === null && toChinna.amount === 500, 'a family payee is sent without a masked number')
+  const link = paymentCheckFields({ contact_id: 'new', payee_masked: 'xxxxxx7741', amount: '30000', paylink: { thread_id: 'cbi', payee_masked: 'xxxxxx7741', amount: 30000 } })
+  ok(link?.thread_id === 'cbi' && link.payee_contact_id === 'new' && link.amount === 30000, 'a pay link uses the link (and its thread)')
+  ok(paymentCheckFields({ contact_id: 'new', payee_masked: null, amount: '30000' }) === null, 'new payee without a masked number: nothing checkable (Pay stays inert)')
+  ok(paymentCheckFields({ contact_id: null, amount: '500' }) === null, 'no payee: nothing checkable')
+  ok(paymentCheckFields({ contact_id: 'chinna', amount: '' })?.amount === null, 'no readable amount -> null (the rules treat it as unknown)')
+  const payPoint = g('point', { target_element_id: 'bank.review.pay' })
+  ok(engineMayEnablePay(payPoint, { replay: false, paylinkReview: false }), 'the engine\'s point at Pay lifts the lock')
+  ok(!engineMayEnablePay(payPoint, { replay: true, paylinkReview: false }), 'a "slower" replay never lifts the lock')
+  ok(!engineMayEnablePay(payPoint, { replay: false, paylinkReview: true }), 'the engine never lifts the lock on a pay-link review')
+
+  // F4: a message thread is checked whenever it opens, in a send_money session too.
+  for (const task of [null, 'video_call', 'send_money', 'stop_switch'] as const) {
+    ok(
+      frontendSafetyChecks({ screen: 'messages.inbox' }, { screen: 'messages.thread', thread: 'cbi' }, task).message,
+      `opening the scam SMS runs the message check (session ${task ?? 'none'})`,
+    )
+  }
+  ok(frontendSafetyChecks({ screen: 'bank.amount' }, { screen: 'bank.review' }, 'send_money').review === null, 'send_money review: no duplicate payment check')
+
+  // A1: every ask_family carries its approval_id; the line decides pending vs final.
+  ok(askFamilyStatus({ line_id: 'approval_ask_family__chinna', approval_id: 'ap-1' }) === 'pending', 'approval_ask_family -> pending (poll)')
+  ok(askFamilyStatus({ line_id: 'approval_declined__chinna', approval_id: 'ap-1' }) === 'declined', 'approval_declined WITH an approval_id is still final')
+  ok(askFamilyStatus({ line_id: 'approval_declined', approval_id: 'ap-1' }) === 'declined', 'approval_declined (no variant) is final')
+  ok(askFamilyStatus({ line_id: 'approval_waiting', approval_id: 'ap-1' }) === 'pending', 'approval_waiting -> pending')
+  ok(askFamilyStatus({ line_id: null, approval_id: null }) === 'declined', 'no approval to wait for -> declined')
 
   // --- voice outcomes and tiles ------------------------------------------------------
   const confirm = g('confirm_intent', { contact_id: 'chinna' })

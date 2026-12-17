@@ -28,27 +28,32 @@ import {
 } from '../../icons'
 import { usePhoneStore } from '../../store'
 import { CONTACT_IDS, NEW_PAYEE } from '../catalogue'
+import { BANK_HEADER_PX, BANK_ICON_BTN_PX } from '../sizes'
 import { Digits, Info, PersonPhoto, ScreenRoot, Tap, groupIndian } from '../Tap'
+
+/** bank.btn.home and bank.review.cancel are finger targets: 72x72 (sizes.ts, AGENTS 7). */
+const ICON_BTN = { width: BANK_ICON_BTN_PX, height: BANK_ICON_BTN_PX } as const
 
 /** The DemoBank top bar: house (in-app home base) top-left, the made-up logo in the middle. */
 function BankHeader({ withHome = true, right }: { withHome?: boolean; right?: ReactNode }) {
   return (
-    <div className="flex h-[76px] items-center justify-between px-4">
+    <div className="flex items-center justify-between px-4" style={{ height: BANK_HEADER_PX }}>
       {withHome ? (
         <Tap
           sid="bank.btn.home"
           label="bank home"
           icon="house"
           colour="blue"
-          className="flex h-[60px] w-[60px] items-center justify-center rounded-2xl bg-white text-blue-700 shadow-sm"
+          className="flex items-center justify-center rounded-2xl bg-white text-blue-700 shadow-sm"
+          style={ICON_BTN}
         >
-          <HouseIcon size={34} />
+          <HouseIcon size={38} />
         </Tap>
       ) : (
-        <span className="w-[60px]" />
+        <span style={{ width: BANK_ICON_BTN_PX }} />
       )}
       <DemoBankLogo size={44} />
-      {right ?? <span className="w-[60px]" />}
+      {right ?? <span style={{ width: BANK_ICON_BTN_PX }} />}
     </div>
   )
 }
@@ -202,9 +207,10 @@ export function BankReview() {
             label="cancel"
             icon="cross"
             colour="grey"
-            className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-slate-200 text-slate-600"
+            className="flex items-center justify-center rounded-full bg-slate-200 text-slate-600"
+            style={ICON_BTN}
           >
-            <CrossIcon size={32} strokeWidth={2.6} />
+            <CrossIcon size={36} strokeWidth={2.6} />
           </Tap>
         }
       />
@@ -305,6 +311,7 @@ export function BankPin() {
             <button
               key={k}
               type="button"
+              aria-label={k === 'del' ? 'delete' : undefined}
               onClick={() => press(k)}
               className="sahay-tap flex h-[72px] items-center justify-center rounded-2xl bg-white/10 text-3xl text-white"
             >

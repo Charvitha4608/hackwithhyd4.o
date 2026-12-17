@@ -32,17 +32,26 @@ export class MicRecorder {
   private chunks: Blob[] = []
   private timer = 0
   private stopped: Promise<Blob | null> | null = null
+  /**
+   * One per start() / cancel() / stop(): a start whose microphone opens after it was cancelled
+   * (a second press during the permission prompt, a reset) closes that stream at once instead of
+   * recording unobserved.
+   */
+  private generation = 0
 
   get active(): boolean {
     return this.rec !== null
   }
 
   /**
-   * Start recording. `onAutoStop` fires when the 25 s cap stops it (the caller then sends it).
-   * Throws MicUnavailable when there is no mic or permission was denied.
+   * Start recording. Resolves true once recording, false if it was cancelled (or stopped) while
+   * the microphone was still opening. `onAutoStop` fires when the 25 s cap is reached (the caller
+   * then sends it, or cancels). Throws MicUnavailable when there is no mic or permission was denied.
    */
-  async start(onAutoStop: () => void): Promise<void> {
-    if (this.rec) return
+  async start(onAutoStop: () => void): Promise<boolean> {
+    // A recorder left over from an earlier start is never reused (its audio would be minutes long).
+    if (this.rec) this.cancel()
+    const gen = ++this.generation
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       throw new MicUnavailable('no microphone API')
     }
@@ -50,7 +59,12 @@ export class MicRecorder {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch (err) {
+      if (gen !== this.generation) return false
       throw new MicUnavailable(err instanceof Error ? err.message : 'microphone denied')
+    }
+    if (gen !== this.generation) {
+      stream.getTracks().forEach((t) => t.stop())
+      return false
     }
     const mime = pickRecorderMime()
     let rec: MediaRecorder
@@ -80,13 +94,17 @@ export class MicRecorder {
     })
     rec.start()
     this.timer = window.setTimeout(() => onAutoStop(), MAX_RECORD_MS)
+    return true
   }
 
-  /** Stop and get the recording (null when nothing was captured). */
+  /** Stop and get the recording (null when nothing was captured, or it had not started yet). */
   async stop(): Promise<Blob | null> {
     const rec = this.rec
     const done = this.stopped
-    if (!rec || !done) return null
+    if (!rec || !done) {
+      this.generation++ // a start still opening the microphone must not record afterwards
+      return null
+    }
     window.clearTimeout(this.timer)
     try {
       if (rec.state !== 'inactive') rec.stop()
@@ -99,6 +117,7 @@ export class MicRecorder {
 
   /** Throw the recording away (Director reset, leaving the page). */
   cancel(): void {
+    this.generation++
     window.clearTimeout(this.timer)
     const rec = this.rec
     if (rec) {

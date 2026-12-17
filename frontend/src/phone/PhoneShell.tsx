@@ -15,12 +15,12 @@ import { BatteryIcon, CircleIcon, NavBackIcon, PlayMoneyIcon, SignalIcon, Square
 import { PhoneStoreProvider, usePhoneStore, type PhoneStoreApi } from '../store'
 import { isPhoneScreen } from './catalogue'
 import { SCREEN_COMPONENTS } from './screens'
+import { NAV_BAR_PX, NAV_BTN_H_PX, NAV_BTN_W_PX, STATUS_BAR_PX, fitScale } from './sizes'
 import { Digits, Tap } from './Tap'
 import './phone.css'
 
-/** System-bar height; the screen area is PHONE_HEIGHT - NAV_BAR_PX tall. */
-export const NAV_BAR_PX = 56
-export const STATUS_BAR_PX = 32
+// Re-exported for the overlay (the sizes live in ./sizes so the self-check can assert them).
+export { NAV_BAR_PX, STATUS_BAR_PX }
 /** Bezel around the frame (outside the 390x844 coordinate space). */
 const BEZEL_PX = 14
 const OUTER_W = PHONE_WIDTH + 2 * BEZEL_PX
@@ -53,11 +53,15 @@ function StatusBar() {
   )
 }
 
-/** Android system bar: back (bottom LEFT), home (centre), recents (right). Each 72x48. */
+/**
+ * Android system bar: back (bottom LEFT), home (centre), recents (right). Each NAV_BTN_W_PX x
+ * NAV_BTN_H_PX (88x72): nav.btn.back is a rescue target, so it meets the 72 px main-target floor.
+ */
 function NavBar() {
   const screen = usePhoneStore((s) => s.screen)
   const dark = isDark(screen)
-  const btn = `flex h-[48px] w-[72px] items-center justify-center rounded-full ${dark ? 'text-white/80' : 'text-slate-600'}`
+  const btn = `flex items-center justify-center rounded-full ${dark ? 'text-white/80' : 'text-slate-600'}`
+  const size = { height: NAV_BTN_H_PX, width: NAV_BTN_W_PX }
   return (
     <div
       data-phone-nav=""
@@ -66,13 +70,13 @@ function NavBar() {
       }`}
       style={{ height: NAV_BAR_PX }}
     >
-      <Tap sid="nav.btn.back" label="back" icon="back_arrow" colour="grey" className={btn}>
+      <Tap sid="nav.btn.back" label="back" icon="back_arrow" colour="grey" className={btn} style={size}>
         <NavBackIcon size={26} />
       </Tap>
-      <Tap sid="nav.btn.home" label="home" icon="circle" colour="grey" className={btn}>
+      <Tap sid="nav.btn.home" label="home" icon="circle" colour="grey" className={btn} style={size}>
         <CircleIcon size={28} />
       </Tap>
-      <Tap sid="nav.btn.recents" label="recent apps" icon="square" colour="grey" className={btn}>
+      <Tap sid="nav.btn.recents" label="recent apps" icon="square" colour="grey" className={btn} style={size}>
         <SquareIcon size={24} />
       </Tap>
     </div>
@@ -119,7 +123,10 @@ function CurrentScreen() {
 export interface PhoneShellProps {
   /** Sahay's overlay, drawn inside the frame in unscaled frame px (outside readScreen()). */
   overlay?: ReactNode
-  /** Fixed scale; omit to fit the container. */
+  /**
+   * Fixed scale; omit to fit the container. The #/phone page passes PHONE_PAGE_SCALE (1): a
+   * scaled-down phone would shrink the 72 / 48 px targets below the UX floors on screen.
+   */
   scale?: number
   /** Upper bound when fitting (default 1: never larger than real size). */
   maxScale?: number
@@ -144,8 +151,7 @@ function useFitScale(fixed: number | undefined, maxScale: number) {
       const r = el.getBoundingClientRect()
       const availW = r.width
       const availH = r.height >= 120 ? r.height : window.innerHeight - Math.max(0, r.top) - 16
-      const s = Math.min(availW / OUTER_W, availH / OUTER_H, maxScale)
-      setScale(Math.max(0.3, Number.isFinite(s) ? s : 1))
+      setScale(fitScale(availW, availH, OUTER_W, OUTER_H, maxScale))
     }
     measure()
     const ro = new ResizeObserver(measure)
