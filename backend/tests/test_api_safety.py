@@ -136,3 +136,12 @@ def test_trusted_small_payment_is_allowed(api: Api) -> None:
     res = api.check(kind="payment", payee_contact_id="chinna", amount=500, memory="on", day=1)
     assert res["decision"] == "allow" and res["approval_id"] is None and res["guidance"] is None
     api.post("/approval/request", {"check_id": res["check_id"]}, status=409)
+
+
+def test_family_payment_still_allowed_after_a_scam_stop(api: Api) -> None:
+    """A STOP flags the scam thread and its pay-link payee only; an ordinary payment to family
+    (outside that thread) is still allowed, so the frontend's review check never blocks normal use."""
+    stop = api.message_check()
+    assert stop["decision"] == "stop"
+    res = api.check(kind="payment", payee_contact_id="chinna", amount=500, memory="on", day=12)
+    assert res["decision"] == "allow" and res["approval_id"] is None

@@ -1197,15 +1197,18 @@ export class SessionController {
     }
     this.stopPolling()
     if (status === 'approved') {
-      this.phone.getState().setPayDisabled(false)
       ui.patch({ askFamily: null })
       if (poll.origin === 'session') {
-        // Re-send the bank.review screen event; the engine answers praise + point at Pay.
+        // Re-send the bank.review screen event; the engine answers praise + point at Pay, and only
+        // that point unlocks Pay (line ~576). If a STOP flagged this payee after the approval, the
+        // backend answers with a stop item instead (invariant 8), so Pay is never unlocked here.
         // ApprovalStatus.guidance is NOT played here (CONTRACTS section 10.1, review_pay).
         const sid = this.sessionId
         if (sid && !this.ending && this.phone.getState().screen === 'bank.review') this.postScreen(sid)
-      } else if (guidance) {
-        void this.player.say(guidance)
+      } else {
+        // Outside a session there is no engine: the approved local check is the only gate.
+        this.phone.getState().setPayDisabled(false)
+        if (guidance) void this.player.say(guidance)
       }
       return
     }

@@ -78,7 +78,9 @@ export function beatPlan(beat: string): BeatPlan {
       return { route: 'phone', demo: amma(12, 'off'), open: 'home.main', endSession: true }
     case '6':
       // SplitCompare runs its own Amma-vs-Nanna sessions (Day 12, memory ON) on "Run compare".
-      return { route: 'compare', demo: amma(12, 'on'), endSession: true }
+      // Reset first (DEMO_SCRIPT Beat 6): a finished Beat 3 teaches the Day-12 live state, which
+      // would otherwise make Amma's plan all L3 and the split screen show Amma = Nanna.
+      return { route: 'compare', reset: true, demo: amma(12, 'on'), endSession: true }
     case '7':
       return { route: 'phone', demo: amma(12, 'on'), sms: 'cbi', open: 'messages.inbox', endSession: true }
     case '7b':

@@ -105,7 +105,7 @@ The **brain** (server) sits behind all three.
 | Part | Job | Tag |
 |---|---|---|
 | **Task library** | For each task: the steps, which button, the common mistakes, the spoken lines | MUST |
-| **Tutor engine** | Request + current screen + memory → next step, hint level, spoken line | MUST |
+| **Guidance engine** | Request + current screen + memory → next step, hint level, spoken line | MUST |
 | **Memory service** | Saves and recalls with Hindsight, builds the memory pages, **removes PINs and OTPs before saving** | MUST |
 | **Promises as directives** ✅ | Sahay's Promises stored as **Hindsight directives** on each bank, so they appear in reflect's citations (*"Rule: never share an OTP"*) | MUST |
 | **Memory Defense + forget** ✅ | Hindsight **Memory Defense** switched on (masks 45 kinds of secrets/personal data), **plus** our own PIN/OTP filter. **"Forget this"** deletes by session ID. Voice consent stored with a timestamp | MUST |

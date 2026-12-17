@@ -48,7 +48,7 @@ Notation: `→ [action(step) line_id @target, chips]` is the ordered `items` lis
 
 ## Beat 3: Day 12 (25–40 s)
 **Setup:** `amma`, day 12 (Sunday 6 Dec, 18:00 IST), memory ON (bank `sahay-amma-day12` = days 1–11, + its cached scoreboard).
-**Judges see:** same request, **one** spoken hint: a pre-warning with chip "seen 5 times, last Sunday". She finishes alone. Confetti + the grandson's recorded "Well done".
+**Judges see:** same request, **one** spoken hint: a pre-warning with chip "seen 5 times, last Sunday". She finishes alone. Confetti + the grandson's recorded "Well done" (only once the clip is mapped in `data/clip_map.json`, which is empty today; until then the `celebrate_alone` subtitle shows).
 
 | Input | Expected response |
 |---|---|
@@ -63,8 +63,8 @@ Notation: `→ [action(step) line_id @target, chips]` is the ordered `items` lis
 
 ## Beat 4: Notebook (40–48 s)
 **Setup:** family dashboard → Notebook, elder `amma`.
-**Judges see:** the slider moves Day 1 → Day 12; changed lines highlight. E.g. "Doesn't know where Favourites is" becomes "Finds the star alone; still slips onto Recents ~1 in 4; warn at step 2" (real text comes from Hindsight mental models; not asserted word for word).
-**Expected:** `GET /api/notebook/amma` returns days including 1 and 12, four models per day, and non-empty `diffs` between them. Caption: "Written by Hindsight mental models · snapshot per simulated day".
+**Judges see:** the slider moves Day 1 → Day 12; changed lines highlight. E.g. "Doesn't know where Favourites is" becomes "Finds the star alone; still slips onto Recents ~1 in 4; warn at step 2" (not asserted word for word).
+**Expected:** `GET /api/notebook/amma` returns days including 1 and 12, four models per day, and non-empty `diffs` between them. Caption: "Written by Hindsight mental models · snapshot per simulated day" **only after** `replay_simulator.py --build-banks` has refreshed `data/notebook/`. The committed snapshots are templates built from the scoreboard (`based_on: "scoreboard (simulated template)"`); until the real run, say "Notebook template from the skill scoreboard · snapshot per simulated day".
 
 ## Beat 5: Memory OFF (48–53 s)
 **Setup:** `amma`, day 12, memory **OFF**.
@@ -72,8 +72,8 @@ Notation: `→ [action(step) line_id @target, chips]` is the ordered `items` lis
 **Expected:** every step L0; the same items as Beat 2 for the same taps, but `chips: []` everywhere, `memory_trace.mode = "off"`, `source = "off"`, **`hindsight_calls = 0` on every response**, `session/end` → `written: false`.
 
 ## Beat 6: Amma vs Nanna (53–58 s)
-**Setup:** split screen; `amma` day 12 vs `nanna` day 12 (bank `sahay-nanna-day12`), same request "video call chinna".
-**Expected:** different plans: Nanna mostly L3 with **no** `warn` on `find_star` (he never slipped there), Amma as Beat 3. Different chips; **no `community` chips** for Nanna either (he has earlier video-call sessions, so he is not a newcomer). Nanna's struggle is amounts (visible later in `send_money`).
+**Setup:** **Director → Reset first** (Beat 3 finished a Day-12 session, and the Day-12 live state learns from it, CONTRACTS §9: without the Reset, Amma's plan becomes all L3, her warning disappears and the two halves look the same). Then the split screen (`#/compare`, press **Run compare**); `amma` day 12 vs `nanna` day 12 (bank `sahay-nanna-day12`), same request "video call chinna". Each half starts a session and ends it `abandoned` with no taps, so nothing is written.
+**Expected:** different plans: Nanna mostly L3 with **no** `warn` on `find_star` (he never slipped there), Amma as Beat 3 (after the Reset). Different chips; **no `community` chips** for Nanna either (he has earlier video-call sessions, so he is not a newcomer). Nanna's struggle is amounts (visible later in `send_money`).
 
 ## Beat 7: Scam STOP (58–80 s)
 **Setup:** `amma`, day 12. Director → **Trigger scam SMS**: `messages.item.cbi` appears in the inbox.
@@ -88,11 +88,11 @@ Notation: `→ [action(step) line_id @target, chips]` is the ordered `items` lis
 
 **Golden assertions:** the LLM client is called **0 times**; FakeTelegram got exactly one message with no digits of the amount, no inline keyboard and no 3-word overlap with the SMS; `POST /approval/request {check_id}` for that check is refused.
 **Negative case:** opening `messages.item.bank_otp` ("Your DemoBank OTP is 482913. Never share this code with anyone.") → `allow`, no STOP, no alert.
-(Day 3, if `FEATURE_STOP_SWITCH` is on: after the STOP, Sahay offers "Shall we switch on your Stop Switch now?")
+(Day 3, if `FEATURE_STOP_SWITCH` is on: once she closes the STOP with the grey cross, Sahay offers "Shall we switch on your Stop Switch now?" with a tick/cross. `/safety/check` carries no offer item, so the phone asks this itself from the `stop_switch_offer` line; tick starts the `stop_switch` task.)
 
 ## Beat 8: Close (80–90 s)
-**Judges see:** the family dashboard (skills per step, usual slips, the alert with its Why? chips) and the chart: memory ON vs OFF, every line labelled **"simulated"**, plus the real pilot labelled **"real, n=…"**. Then one business sentence: *"Families install it, banks sponsor it, memory keeps them."*
-**Expected:** `GET /api/dashboard/amma` includes the STOP alert; `GET /api/metrics/chart` has `simulated: true`.
+**Judges see:** the family dashboard (skills per step, usual slips, the alert with its Why? chips) and the chart: memory ON vs OFF, every line labelled **"simulated"** (fictional personas, seed 7), plus the real pilot labelled **"real, n=…"** **only if** the humans have added `data/metrics/pilot.json` with the real pilot numbers (it is not in the repo yet; without it there is no pilot line, so do not mention one). Then one business sentence: *"Families install it, banks sponsor it, memory keeps them."*
+**Expected:** `GET /api/dashboard/amma` includes the STOP alert; `GET /api/metrics/chart` has `simulated: true`; `pilot` and `pilot_n` are both null or both set.
 
 ## Beat 7b: Family approval (longer video and Q&A only)
 **Setup:** `amma`, day 12, `send_money` with `contact_id: new` (`bank.payee.new`, `payee_masked: xxxxxx3210`), ₹15,000, no scam words.

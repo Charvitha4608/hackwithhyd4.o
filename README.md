@@ -1,55 +1,134 @@
 # Sahay: memory-powered digital onboarding and scam shield for people aged 60+
 
-A grandparent says what she wants in Telugu. A simulated Android phone shows a glowing spotlight and an animated finger on the right button, and plays a pre-recorded Telugu line. **She taps; Sahay never taps for her.** Hindsight memory makes the help fade over the days, warns her before her usual slip, and every hint shows a "Why?" chip with the memory behind it. Fixed rules (never an LLM) stop scams and alert the family.
+Sahay helps grandparents use a smartphone, including grandparents who cannot read. Amma says what she wants in Telugu ("video call chinna"). A simulated Android phone in the browser shows a glowing spotlight and an animated finger on the right button and speaks one short line. **She taps. Sahay never taps for her.**
 
-> **Status: foundation (16 Dec 2026).** Contracts, task maps, demo script and scaffolds only; features arrive Day 1–3 (see [BUILD_GUIDE.md](BUILD_GUIDE.md)). The full judge-facing README, including "How Hindsight memory is used", is written on Day 4.
+Over the days, **Hindsight memory** makes the help fade: full guidance on Day 1, one hint on Day 12. Sahay warns her just before her usual slip, and every hint, warning and STOP has a **"Why?" chip** showing the memory behind it. **Fixed rules, never an LLM,** stop scams such as the fake-police "digital arrest", alert the family on Telegram, and ask a trusted family member to Approve or Decline a large payment to someone new.
+
+Why it matters: seniors in India reported ₹4,005 crore of fraud losses in 2025 ([The CSR Journal](https://thecsrjournal.in/over-1-lakh-senior-citizens-4-63-lakh-women-reported-financial-cyber-fraud-complaints-2025/)).
+
+Everything about Amma, Nanna and their family is **fictional or simulated**. "DemoBank" is a made-up bank. No real bank names, logos, PINs or personal data.
+
+## The 90-second demo
+Full script, beat by beat: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Open `http://localhost:5173/?director=1` to jump to any beat.
+
+| # | Beat | What you see |
+|---|---|---|
+| 1 | Hook | Director → Reset; the face picker (this first tap also unlocks audio) |
+| 2 | Day 1 | "video call chinna" → photo + tick → full finger guidance; she slips onto Recents; calm rescue; a community chip "other elders often slip here" |
+| 3 | Day 12 | Same request: silent steps, **one** spoken pre-warning with her own chip "seen 5 times, last Sunday", she finishes alone |
+| 4 | Notebook | Sahay's beliefs about Amma, Day 1 → Day 12, with the changed lines highlighted |
+| 5 | Memory OFF | Same request with memory off: long generic help again, no chips, **0 Hindsight calls** |
+| 6 | Amma vs Nanna | Director → Reset, then the split screen: same request, two memories, two different plans |
+| 7 | Scam STOP | A fake "CBI officer" SMS → full red STOP with rule chips and her own history; one Telegram alert to the family, no Approve button |
+| 8 | Close | Family dashboard + the memory ON vs OFF chart (labelled "simulated") |
+| 7b | Family approval (longer video) | ₹15,000 to a new payee → the family gets Approve / Decline on Telegram; Pay stays inert until approved |
+
+## How Hindsight memory is used
+| Hindsight feature | What Sahay does with it |
+|---|---|
+| **Banks** | `sahay-amma-day1`, `sahay-amma-day12`, `sahay-amma-day21`, `sahay-nanna-day12` (demo banks, one per story day, **read-only at runtime**) · `sahay-<elder>-live` (scratch bank for live sessions; Director → Reset clears it) · `sahay-family-reddy` (people, nicknames, routines) · `sahay-community` (de-identified patterns only). A Day-N bank holds what she did on days 1…N−1. |
+| **Retain** | One call per finished session, to the live bank only (also one line each for a STOP outside a session, a "Teach Sahay" family fact and an approval outcome). Each item is one English event line, e.g. *"Amma (task video_call, app phone) tapped the clock icon (Recents) next to the star at step find_star; rescued after 9 s; hint level 1."* `document_id = session-<id>` (re-runs replace, never duplicate), `timestamp` = the **simulated** day, tags `elder:`, `app:`, `task:`, `kc:`, `event:`, `source:`, and `observation_scopes` per elder and per skill so observations merge cleanly. |
+| **Recall** | **Only at task start:** at most one recall per bank, all in parallel (observations, budget `low`, strict elder tag; the community bank by app tag). A scam check outside a session does the same once. Never inside the tap loop, and never `reflect` there. |
+| **Observations → "Why?" chips** | Hindsight has no "opinion" type, so Sahay recalls **observations**; the Memory panel shows each one with its `proof_count` and date. A chip ("seen 5 times, last Sunday") carries the ids of the observations behind it (`memory_ids`), while its number and date come from the deterministic scoreboard built from the same events, so the chip reads the same when memory is offline. Community observations give a newcomer a chip on Day 1 ("other elders often slip here, simulated cohort"). |
+| **Mental models → the Notebook** | Four models per elder: "How Amma learns", "Amma's usual slips", "What Amma does alone", "Amma's people and words". The replay saves a snapshot per simulated day, and the Notebook slider diffs them. *Honest note:* the committed snapshots are templates built from the scoreboard; real mental-model text appears after `replay_simulator.py --build-banks` runs with a key. |
+| **Directives → Sahay's Promises** | Never ask for or keep a PIN, OTP or money · never press Pay · tell family only what she agreed to · adult register, never say "wrong". Directives only shape `reflect`, so our code *enforces* the promises; the directives are cited on the Notebook and Promises pages. |
+| **Delete document → "Forget this"** | The family can forget one session (live bank only). |
+| **Memory ON/OFF** | OFF = **no Hindsight calls at all**, a fresh learner, no memory chips. The judge panel shows the call count. |
+
+Three design rules around it:
+- **`privacy.scrub()` is the real privacy control.** It runs on every string of every memory write and removes PINs, OTPs, account, card, Aadhaar and UPI numbers. Hindsight Memory Defense is also requested on every bank, but on Hindsight Cloud it is Enterprise-only and its detectors miss Indian PINs, OTPs, Aadhaar and UPI IDs.
+- **Hindsight is not a database.** Counts and mastery live in a deterministic **skill scoreboard** built from the same session events (cached per demo bank in `data/state/`). Spoken warnings come from the scoreboard, never from a memory's opinion; recall gives the chips and the Memory panel.
+- **No feedback loop.** Recalled memories, chips and prompts are never written back. A session's retain drops any line identical to a text that was recalled for that same session.
+
+## Safety: fixed rules, no LLM
+| Rule | Fires when |
+|---|---|
+| R1 unknown payee | the payee is not a trusted family contact or a payee the family approved |
+| R2 big amount | amount > max(3 × her usual largest payment, the family threshold) |
+| R3 secrecy | "don't tell anyone" (Telugu, English, romanised) |
+| R4 fake authority | CBI, police, NIA, RBI, customs, "digital arrest" … |
+| R5 asks for a secret | OTP, PIN, CVV, password **with** a request verb (a bank's own "never share this code" SMS does not fire) |
+| R6 install request | AnyDesk, TeamViewer, "screen share", an `.apk` link |
+
+Any of R3–R6 → **STOP**, which is final: the family can be alerted but can never approve it. R1 and R2 together → ask the family (Approve / Decline). Otherwise allow.
+**Why no LLM:** scam text is written by the attacker. It is never sent to any LLM, never saved to memory, never logged and never forwarded, not even a 3-word piece of it (tests check this). The STOP wording comes from templates and recorded lines. The LLM has one job: turn *her own* words into one item of a fixed intent list (strict JSON), which she then confirms with a photo and a tick.
+
+## What is simulated and what is real
+- **Simulated:** the phone (a browser phone with a deterministic navigation table), DemoBank, the scam SMS, the 12 "days" (a simulated clock: Day 12 = Sunday 6 Dec 2026, 18:00 IST).
+- **Fictional personas:** the replay's Amma and Nanna are labelled "simulated persona"; their slip rates and speeds were **chosen by construction** to tell the demo's story. They are not measurements.
+- **The chart** is `simulated: true` with seed 7: the real engine replayed with those personas, memory ON vs OFF. A real pilot line ("real, n=…") appears only after the team adds `data/metrics/pilot.json`.
+- **API calls:** a memory-ON session costs 5 Hindsight calls (4 recalls + 1 retain). Averaged over all days, memory ON makes *more* calls; it makes **fewer calls only once she has learned**, because fewer lines are spoken.
+- **Learner numbers are design defaults, not research values:** start `p_known` 0.15; +0.35·(1−p) for an unprompted success, +0.10·(1−p) after a hint, −0.30·p for a slip; forgetting half-life starts at 1 day, ×2 after an unprompted success, ×0.5 after a slip; levels at 0.4 / 0.7 / 0.9. Money steps never go silent.
+- **Real:** the engine, the rules, the memory calls (when a key is set), Telegram alerts and Approve/Decline (when a bot token is set), Sarvam/Groq speech and intent (when keys are set).
 
 ## How to run (Windows 11, PowerShell)
 Prerequisites: Python 3.12, Node 22+ and `uv` (`python -m pip install uv`).
 
 ```powershell
-# 1. keys (optional: without them everything runs on fakes)
-Copy-Item .env.example .env      # then paste your keys into .env; never commit it
+# 1. keys (optional: without them everything runs on fakes or falls back)
+Copy-Item .env.example .env      # paste your own keys into .env; never commit it
 
 # 2. backend  ->  http://localhost:8000/api/health
 cd backend
 uv sync
 uv run uvicorn app.main:app --reload --port 8000
 
-# 3. frontend (second terminal)  ->  http://localhost:5173
+# 3. frontend (second terminal)
 cd frontend
 npm install
 npm run dev
 ```
-Offline mode (no keys, no network calls): set `SAHAY_FAKE_ALL=1` in `.env`.
+Open **http://localhost:5173** (add **`?director=1`** for the Demo Director). Tap Amma's face.
 
-Tests: `cd backend; uv run pytest -q` · `cd frontend; npm run build`.
+**Offline mode:** set `SAHAY_FAKE_ALL=1` in `.env` (or `$env:SAHAY_FAKE_ALL='1'` before starting the backend). Every external service uses its fake; this is also the stage's last-resort mode.
 
-## Day-0 reality checks (spikes)
-After filling `.env` (and putting the Telugu test recordings in `spikes/recordings/`, which git ignores):
+Every environment variable is listed, with a comment, in [.env.example](.env.example).
+
+### Scripts (run from the repo root)
 ```powershell
-uv run --project backend python scripts/spike_groq.py
-uv run --project backend python scripts/spike_sarvam.py
-uv run --project backend python scripts/spike_hindsight.py
-uv run --project backend python scripts/spike_telegram.py
+uv run --project backend python scripts/replay_simulator.py --dry-run      # fakes only: rewrites data/state, data/notebook, data/metrics/chart.json
+uv run --project backend python scripts/setup_banks.py                     # create banks, Promises, mental models (needs HINDSIGHT_API_KEY)
+uv run --project backend python scripts/replay_simulator.py --build-banks --elder amma --days 12   # fill the demo banks in Hindsight
+uv run --project backend python scripts/render_voice_pack.py               # Sarvam TTS -> frontend/public/voice/*.mp3 (APPROVED lines only)
+uv run --project backend python scripts/warmup.py                          # wake the deployed backend, check quotas
+uv run --project backend python scripts/e2e_smoke.py                       # starts its own backend on fakes and plays Beats 1, 2, 3, 5, 7, 7b, 8 over HTTP
 ```
-The last line tells you the outcome:
-- `RESULT: PASS`: the Gate 0 question was really tested and the answer is yes.
-- `RESULT: FAIL (...)`: something is broken (exit code 1).
-- `RESULT: INCOMPLETE (...)`: nothing is broken, but the main question could not be fully tested yet (for example: no recordings, no chat id, a rate limit, consolidation still running). The brackets say what to do next.
-- `SKIPPED: ...`: its key is missing in `.env` (nothing was sent).
+Day-0 reality checks against the real services (need keys; Telugu test recordings go in the git-ignored `spikes/recordings/`): `scripts/spike_groq.py`, `spike_sarvam.py`, `spike_hindsight.py`, `spike_telegram.py`, run the same way. Each ends with `RESULT: PASS`, `FAIL (...)`, `INCOMPLETE (...)` or `SKIPPED: ...`.
 
-Paste the whole output into the Core session.
+## Tests
+```powershell
+cd backend; uv run pytest -q          # every backend test, fakes only (never real Groq, Sarvam, Telegram or Hindsight)
+cd frontend; npm run typecheck; npm run build
+```
+`backend/tests/test_golden_demo.py` is the **golden test**: it plays every beat of the demo script against the real app with fakes, and checks that the demo banks and the committed data files are never changed. Each of the 10 invariants in [AGENTS.md](AGENTS.md) has its own tests; [docs/ARCHITECTURE.md §10](docs/ARCHITECTURE.md) maps each one to the code and the tests.
+
+## Fallbacks and the status bar
+Every outside service has a ladder, and the judge status bar shows which rung is in use (a dot per service: ok, fallback, down, fake, off):
+- **Intent:** Groq `gpt-oss-120b` → `gpt-oss-20b` → `qwen3.8-27b` → keyword/alias match → picture tiles.
+- **Speech in:** Sarvam `saaras:v4` → Groq Whisper (Telugu) → picture tiles. Empty Sarvam credits show as `credits_empty`.
+- **Speech out:** the grandchild's recorded clip → the pre-rendered mp3 → subtitles only.
+- **Memory:** Hindsight → the cached scoreboard + a "memory offline" badge. With no Hindsight key, Sahay makes 0 memory calls.
+- **Family alerts:** Telegram; without a token the STOP still shows, and `alert_sent` is false.
+
+## Feature flags
+Set in `.env`; the frontend reads them from `/api/health`. A broken feature is switched off, never hot-fixed on stage.
+`SAHAY_FAKE_ALL` (0) · `ALLOW_DEMO_BANK_WRITES` (0, only for `--build-banks`) · `FEATURE_COMMUNITY` (1) · `FEATURE_SOFT_LOCK_L0` (0) · `FEATURE_UNSEEN_APP` (0, not built yet) · `FEATURE_APPROVAL`, `FEATURE_PRACTICE`, `FEATURE_PROMISES`, `FEATURE_CLIPS`, `FEATURE_NOTEBOOK` (1) · `FEATURE_RUSTY` (0) · `FEATURE_STOP_SWITCH` (0).
+
+## Limits and open issues (honest list)
+- **No Telugu audio yet.** All 86 lines in `data/voice_lines.csv` wait for a native speaker's check (`NEEDS_NATIVE_CHECK`). Until they are approved and rendered, Sahay shows English subtitles only (keep the subtitles toggle on). Agents never write Telugu.
+- **`--build-banks` has not run against real Hindsight yet.** The demo runs from the cached scoreboards and template Notebook pages; the real mental-model text and the live-bank event dates still need one run with a key.
+- **Memory Defense** is Enterprise-only on Hindsight Cloud; `privacy.scrub()` does the work either way.
+- **No real pilot numbers** are in the repo yet (`data/metrics/pilot.json`), and the grandchild clip map is empty.
+- **Not yet tried in a real browser end to end:** the frontend is checked by typecheck, build and pure self-checks (there is no frontend test runner on the approved list).
+- "Forget this" deletes the memory but leaves the in-process counts until Director → Reset.
 
 ## Where things are
 | Path | What |
 |---|---|
 | [AGENTS.md](AGENTS.md) | rules for every AI coding agent (invariants, stack, sessions) |
-| [BUILD_GUIDE.md](BUILD_GUIDE.md) | the build order: who does what, day by day |
+| [BUILD_GUIDE.md](BUILD_GUIDE.md) | the build order |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | data shapes, element ids, API, memory and safety design (source of truth) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | internal modules, the path of one tap, where each invariant is enforced |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | the 90-second demo, beat by beat (spec for the golden test) |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | design decisions, newest first |
-| [docs/planning/](docs/planning/) | the plan, app contents, research notes |
-| `backend/` · `frontend/` · `data/` · `scripts/` | FastAPI · Vite React · task maps, voice lines, personas · scripts |
-
-Everything shown about Amma, Nanna and their family is **fictional or simulated**. "DemoBank" is a made-up bank. No real bank names, logos, PINs or personal data.
+| `backend/` · `frontend/` · `data/` · `scripts/` | FastAPI · Vite + React · task maps, voice lines, personas, cached state · scripts |

@@ -596,3 +596,33 @@ def test_apply_records_uses_learner_math_exactly() -> None:
     assert sb.kc("find_star").p_known == pytest.approx(star + 0.10 * (1 - star))
     assert sb.slip_count("find_star", "phone.tab.recents") == 1
     assert sb.kc("find_star").half_life_days == 0.5
+
+
+def test_engine_modules_are_pure() -> None:
+    """Invariant 1: the engine decides steps, levels and correctness with no LLM, network,
+    memory, clock or file access (the runtime does the I/O and passes `now` in)."""
+    import ast
+    import inspect
+    import importlib
+    import pkgutil
+
+    import app.engine as engine_pkg
+
+    banned = {"httpx", "groq", "requests", "socket", "time", "os", "app.llm", "app.speech", "app.notify",
+              "app.memory", "app.runtime", "app.config", "app.data", "app.voice"}
+    seen = 0
+    for info in pkgutil.iter_modules(engine_pkg.__path__):
+        module = importlib.import_module(f"app.engine.{info.name}")
+        src = inspect.getsource(module)
+        for node in ast.walk(ast.parse(src)):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [node.module or ""]
+            else:
+                continue
+            for name in names:
+                assert not any(name == b or name.startswith(b + ".") for b in banned), (info.name, name)
+        assert "datetime.now" not in src and "date.today" not in src and "open(" not in src, info.name
+        seen += 1
+    assert seen >= 6

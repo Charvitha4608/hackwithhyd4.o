@@ -329,6 +329,7 @@ export function runSessionSelfCheck(): string[] {
   ok(beatPlan('2').demo?.day === 1, 'beat 2 = Day 1')
   ok(beatPlan('4').route === 'dashboard' && beatPlan('4').tab === 'notebook', 'beat 4 = Notebook')
   ok(beatPlan('8').tab === 'chart' && beatPlan('6').route === 'compare', 'beats 6 and 8')
+  ok(beatPlan('6').reset === true, 'beat 6 resets first (a finished Beat 3 changes the Day-12 plan)')
   ok(beatPlan('1').reset === true && beatPlan('1').route === 'picker' && beatPlan('1').demo.day === 1, 'beat 1 = Reset + face picker, ready for Day 1')
   for (const b of ['1', '2', '3', '4', '5', '6', '7', '7b', '8']) {
     const d = beatPlan(b).demo
