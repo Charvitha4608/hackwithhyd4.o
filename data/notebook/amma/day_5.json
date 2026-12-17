@@ -1,0 +1,38 @@
+{
+  "day": 5,
+  "sim_date": "2026-11-29",
+  "models": [
+    {
+      "name": "how-amma-learns",
+      "title_en": "How Amma learns",
+      "content": "- Sessions so far: send money 1, video call 4.\n- Open bank (send money): needs full guidance (finger and the full spoken direction).\n- Tap send (send money): needs full guidance (finger and the full spoken direction).\n- Choose payee (send money): needs full guidance (finger and the full spoken direction).\n- Enter amount (send money): needs full guidance (finger and the full spoken direction).\n- Review pay (send money): needs full guidance (finger and the full spoken direction).\n- Enter pin (send money): needs full guidance (finger and the full spoken direction).\n- Open phone (video call): needs full guidance (finger and the full spoken direction).\n- Find star (video call): needs full guidance (finger and the full spoken direction).\n- Tap contact (video call): a short spoken hint is enough.\n- Tap video (video call): needs full guidance (finger and the full spoken direction).\n- Enter pin (send money) is a bit rusty after a gap: one more hint than last time.\n- Open phone (video call) is a bit rusty after a gap: one more hint than last time.\n- Tap contact (video call) is a bit rusty after a gap: one more hint than last time.\n- Tap video (video call) is a bit rusty after a gap: one more hint than last time.\n- Money steps always get at least a short spoken check, never silence.\n- Found the right button without any hint 3 times.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "amma-usual-slips",
+      "title_en": "Amma's usual slips",
+      "content": "- Taps the clock icon (Recents) next to the star at step find_star: 3 times, last on Sat 28 Nov. Sahay now warns before this step.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "what-amma-does-alone",
+      "title_en": "What Amma does alone",
+      "content": "- Nothing fully alone yet, but the hints are getting shorter.\n- Largest payment Amma completed: ₹1,000.\n- Practice runs of send money (pretend money): 0, clean in a row: 0. Real ones done: 1.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "amma-people-and-words",
+      "title_en": "Amma's people and words",
+      "content": "- Trusted person: chinna (Arjun, grandson, lives in Pune); the STOP screen shows this photo.\n- chinna: Arjun, grandson, lives in Pune; may be called chinna, arjun, little one, small one, grandson.\n- ravi: Ravi, son; may be called ravi, son, elder son.\n- lakshmi: Lakshmi, daughter; may be called lakshmi, daughter.\n- dr_rao: Dr. Rao, family doctor; may be called doctor, dr rao, rao.\n- Trusted payees: chinna, lakshmi, ravi. A new payee with more than ₹6,000 needs a family check.\n- Family may be told about risky moments: yes.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    }
+  ]
+}

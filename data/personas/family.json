@@ -5,26 +5,28 @@
     {
       "elder_id": "amma",
       "display_en": "Amma",
-      "photo": "/photos/amma.jpg",
+      "photo": "/photos/amma.svg",
       "usual_max_payment": 2000,
       "trusted_person": "chinna",
       "consent": {
         "tell_family": true,
         "at": "2026-11-25T18:00:00+05:30",
         "source": "demo persona"
-      }
+      },
+      "pronoun": "she"
     },
     {
       "elder_id": "nanna",
       "display_en": "Nanna",
-      "photo": "/photos/nanna.jpg",
+      "photo": "/photos/nanna.svg",
       "usual_max_payment": 5000,
       "trusted_person": "ravi",
       "consent": {
         "tell_family": true,
         "at": "2026-11-25T18:00:00+05:30",
         "source": "demo persona"
-      }
+      },
+      "pronoun": "he"
     }
   ],
   "contacts": [
@@ -32,7 +34,7 @@
       "contact_id": "chinna",
       "name_en": "Arjun",
       "relation_en": "grandson, lives in Pune",
-      "photo": "/photos/chinna.jpg",
+      "photo": "/photos/chinna.svg",
       "trusted_payee": true,
       "aliases": {
         "te": [],
@@ -51,7 +53,7 @@
       "contact_id": "ravi",
       "name_en": "Ravi",
       "relation_en": "son",
-      "photo": "/photos/ravi.jpg",
+      "photo": "/photos/ravi.svg",
       "trusted_payee": true,
       "aliases": {
         "te": [],
@@ -68,7 +70,7 @@
       "contact_id": "lakshmi",
       "name_en": "Lakshmi",
       "relation_en": "daughter",
-      "photo": "/photos/lakshmi.jpg",
+      "photo": "/photos/lakshmi.svg",
       "trusted_payee": true,
       "aliases": {
         "te": [],
@@ -84,7 +86,7 @@
       "contact_id": "dr_rao",
       "name_en": "Dr. Rao",
       "relation_en": "family doctor",
-      "photo": "/photos/dr_rao.jpg",
+      "photo": "/photos/dr_rao.svg",
       "trusted_payee": false,
       "aliases": {
         "te": [],

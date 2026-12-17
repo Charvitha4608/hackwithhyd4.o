@@ -1,0 +1,124 @@
+{
+  "elder_id": "nanna",
+  "kcs": {
+    "bank_choose_payee": {
+      "p_known": 0.863443,
+      "half_life_days": 16.0,
+      "last_seen": "2026-12-05T10:00:00+05:30",
+      "successes": 5,
+      "unprompted": 4,
+      "slips": 0
+    },
+    "bank_enter_amount": {
+      "p_known": 0.38456,
+      "half_life_days": 0.25,
+      "last_seen": "2026-12-05T10:00:00+05:30",
+      "successes": 5,
+      "unprompted": 0,
+      "slips": 3
+    },
+    "bank_enter_pin_alone": {
+      "p_known": 0.901375,
+      "half_life_days": 32.0,
+      "last_seen": "2026-12-05T10:00:00+05:30",
+      "successes": 5,
+      "unprompted": 5,
+      "slips": 0
+    },
+    "bank_find_send": {
+      "p_known": 0.863443,
+      "half_life_days": 16.0,
+      "last_seen": "2026-12-05T10:00:00+05:30",
+      "successes": 5,
+      "unprompted": 4,
+      "slips": 0
+    },
+    "bank_review_and_pay": {
+      "p_known": 0.863443,
+      "half_life_days": 16.0,
+      "last_seen": "2026-12-05T10:00:00+05:30",
+      "successes": 5,
+      "unprompted": 4,
+      "slips": 0
+    },
+    "find_contact_photo": {
+      "p_known": 0.995165,
+      "half_life_days": 512.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 12,
+      "slips": 0
+    },
+    "find_star": {
+      "p_known": 0.995165,
+      "half_life_days": 512.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 12,
+      "slips": 0
+    },
+    "find_video_button": {
+      "p_known": 0.995165,
+      "half_life_days": 512.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 12,
+      "slips": 0
+    },
+    "open_bank_app": {
+      "p_known": 0.498084,
+      "half_life_days": 1.0,
+      "last_seen": "2026-12-05T10:00:00+05:30",
+      "successes": 5,
+      "unprompted": 0,
+      "slips": 0
+    },
+    "open_phone_app": {
+      "p_known": 0.975395,
+      "half_life_days": 128.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 7,
+      "slips": 0
+    }
+  },
+  "slips": {
+    "bank_enter_amount|wrong_amount": [
+      "2026-11-26",
+      "2026-11-28",
+      "2026-12-01"
+    ]
+  },
+  "stops": {},
+  "max_paid": 5000,
+  "task_sessions": {
+    "send_money": 5,
+    "video_call": 12
+  },
+  "practice": {
+    "send_money": {
+      "streak": 0,
+      "runs": 0,
+      "real_done": 5
+    }
+  },
+  "applied_sessions": [
+    "replay-nanna-d1-s1",
+    "replay-nanna-d2-s1",
+    "replay-nanna-d2-s2",
+    "replay-nanna-d3-s1",
+    "replay-nanna-d4-s1",
+    "replay-nanna-d4-s2",
+    "replay-nanna-d5-s1",
+    "replay-nanna-d5-s2",
+    "replay-nanna-d6-s1",
+    "replay-nanna-d7-s1",
+    "replay-nanna-d7-s2",
+    "replay-nanna-d8-s1",
+    "replay-nanna-d9-s1",
+    "replay-nanna-d9-s2",
+    "replay-nanna-d10-s1",
+    "replay-nanna-d11-s1",
+    "replay-nanna-d11-s2"
+  ]
+}

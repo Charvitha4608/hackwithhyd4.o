@@ -1,0 +1,36 @@
+{
+  "_note": "FICTIONAL simulated persona for the replay simulator (scripts/replay_simulator.py). Every number here is a design choice made BY CONSTRUCTION to tell the demo's story (Nanna masters video calls fast and never slips onto Recents, but types amounts wrong in DemoBank), not a measurement of any real person. Slip odds = base x practice_factor^n (n = times he already completed that skill), x warned_factor when Sahay warned first. Speed = seconds per tap = max(min_s, start_s x factor^n). English only; agents do not write Telugu.",
+  "label": "simulated persona",
+  "elder_id": "nanna",
+  "last_day": 11,
+  "item_s": 2.5,
+  "digit_s": 0.7,
+  "default_skill": {
+    "speed": {"start_s": 3.0, "factor": 0.7, "min_s": 1.0}
+  },
+  "skills": {
+    "open_phone_app": {"speed": {"start_s": 2.0, "factor": 0.7, "min_s": 1.0}},
+    "find_star": {
+      "speed": {"start_s": 2.0, "factor": 0.7, "min_s": 1.0},
+      "slips": {"phone.tab.recents": {"base": 0.0, "practice_factor": 0.8, "warned_factor": 0.5}}
+    },
+    "find_contact_photo": {"speed": {"start_s": 2.0, "factor": 0.7, "min_s": 1.0}},
+    "find_video_button": {"speed": {"start_s": 2.0, "factor": 0.7, "min_s": 1.0}},
+    "bank_enter_amount": {
+      "speed": {"start_s": 4.0, "factor": 0.9, "min_s": 2.0},
+      "slips": {"wrong_amount": {"base": 0.8, "practice_factor": 0.9, "warned_factor": 1.0}}
+    }
+  },
+  "routine": {
+    "video_call": {"contact": "chinna", "say": "video call chinna", "weekday_hours": [17], "sunday_hours": [11, 17]},
+    "send_money": [
+      {"day": 2, "hour": 10, "contact": "ravi", "amount": 3000, "say": "send 3000 rupees to ravi", "mistake": "extra_zero"},
+      {"day": 4, "hour": 10, "contact": "ravi", "amount": 1500, "say": "send 1500 rupees to ravi", "mistake": "drop_digit"},
+      {"day": 7, "hour": 10, "contact": "ravi", "amount": 5000, "say": "send 5000 rupees to ravi", "mistake": "drop_digit"},
+      {"day": 9, "hour": 10, "contact": "ravi", "amount": 2500, "say": "send 2500 rupees to ravi", "mistake": "extra_zero"},
+      {"day": 11, "hour": 10, "contact": "ravi", "amount": 4000, "say": "send 4000 rupees to ravi", "mistake": "drop_digit"}
+    ],
+    "scam_sms": [],
+    "away_days": []
+  }
+}

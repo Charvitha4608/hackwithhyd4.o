@@ -1,0 +1,790 @@
+{
+  "simulated": true,
+  "seed": 7,
+  "metrics": [
+    {
+      "metric_id": "assistance_per_step",
+      "title_en": "Steps where Sahay had to speak a direction (Amma, simulated)",
+      "unit": "share of steps",
+      "series": [
+        {
+          "memory": "on",
+          "points": [
+            {
+              "day": 1,
+              "value": 1.0
+            },
+            {
+              "day": 2,
+              "value": 1.0
+            },
+            {
+              "day": 3,
+              "value": 1.0
+            },
+            {
+              "day": 4,
+              "value": 1.0
+            },
+            {
+              "day": 5,
+              "value": 0.625
+            },
+            {
+              "day": 6,
+              "value": 0.7778
+            },
+            {
+              "day": 7,
+              "value": 0.5
+            },
+            {
+              "day": 8,
+              "value": 0.5
+            },
+            {
+              "day": 9,
+              "value": 0.5
+            },
+            {
+              "day": 10,
+              "value": 0.6667
+            },
+            {
+              "day": 11,
+              "value": 0.25
+            },
+            {
+              "day": 12,
+              "value": 0.25
+            },
+            {
+              "day": 13,
+              "value": 0.25
+            },
+            {
+              "day": 14,
+              "value": 0.6667
+            },
+            {
+              "day": 15,
+              "value": 0.25
+            },
+            {
+              "day": 19,
+              "value": 0.25
+            },
+            {
+              "day": 20,
+              "value": 0.6667
+            }
+          ]
+        },
+        {
+          "memory": "off",
+          "points": [
+            {
+              "day": 1,
+              "value": 1.0
+            },
+            {
+              "day": 2,
+              "value": 1.0
+            },
+            {
+              "day": 3,
+              "value": 1.0
+            },
+            {
+              "day": 4,
+              "value": 1.0
+            },
+            {
+              "day": 5,
+              "value": 1.0
+            },
+            {
+              "day": 6,
+              "value": 1.0
+            },
+            {
+              "day": 7,
+              "value": 1.0
+            },
+            {
+              "day": 8,
+              "value": 1.0
+            },
+            {
+              "day": 9,
+              "value": 1.0
+            },
+            {
+              "day": 10,
+              "value": 1.0
+            },
+            {
+              "day": 11,
+              "value": 1.0
+            },
+            {
+              "day": 12,
+              "value": 1.0
+            },
+            {
+              "day": 13,
+              "value": 1.0
+            },
+            {
+              "day": 14,
+              "value": 1.0
+            },
+            {
+              "day": 15,
+              "value": 1.0
+            },
+            {
+              "day": 19,
+              "value": 1.0
+            },
+            {
+              "day": 20,
+              "value": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric_id": "wrong_taps",
+      "title_en": "Wrong taps per session (Amma, simulated)",
+      "unit": "taps per session",
+      "series": [
+        {
+          "memory": "on",
+          "points": [
+            {
+              "day": 1,
+              "value": 1.0
+            },
+            {
+              "day": 2,
+              "value": 0.0
+            },
+            {
+              "day": 3,
+              "value": 0.5
+            },
+            {
+              "day": 4,
+              "value": 1.0
+            },
+            {
+              "day": 5,
+              "value": 1.0
+            },
+            {
+              "day": 6,
+              "value": 0.0
+            },
+            {
+              "day": 7,
+              "value": 0.0
+            },
+            {
+              "day": 8,
+              "value": 0.0
+            },
+            {
+              "day": 9,
+              "value": 0.0
+            },
+            {
+              "day": 10,
+              "value": 0.0
+            },
+            {
+              "day": 11,
+              "value": 0.0
+            },
+            {
+              "day": 12,
+              "value": 0.0
+            },
+            {
+              "day": 13,
+              "value": 0.0
+            },
+            {
+              "day": 14,
+              "value": 0.0
+            },
+            {
+              "day": 15,
+              "value": 0.0
+            },
+            {
+              "day": 19,
+              "value": 0.0
+            },
+            {
+              "day": 20,
+              "value": 0.0
+            }
+          ]
+        },
+        {
+          "memory": "off",
+          "points": [
+            {
+              "day": 1,
+              "value": 1.0
+            },
+            {
+              "day": 2,
+              "value": 1.0
+            },
+            {
+              "day": 3,
+              "value": 0.5
+            },
+            {
+              "day": 4,
+              "value": 1.0
+            },
+            {
+              "day": 5,
+              "value": 1.0
+            },
+            {
+              "day": 6,
+              "value": 0.0
+            },
+            {
+              "day": 7,
+              "value": 0.0
+            },
+            {
+              "day": 8,
+              "value": 0.0
+            },
+            {
+              "day": 9,
+              "value": 0.0
+            },
+            {
+              "day": 10,
+              "value": 0.0
+            },
+            {
+              "day": 11,
+              "value": 0.0
+            },
+            {
+              "day": 12,
+              "value": 0.0
+            },
+            {
+              "day": 13,
+              "value": 0.0
+            },
+            {
+              "day": 14,
+              "value": 0.0
+            },
+            {
+              "day": 15,
+              "value": 0.0
+            },
+            {
+              "day": 19,
+              "value": 0.0
+            },
+            {
+              "day": 20,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric_id": "warning_hit_rate",
+      "title_en": "Usual-slip steps passed without slipping (warned only when memory is on; Amma, simulated)",
+      "unit": "share of steps",
+      "series": [
+        {
+          "memory": "on",
+          "points": [
+            {
+              "day": 2,
+              "value": 1.0
+            },
+            {
+              "day": 3,
+              "value": 0.0
+            },
+            {
+              "day": 4,
+              "value": 0.0
+            },
+            {
+              "day": 5,
+              "value": 0.0
+            },
+            {
+              "day": 6,
+              "value": 1.0
+            },
+            {
+              "day": 7,
+              "value": 1.0
+            },
+            {
+              "day": 8,
+              "value": 1.0
+            },
+            {
+              "day": 9,
+              "value": 1.0
+            },
+            {
+              "day": 10,
+              "value": 1.0
+            },
+            {
+              "day": 11,
+              "value": 1.0
+            },
+            {
+              "day": 12,
+              "value": 1.0
+            },
+            {
+              "day": 13,
+              "value": 1.0
+            },
+            {
+              "day": 14,
+              "value": 1.0
+            },
+            {
+              "day": 15,
+              "value": 1.0
+            },
+            {
+              "day": 19,
+              "value": 1.0
+            },
+            {
+              "day": 20,
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "memory": "off",
+          "points": [
+            {
+              "day": 2,
+              "value": 0.0
+            },
+            {
+              "day": 3,
+              "value": 0.0
+            },
+            {
+              "day": 4,
+              "value": 0.0
+            },
+            {
+              "day": 5,
+              "value": 0.0
+            },
+            {
+              "day": 6,
+              "value": 1.0
+            },
+            {
+              "day": 7,
+              "value": 1.0
+            },
+            {
+              "day": 8,
+              "value": 1.0
+            },
+            {
+              "day": 9,
+              "value": 1.0
+            },
+            {
+              "day": 10,
+              "value": 1.0
+            },
+            {
+              "day": 11,
+              "value": 1.0
+            },
+            {
+              "day": 12,
+              "value": 1.0
+            },
+            {
+              "day": 13,
+              "value": 1.0
+            },
+            {
+              "day": 14,
+              "value": 1.0
+            },
+            {
+              "day": 15,
+              "value": 1.0
+            },
+            {
+              "day": 19,
+              "value": 1.0
+            },
+            {
+              "day": 20,
+              "value": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric_id": "understood_first_time",
+      "title_en": "Steps done right first time, without help (Amma, simulated)",
+      "unit": "share of steps",
+      "series": [
+        {
+          "memory": "on",
+          "points": [
+            {
+              "day": 1,
+              "value": 0.0
+            },
+            {
+              "day": 2,
+              "value": 0.0
+            },
+            {
+              "day": 3,
+              "value": 0.1111
+            },
+            {
+              "day": 4,
+              "value": 0.25
+            },
+            {
+              "day": 5,
+              "value": 0.375
+            },
+            {
+              "day": 6,
+              "value": 0.3333
+            },
+            {
+              "day": 7,
+              "value": 0.75
+            },
+            {
+              "day": 8,
+              "value": 0.5
+            },
+            {
+              "day": 9,
+              "value": 0.75
+            },
+            {
+              "day": 10,
+              "value": 0.4444
+            },
+            {
+              "day": 11,
+              "value": 1.0
+            },
+            {
+              "day": 12,
+              "value": 1.0
+            },
+            {
+              "day": 13,
+              "value": 1.0
+            },
+            {
+              "day": 14,
+              "value": 0.4444
+            },
+            {
+              "day": 15,
+              "value": 1.0
+            },
+            {
+              "day": 19,
+              "value": 1.0
+            },
+            {
+              "day": 20,
+              "value": 0.7778
+            }
+          ]
+        },
+        {
+          "memory": "off",
+          "points": [
+            {
+              "day": 1,
+              "value": 0.0
+            },
+            {
+              "day": 2,
+              "value": 0.0
+            },
+            {
+              "day": 3,
+              "value": 0.1111
+            },
+            {
+              "day": 4,
+              "value": 0.25
+            },
+            {
+              "day": 5,
+              "value": 0.25
+            },
+            {
+              "day": 6,
+              "value": 0.2222
+            },
+            {
+              "day": 7,
+              "value": 0.5
+            },
+            {
+              "day": 8,
+              "value": 0.5
+            },
+            {
+              "day": 9,
+              "value": 0.5
+            },
+            {
+              "day": 10,
+              "value": 0.2222
+            },
+            {
+              "day": 11,
+              "value": 0.5
+            },
+            {
+              "day": 12,
+              "value": 0.5
+            },
+            {
+              "day": 13,
+              "value": 0.5
+            },
+            {
+              "day": 14,
+              "value": 0.2222
+            },
+            {
+              "day": 15,
+              "value": 0.5
+            },
+            {
+              "day": 19,
+              "value": 0.5
+            },
+            {
+              "day": 20,
+              "value": 0.5556
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric_id": "retention_after_gap",
+      "title_en": "Help needed on the first session after days away (Amma, simulated)",
+      "unit": "share of steps",
+      "series": [
+        {
+          "memory": "on",
+          "points": [
+            {
+              "day": 19,
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "memory": "off",
+          "points": [
+            {
+              "day": 19,
+              "value": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric_id": "api_calls_per_session",
+      "title_en": "Voice lines + speech/intent + Hindsight calls per session (Amma, simulated)",
+      "unit": "calls per session",
+      "series": [
+        {
+          "memory": "on",
+          "points": [
+            {
+              "day": 1,
+              "value": 18.0
+            },
+            {
+              "day": 2,
+              "value": 16.0
+            },
+            {
+              "day": 3,
+              "value": 18.5
+            },
+            {
+              "day": 4,
+              "value": 18.0
+            },
+            {
+              "day": 5,
+              "value": 16.0
+            },
+            {
+              "day": 6,
+              "value": 16.0
+            },
+            {
+              "day": 7,
+              "value": 13.0
+            },
+            {
+              "day": 8,
+              "value": 12.0
+            },
+            {
+              "day": 9,
+              "value": 12.0
+            },
+            {
+              "day": 10,
+              "value": 15.0
+            },
+            {
+              "day": 11,
+              "value": 10.0
+            },
+            {
+              "day": 12,
+              "value": 9.0
+            },
+            {
+              "day": 13,
+              "value": 9.0
+            },
+            {
+              "day": 14,
+              "value": 14.0
+            },
+            {
+              "day": 15,
+              "value": 9.0
+            },
+            {
+              "day": 19,
+              "value": 9.0
+            },
+            {
+              "day": 20,
+              "value": 14.0
+            }
+          ]
+        },
+        {
+          "memory": "off",
+          "points": [
+            {
+              "day": 1,
+              "value": 13.0
+            },
+            {
+              "day": 2,
+              "value": 13.0
+            },
+            {
+              "day": 3,
+              "value": 13.5
+            },
+            {
+              "day": 4,
+              "value": 13.0
+            },
+            {
+              "day": 5,
+              "value": 13.0
+            },
+            {
+              "day": 6,
+              "value": 12.5
+            },
+            {
+              "day": 7,
+              "value": 11.0
+            },
+            {
+              "day": 8,
+              "value": 11.0
+            },
+            {
+              "day": 9,
+              "value": 11.0
+            },
+            {
+              "day": 10,
+              "value": 12.5
+            },
+            {
+              "day": 11,
+              "value": 11.0
+            },
+            {
+              "day": 12,
+              "value": 11.0
+            },
+            {
+              "day": 13,
+              "value": 11.0
+            },
+            {
+              "day": 14,
+              "value": 12.5
+            },
+            {
+              "day": 15,
+              "value": 11.0
+            },
+            {
+              "day": 19,
+              "value": 11.0
+            },
+            {
+              "day": 20,
+              "value": 12.5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pilot": null,
+  "pilot_n": null
+}

@@ -1,0 +1,38 @@
+{
+  "day": 1,
+  "sim_date": "2026-11-25",
+  "models": [
+    {
+      "name": "how-nanna-learns",
+      "title_en": "How Nanna learns",
+      "content": "- No sessions yet: Sahay will give full guidance on every step.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "nanna-usual-slips",
+      "title_en": "Nanna's usual slips",
+      "content": "- No slips seen yet: Sahay does not warn Nanna about anything in advance.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "what-nanna-does-alone",
+      "title_en": "What Nanna does alone",
+      "content": "- Nothing yet: Sahay guides every step.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "nanna-people-and-words",
+      "title_en": "Nanna's people and words",
+      "content": "- Trusted person: ravi (Ravi, son); the STOP screen shows this photo.\n- chinna: Arjun, grandson, lives in Pune; may be called chinna, arjun, little one, small one, grandson.\n- ravi: Ravi, son; may be called ravi, son, elder son.\n- lakshmi: Lakshmi, daughter; may be called lakshmi, daughter.\n- dr_rao: Dr. Rao, family doctor; may be called doctor, dr rao, rao.\n- Trusted payees: chinna, lakshmi, ravi. A new payee with more than ₹15,000 needs a family check.\n- Family may be told about risky moments: yes.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "_note": "FICTIONAL simulated persona for the replay simulator (scripts/replay_simulator.py). Every number here is a design choice made BY CONSTRUCTION to tell the demo's story (Amma slips onto Recents in her first week, then stops once the star is a habit after 6 calls (habit_after); she is careful with the two green buttons; she never sends more than Rs 2,000), not a measurement of any real person. Slip odds = base x practice_factor^n (n = times she already completed that skill), x warned_factor when Sahay warned first. Speed = seconds per tap = max(min_s, start_s x factor^n). English only; agents do not write Telugu.",
+  "label": "simulated persona",
+  "elder_id": "amma",
+  "last_day": 20,
+  "item_s": 2.5,
+  "digit_s": 0.8,
+  "default_skill": {
+    "speed": {"start_s": 6.0, "factor": 0.8, "min_s": 2.0}
+  },
+  "skills": {
+    "open_phone_app": {"speed": {"start_s": 4.0, "factor": 0.7, "min_s": 1.2}},
+    "find_star": {
+      "speed": {"start_s": 5.0, "factor": 0.7, "min_s": 1.5},
+      "slips": {"phone.tab.recents": {"base": 0.9, "practice_factor": 1.0, "warned_factor": 0.9, "habit_after": 6}}
+    },
+    "find_contact_photo": {"speed": {"start_s": 4.0, "factor": 0.7, "min_s": 1.2}},
+    "find_video_button": {
+      "speed": {"start_s": 7.5, "factor": 0.85, "min_s": 2.5},
+      "slips": {"phone.contact.btn.voice": {"base": 0.0, "practice_factor": 0.8, "warned_factor": 0.5}}
+    },
+    "bank_enter_amount": {
+      "speed": {"start_s": 6.0, "factor": 0.8, "min_s": 2.0},
+      "slips": {"wrong_amount": {"base": 0.1, "practice_factor": 0.7, "warned_factor": 1.0}}
+    }
+  },
+  "routine": {
+    "video_call": {"contact": "chinna", "say": "video call chinna", "weekday_hours": [17], "sunday_hours": [11, 17]},
+    "send_money": [
+      {"day": 3, "hour": 10, "contact": "chinna", "amount": 1000, "say": "send 1000 rupees to chinna"},
+      {"day": 6, "hour": 10, "contact": "chinna", "amount": 2000, "say": "send 2000 rupees to chinna"},
+      {"day": 10, "hour": 10, "contact": "chinna", "amount": 500, "say": "send 500 rupees to chinna"},
+      {"day": 14, "hour": 10, "contact": "chinna", "amount": 1500, "say": "send 1500 rupees to chinna"},
+      {"day": 20, "hour": 10, "contact": "chinna", "amount": 2000, "say": "send 2000 rupees to chinna"}
+    ],
+    "scam_sms": [{"day": 8, "hour": 12, "thread_id": "cbi"}],
+    "away_days": [16, 17, 18]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "day": 12,
+  "sim_date": "2026-12-06",
+  "models": [
+    {
+      "name": "how-nanna-learns",
+      "title_en": "How Nanna learns",
+      "content": "- Sessions so far: send money 5, video call 12.\n- Open bank (send money): needs full guidance (finger and the full spoken direction).\n- Tap send (send money): knows it; Sahay waits a few seconds before any hint.\n- Choose payee (send money): a short spoken hint is enough.\n- Enter amount (send money): needs full guidance (finger and the full spoken direction).\n- Review pay (send money): a short spoken hint is enough.\n- Enter pin (send money): a short spoken hint is enough.\n- Open phone (video call): does it alone; Sahay stays quiet and cheers at the end.\n- Find star (video call): does it alone; Sahay stays quiet and cheers at the end.\n- Tap contact (video call): does it alone; Sahay stays quiet and cheers at the end.\n- Tap video (video call): does it alone; Sahay stays quiet and cheers at the end.\n- Open bank (send money) is a bit rusty after a gap: one more hint than last time.\n- Money steps always get at least a short spoken check, never silence.\n- Found the right button without any hint 60 times.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "nanna-usual-slips",
+      "title_en": "Nanna's usual slips",
+      "content": "- Taps wrong_amount at step enter_amount: 3 times, last on Tue 1 Dec. Sahay now warns before this step.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "what-nanna-does-alone",
+      "title_en": "What Nanna does alone",
+      "content": "- Open phone (video call): alone, no help needed.\n- Find star (video call): alone, no help needed.\n- Tap contact (video call): alone, no help needed.\n- Tap video (video call): alone, no help needed.\n- Largest payment Nanna completed: ₹5,000.\n- Practice runs of send money (pretend money): 0, clean in a row: 0. Real ones done: 5.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    },
+    {
+      "name": "nanna-people-and-words",
+      "title_en": "Nanna's people and words",
+      "content": "- Trusted person: ravi (Ravi, son); the STOP screen shows this photo.\n- chinna: Arjun, grandson, lives in Pune; may be called chinna, arjun, little one, small one, grandson.\n- ravi: Ravi, son; may be called ravi, son, elder son.\n- lakshmi: Lakshmi, daughter; may be called lakshmi, daughter.\n- dr_rao: Dr. Rao, family doctor; may be called doctor, dr rao, rao.\n- Trusted payees: chinna, lakshmi, ravi. A new payee with more than ₹15,000 needs a family check.\n- Family may be told about risky moments: yes.",
+      "based_on": [
+        "scoreboard (simulated template)"
+      ]
+    }
+  ]
+}

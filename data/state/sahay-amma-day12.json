@@ -1,0 +1,128 @@
+{
+  "elder_id": "amma",
+  "kcs": {
+    "bank_choose_payee": {
+      "p_known": 0.38035,
+      "half_life_days": 1.0,
+      "last_seen": "2026-12-04T10:00:00+05:30",
+      "successes": 3,
+      "unprompted": 0,
+      "slips": 0
+    },
+    "bank_enter_amount": {
+      "p_known": 0.38035,
+      "half_life_days": 1.0,
+      "last_seen": "2026-12-04T10:00:00+05:30",
+      "successes": 3,
+      "unprompted": 0,
+      "slips": 0
+    },
+    "bank_enter_pin_alone": {
+      "p_known": 0.766569,
+      "half_life_days": 8.0,
+      "last_seen": "2026-12-04T10:00:00+05:30",
+      "successes": 3,
+      "unprompted": 3,
+      "slips": 0
+    },
+    "bank_find_send": {
+      "p_known": 0.38035,
+      "half_life_days": 1.0,
+      "last_seen": "2026-12-04T10:00:00+05:30",
+      "successes": 3,
+      "unprompted": 0,
+      "slips": 0
+    },
+    "bank_review_and_pay": {
+      "p_known": 0.38035,
+      "half_life_days": 1.0,
+      "last_seen": "2026-12-04T10:00:00+05:30",
+      "successes": 3,
+      "unprompted": 0,
+      "slips": 0
+    },
+    "find_contact_photo": {
+      "p_known": 0.990731,
+      "half_life_days": 512.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 10,
+      "slips": 0
+    },
+    "find_star": {
+      "p_known": 0.923876,
+      "half_life_days": 8.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 5,
+      "slips": 5
+    },
+    "find_video_button": {
+      "p_known": 0.874781,
+      "half_life_days": 4.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 2,
+      "slips": 0
+    },
+    "open_bank_app": {
+      "p_known": 0.38035,
+      "half_life_days": 1.0,
+      "last_seen": "2026-12-04T10:00:00+05:30",
+      "successes": 3,
+      "unprompted": 0,
+      "slips": 0
+    },
+    "open_phone_app": {
+      "p_known": 0.975395,
+      "half_life_days": 128.0,
+      "last_seen": "2026-12-05T17:00:00+05:30",
+      "successes": 12,
+      "unprompted": 7,
+      "slips": 0
+    }
+  },
+  "slips": {
+    "find_star|phone.tab.recents": [
+      "2026-11-25",
+      "2026-11-27",
+      "2026-11-28",
+      "2026-11-29",
+      "2026-11-29"
+    ]
+  },
+  "stops": {
+    "authority": [
+      "2026-12-02"
+    ]
+  },
+  "max_paid": 2000,
+  "task_sessions": {
+    "send_money": 3,
+    "video_call": 12
+  },
+  "practice": {
+    "send_money": {
+      "streak": 0,
+      "runs": 0,
+      "real_done": 3
+    }
+  },
+  "applied_sessions": [
+    "replay-amma-d1-s1",
+    "replay-amma-d2-s1",
+    "replay-amma-d3-s1",
+    "replay-amma-d3-s2",
+    "replay-amma-d4-s1",
+    "replay-amma-d5-s1",
+    "replay-amma-d5-s2",
+    "replay-amma-d6-s1",
+    "replay-amma-d6-s2",
+    "replay-amma-d7-s1",
+    "replay-amma-d8-s2",
+    "replay-amma-d9-s1",
+    "replay-amma-d10-s1",
+    "replay-amma-d10-s2",
+    "replay-amma-d11-s1"
+  ]
+}

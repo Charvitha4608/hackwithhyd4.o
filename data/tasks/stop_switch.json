@@ -1,0 +1,64 @@
+{
+  "task_id": "stop_switch",
+  "app": "bank",
+  "home_base": "bank.btn.home",
+  "home_base_screen": "bank.home",
+  "rescue_line": "sm_rescue_home",
+  "goal_screen": "bank.safety.on",
+  "source": "checked_task_map",
+  "params": [],
+  "verified_by_human": false,
+  "steps": [
+    {
+      "step_id": "open_bank",
+      "kind": "tap",
+      "screen": "home.main",
+      "target": "home.app.bank",
+      "expect_screen": "bank.home",
+      "kc": "open_bank_app",
+      "lines": {
+        "L0": "sm_open_bank_L0",
+        "L1": "sm_open_bank_L1",
+        "L2": "generic_you_know_this",
+        "praise": "sm_open_bank_praise"
+      },
+      "known_slips": [],
+      "risky": false,
+      "describe_en": "the blue square DemoBank button with the rupee coin, top right of the home screen"
+    },
+    {
+      "step_id": "tap_safety",
+      "kind": "tap",
+      "screen": "bank.home",
+      "target": "bank.btn.safety",
+      "expect_screen": "bank.safety",
+      "kc": "bank_find_safety",
+      "lines": {
+        "L0": "ss_safety_L0",
+        "L1": "ss_safety_L1",
+        "L2": "generic_you_know_this",
+        "praise": "ss_safety_praise"
+      },
+      "known_slips": [],
+      "risky": false,
+      "describe_en": "the shield button at the bottom of the DemoBank first page"
+    },
+    {
+      "step_id": "turn_on_switch",
+      "kind": "tap",
+      "screen": "bank.safety",
+      "target": "bank.safety.stop_switch",
+      "expect_screen": "bank.safety.on",
+      "kc": "bank_stop_switch",
+      "lines": {
+        "L0": "ss_switch_L0",
+        "L1": "ss_switch_L1",
+        "L2": "generic_you_know_this",
+        "praise": "ss_switch_praise"
+      },
+      "known_slips": [],
+      "risky": false,
+      "describe_en": "the big round toggle in the middle of the safety page; it turns green when on"
+    }
+  ]
+}
