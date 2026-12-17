@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Fictional illustrated portrait for the Sahay demo. Not a real person. -->
+  <defs><clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath></defs>
+  <g clip-path="url(#c)">
+  <rect width="200" height="200" fill="#ede9fe"/>
+  <path d="M18 200 C22 152 62 136 100 136 C138 136 178 152 182 200 Z" fill="#2563eb"/>
+  <path d="M84 138 L100 158 L116 138 Z" fill="#dbeafe"/><path d="M100 158 V200" stroke="#1e40af" stroke-width="3"/>
+  <rect x="87" y="112" width="26" height="30" rx="10" fill="#7f5233"/>
+  <circle cx="64" cy="94" r="8" fill="#7f5233"/><circle cx="136" cy="94" r="8" fill="#7f5233"/>
+  <ellipse cx="100" cy="90" rx="36" ry="42" fill="#9c6844"/>
+  <path d="M63 84 C60 50 84 42 104 42 C126 42 142 56 137 84 C134 70 128 62 118 58 C100 66 80 64 63 84 Z" fill="#1c1917"/>
+  <path d="M80 78 Q88 73 95 78 M105 78 Q112 73 120 78" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="88" cy="90" rx="4" ry="4.5" fill="#2b2118"/><ellipse cx="112" cy="90" rx="4" ry="4.5" fill="#2b2118"/>
+  <path d="M100 92 Q96 104 101 106" stroke="#7f5233" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M87 114 Q100 124 113 114" stroke="#7a3b2e" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M86 108 Q100 102 114 108 Q106 112 100 110 Q94 112 86 108 Z" fill="#1c1917"/>
+  </g>
+</svg>

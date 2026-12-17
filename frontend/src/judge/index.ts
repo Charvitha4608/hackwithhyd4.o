@@ -1,0 +1,13 @@
+/** Judge / demo tools: public surface. Import from 'src/judge', not from the individual files. */
+export { MemoryPanel, bankLabel } from './MemoryPanel'
+export type { MemoryPanelProps, VoiceSource } from './MemoryPanel'
+export { Toggles, DAY_PRESETS, DEFAULT_ELDERS, MIN_DAY, MAX_DAY, parseDay } from './Toggles'
+export type { TogglesProps, ElderChoice } from './Toggles'
+export { StatusBar, HEALTH_POLL_MS, SERVICE_ORDER, sortServices, describeService } from './StatusBar'
+export type { StatusBarProps } from './StatusBar'
+export { DemoDirector, useDirectorVisible, DIRECTOR_BEATS, PRETEND_PHRASES } from './DemoDirector'
+export type { DemoDirectorProps, DirectorBeat, DirectorBusy } from './DemoDirector'
+export { ScreenAsSahayReadsIt } from './ScreenAsSahayReadsIt'
+export type { ScreenAsSahayReadsItProps } from './ScreenAsSahayReadsIt'
+export { SplitCompare, GuidanceRow, differingSteps } from './SplitCompare'
+export type { SplitCompareProps } from './SplitCompare'

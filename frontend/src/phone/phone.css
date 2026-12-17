@@ -1,0 +1,51 @@
+/* Simulated phone styles that Tailwind utilities cannot express cleanly.
+   Calm colours; red only for ending a call (and STOP, which the overlay owns). */
+
+.sahay-tap {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+}
+.sahay-tap:active {
+  transform: scale(0.95);
+  filter: brightness(0.95);
+}
+.sahay-tap:focus-visible {
+  outline: 4px solid #0ea5e9;
+  outline-offset: 3px;
+}
+
+/* Judge QA toggle "blur all text": test the phone as someone who cannot read.
+   Hides digits and other people's message bubbles alike. */
+[data-blur-text='true'] .sahay-text,
+[data-blur-text='true'] .sahay-other-text {
+  filter: blur(7px);
+}
+
+/* A ringing call: soft rings around the photo. */
+@keyframes sahay-ring {
+  0% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.sahay-ring {
+  animation: sahay-ring 1.8s ease-out infinite;
+}
+.sahay-ring-delay {
+  animation-delay: 0.9s;
+}
+
+/* PIN dots fill in. */
+@keyframes sahay-pop {
+  0% { transform: scale(0.6); }
+  100% { transform: scale(1); }
+}
+.sahay-pop {
+  animation: sahay-pop 140ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sahay-ring, .sahay-pop { animation: none; }
+  .sahay-tap { transition: none; }
+}

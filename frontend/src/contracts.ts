@@ -316,6 +316,8 @@ export interface SessionEndResponse {
   bank_id: string | null;
   written: boolean;
   reason_not_written?: string | null;
+  /** something to play after the session, e.g. practice mode's "You're ready!" offer */
+  next?: Guidance | null;
 }
 
 export interface IntentTextRequest {
@@ -458,6 +460,8 @@ export interface Person {
   contact_id: Slug;
   relation_en: string;
   photo: string;
+  /** display name for the family dashboard ("Arjun", "Dr. Rao") */
+  name_en?: string | null;
 }
 
 export interface Consent {
@@ -467,12 +471,58 @@ export interface Consent {
   source?: string | null;
 }
 
+/** One live-bank session she can ask Sahay to forget ("Forget this"). */
+export interface RememberedSession {
+  session_id: string;
+  task_id: TaskId;
+  day: number;
+  /** English event lines retained for it (already scrubbed) */
+  lines?: string[];
+  /** true only for the live/scratch bank */
+  forgettable?: boolean;
+}
+
 export interface MemorySummaryResponse {
   elder_id: Slug;
   people: Person[];
   slips: SlipRow[];
   skills: SkillRow[];
   consent: Consent;
+  /** live-bank sessions, newest first */
+  sessions?: RememberedSession[];
+}
+
+/** Voice consent: tick / cross. */
+export interface ConsentRequest {
+  tell_family: boolean;
+  source?: string;
+}
+
+/** Teach Sahay: scrubbed, retained to the live bank with source:family. */
+export interface FamilyFactRequest {
+  elder_id: Slug;
+  text: string;
+}
+
+export interface FamilyFactResponse {
+  retained: boolean;
+  bank_id: string | null;
+  /** the scrubbed English line actually stored */
+  line: string;
+  reason_not_written?: string | null;
+}
+
+/** A voice line that can carry a grandchild's recorded clip (feature A). */
+export interface ClipSlot {
+  line_id: LineId;
+  subtitle_en?: string | null;
+  clip_file: string;
+  has_clip: boolean;
+  clip_url?: string | null;
+}
+
+export interface ClipSlotsResponse {
+  slots: ClipSlot[];
 }
 
 export interface Alert {
@@ -516,4 +566,55 @@ export interface ChartResponse {
   metrics: ChartMetric[];
   pilot?: Record<string, number> | null;
   pilot_n?: number | null;
+}
+
+// ---------------------------------------------------------------------------
+// Demo controls (judge toggles + Director panel)
+// ---------------------------------------------------------------------------
+
+/** Judge toggles. Omitted fields keep their current value. */
+export interface DemoStateRequest {
+  elder_id?: Slug | null;
+  day?: number | null;
+  memory?: MemoryMode | null;
+}
+
+export interface DemoState {
+  elder_id: Slug;
+  day: number;
+  memory: MemoryMode;
+  sim_now: IsoDateTime;
+  /** read-only demo bank used (nearest built day <= day); null with memory off or none built */
+  demo_bank_id: string | null;
+  live_bank_id: string | null;
+  banks?: string[];
+  source: "hindsight" | "cache" | "off";
+  /** contact_id of the elder's trusted family member (family.json); the call-family shortcut uses it */
+  trusted_person?: Slug | null;
+}
+
+export interface DemoResetResponse {
+  reset: boolean;
+  cleared: string[];
+  forgotten_banks?: string[];
+}
+
+export interface ScamSmsRequest {
+  thread_id?: Slug;
+}
+
+export interface PayLink {
+  amount: number;
+  payee_masked: string;
+}
+
+/** Written by ANOTHER person (attacker-controlled for a scam). The blur toggle hides it too. */
+export interface InboxMessage {
+  thread_id: Slug;
+  text: string;
+  paylink?: PayLink | null;
+}
+
+export interface ScamSmsResponse {
+  message: InboxMessage;
 }

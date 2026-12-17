@@ -1,0 +1,128 @@
+/**
+ * Status bar: one dot per external service, polled from GET /api/health every 5 s.
+ *
+ * Why it is on stage: every fallback ladder (AGENTS.md section 7.5) is visible here, so when Groq
+ * rate-limits or Hindsight is slow the presenter can point at an amber dot instead of apologising.
+ * Colours: green ok · amber fallback/fake · red down (red only for "down") · grey off (no key).
+ *
+ * The "memory offline" badge is NOT derived from /health (fake mode is not offline): the caller
+ * passes `memoryOffline`, computed from the last guidance's memory_trace.source === "cache" (or
+ * DemoState.source before any guidance), see session/match.ts memoryOffline().
+ */
+import { useEffect, useRef, useState } from 'react'
+import { api } from '../api'
+import type { HealthResponse, ServiceState, ServiceStatus } from '../contracts'
+import { Badge, errorMessage, formatSimDateTime } from '../dashboard/shared'
+
+export const HEALTH_POLL_MS = 5000
+export const SERVICE_ORDER = ['groq', 'sarvam', 'whisper', 'hindsight', 'telegram'] as const
+
+const DOT: Record<ServiceState, string> = {
+  ok: 'bg-emerald-500',
+  fallback: 'bg-amber-400',
+  fake: 'bg-amber-400',
+  down: 'bg-red-600',
+  off: 'bg-slate-400',
+}
+
+const SERVICE_NAMES: Record<string, string> = {
+  groq: 'Groq (intent)',
+  sarvam: 'Sarvam (speech)',
+  whisper: 'Whisper (speech fallback)',
+  hindsight: 'Hindsight (memory)',
+  telegram: 'Telegram (family)',
+}
+
+/** Known services first, extras alphabetically (the backend may add more). */
+export function sortServices(keys: string[]): string[] {
+  const known = SERVICE_ORDER.filter((k) => keys.includes(k)) as string[]
+  const extra = keys.filter((k) => !(SERVICE_ORDER as readonly string[]).includes(k)).sort()
+  return [...known, ...extra]
+}
+
+/** Tooltip text: "fallback · rung keyword · 120 ms · detail". */
+export function describeService(name: string, s: ServiceStatus): string {
+  return [
+    SERVICE_NAMES[name] ?? name,
+    s.state,
+    s.rung ? `rung: ${s.rung}` : null,
+    s.latency_ms != null ? `${s.latency_ms} ms` : null,
+    s.detail,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+export interface StatusBarProps {
+  pollMs?: number
+  /** receives every fresh /health (e.g. to read runtime feature flags without a second poll) */
+  onHealth?: (health: HealthResponse) => void
+  /** show the "memory offline" badge: the cached scoreboard answered instead of Hindsight */
+  memoryOffline?: boolean
+}
+
+export function StatusBar({ pollMs = HEALTH_POLL_MS, onHealth, memoryOffline = false }: StatusBarProps) {
+  const [health, setHealth] = useState<HealthResponse | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const onHealthRef = useRef(onHealth)
+  onHealthRef.current = onHealth
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      try {
+        const h = await api.health()
+        if (cancelled) return
+        setHealth(h)
+        setError(null)
+        onHealthRef.current?.(h)
+      } catch (err) {
+        if (!cancelled) setError(errorMessage(err))
+      }
+    }
+    void load()
+    const timer = window.setInterval(() => void load(), pollMs)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [pollMs])
+
+  return (
+    <div role="status" aria-label="Service status" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-white px-4 py-2 shadow-sm ring-1 ring-slate-200">
+      {error ? (
+        <span className="flex items-center gap-2 text-base font-semibold text-slate-800" title={error}>
+          <span className="h-4 w-4 rounded-full bg-red-600" aria-hidden="true" /> backend unreachable
+        </span>
+      ) : null}
+      {health
+        ? sortServices(Object.keys(health.services)).map((key) => {
+            const s = health.services[key]
+            const text = describeService(key, s)
+            return (
+              <span key={key} className="flex items-center gap-2 text-base text-slate-700" title={text} aria-label={text} tabIndex={0}>
+                <span className={`h-4 w-4 rounded-full ${DOT[s.state] ?? DOT.off}`} aria-hidden="true" />
+                <span className="font-semibold">{key}</span>
+                {s.rung && s.state !== 'ok' ? <span className="text-sm text-slate-500">{s.rung}</span> : null}
+              </span>
+            )
+          })
+        : !error
+          ? <span className="text-base text-slate-500">Checking services…</span>
+          : null}
+      {memoryOffline ? (
+        <Badge tone="amber" title="Hindsight was not reachable: the cached skill scoreboard answered">
+          memory offline
+        </Badge>
+      ) : null}
+      {health?.fake_all ? <Badge tone="amber" title="SAHAY_FAKE_ALL=1: every external service uses its fake">offline mode</Badge> : null}
+      {health ? (
+        <span className="ml-auto text-base text-slate-600">
+          sim: <span className="font-semibold text-slate-800">{formatSimDateTime(health.sim_now)}</span>
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+export default StatusBar

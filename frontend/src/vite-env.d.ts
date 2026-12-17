@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly VITE_FEATURE_CLIPS?: string
   readonly VITE_FEATURE_NOTEBOOK?: string
   readonly VITE_FEATURE_RUSTY?: string
+  readonly VITE_FEATURE_STOP_SWITCH?: string
 }
 
 interface ImportMeta {
