@@ -29,5 +29,5 @@ def save_scoreboard(bank_id: str, scoreboard: Scoreboard, state_dir: Path = STAT
     """Scripts only (replay). Deterministic JSON so re-runs produce identical files."""
     path = state_path(bank_id, state_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(scoreboard.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(scoreboard.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return path

@@ -224,7 +224,8 @@ def test_te_text_is_real_telugu() -> None:
             continue
         where = f"voice_lines.csv {row['line_id']!r}"
         assert TELUGU_CHAR.search(te), f"{where}: te_text has no Telugu script"
-        assert "?" not in te and "\ufffd" not in te, f"{where}: te_text looks mis-encoded"
+        # A real question mark ends a sentence; Excel's damage is '?' inside or between words ("??").
+        assert not re.search(r"\?(?=\S)", te) and "\ufffd" not in te, f"{where}: te_text looks mis-encoded"
 
 
 def test_line_variants_name_a_contact_and_have_a_base_row() -> None:

@@ -3,6 +3,7 @@ transcript is never read back; fakes only (FakeSTT bytes ``b"text:<words>"``, Fa
 
 from __future__ import annotations
 
+from app.data import load_voice_lines
 from app.runtime import Runtime
 from tests.api_helpers import Api
 from tests.conftest_runtime import api, client, rt, state_dir  # noqa: F401
@@ -70,7 +71,9 @@ def test_voice_lines_resolve_the_trusted_person_variant(api: Api) -> None:
     assert [(x["requested_id"], x["line_id"]) for x in res["lines"]] == [
         ("consent_ask", "consent_ask__chinna"), ("stop_call_1930", "stop_call_1930")]
     assert all(x["subtitle_en"] for x in res["lines"])
-    assert all(x["audio_url"] is None for x in res["lines"])  # not APPROVED yet -> subtitle only
+    rows = load_voice_lines()  # audio only for APPROVED rows, else subtitle only
+    assert all(x["audio_url"] == (f"/voice/{x['line_id']}.mp3" if rows[x["line_id"]].status == "APPROVED" else None)
+               for x in res["lines"])
     nanna = api.get("/voice/lines?elder_id=nanna&ids=consent_ask")
     assert nanna["lines"][0]["line_id"] == "consent_ask"  # Nanna's trusted person has no variant
     api.get("/voice/lines?elder_id=amma&ids=no_such_line", status=404)

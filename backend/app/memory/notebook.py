@@ -123,7 +123,7 @@ def save_snapshot(elder_id: str, snapshot: NotebookDay, *, notebook_dir: Path = 
     path = notebook_dir / elder_id / f"day_{snapshot.day}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps(snapshot.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(snapshot.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     return path
 

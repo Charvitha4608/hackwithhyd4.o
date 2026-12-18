@@ -1,5 +1,5 @@
 {
-  "_note": "FICTIONAL family for the demo. Replace photos only with consenting team members' photos. Aliases: only English names plus the nickname 'chinna' from the spec. Native speakers (EX/CL) add Telugu-script and romanised-Telugu aliases after the interviews; agents must not invent Telugu. trusted_payee drives safety rule R1 deterministically. The approval timeout comes only from the APPROVAL_TIMEOUT_S env var.",
+  "_note": "FICTIONAL family for the demo. Replace photos only with consenting team members' photos. Aliases: only English names plus the nickname 'chinna' from the spec. Native speakers (EX/CL) add Telugu-script and romanised-Telugu aliases after the interviews; agents must not invent Telugu. Relation words (grandson/son/daughter forms) were copied verbatim from Sarvam's transcripts of the team's Gate 0 recordings on 19 Dec; only the exact inflected forms heard are listed, so add other forms as native speakers hear them. trusted_payee drives safety rule R1 deterministically. The approval timeout comes only from the APPROVAL_TIMEOUT_S env var.",
   "family_id": "reddy",
   "elders": [
     {
@@ -37,10 +37,13 @@
       "photo": "/photos/chinna.svg",
       "trusted_payee": true,
       "aliases": {
-        "te": [],
+        "te": [
+          "మనవడితో"
+        ],
         "romanised": [
           "chinna",
-          "arjun"
+          "arjun",
+          "manavaditho"
         ],
         "translated": [
           "little one",
@@ -56,9 +59,16 @@
       "photo": "/photos/ravi.svg",
       "trusted_payee": true,
       "aliases": {
-        "te": [],
+        "te": [
+          "అబ్బాయి",
+          "అబ్బాయితో",
+          "కొడుక్కి"
+        ],
         "romanised": [
-          "ravi"
+          "ravi",
+          "abbayi",
+          "abbayitho",
+          "kodukki"
         ],
         "translated": [
           "son",
@@ -73,9 +83,14 @@
       "photo": "/photos/lakshmi.svg",
       "trusted_payee": true,
       "aliases": {
-        "te": [],
+        "te": [
+          "అమ్మాయి",
+          "అమ్మాయికి"
+        ],
         "romanised": [
-          "lakshmi"
+          "lakshmi",
+          "ammayi",
+          "ammayiki"
         ],
         "translated": [
           "daughter"

@@ -47,7 +47,10 @@ def test_line_variant_and_audio_gate() -> None:
     assert book.resolve("vc_contact_L0", "chinna") == "vc_contact_L0__chinna"
     assert book.resolve("vc_contact_L0", "ravi") == "vc_contact_L0"
     assert book.resolve("rescue_calm", "chinna") == "rescue_calm"
-    # nothing is APPROVED yet: no audio may be played, subtitles only
+    # a row that is not APPROVED must never be played: subtitles only
+    row = book.rows["vc_star_L0"]
+    unchecked = {**book.rows, "vc_star_L0": type(row)(**{**row.__dict__, "status": "NEEDS_NATIVE_CHECK"})}
+    book = LineBook(rows=unchecked, clip_map=book.clip_map, clips_enabled=book.clips_enabled)
     g = book.guidance("point", "vc_star_L0", hint_level=0, wait_ms_before_hint=0)
     assert g.audio_url is None and g.subtitle_en and g.clip_url is None
 

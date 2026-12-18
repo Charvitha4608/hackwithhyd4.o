@@ -1,87 +1,87 @@
 line_id,situation,te_text,en_subtitle,status,audio_file,clip_file
-vc_open_phone_L0,video_call open_phone full guidance,,"Let's open the phone. Tap the green round button with the white phone, at the bottom left.",NEEDS_NATIVE_CHECK,voice/vc_open_phone_L0.mp3,clip_vc_open_phone_L0.m4a
-vc_open_phone_L1,video_call open_phone short hint,,"The green phone button, bottom left.",NEEDS_NATIVE_CHECK,voice/vc_open_phone_L1.mp3,
-vc_open_phone_praise,video_call open_phone praise,,"Good, you opened the phone yourself.",NEEDS_NATIVE_CHECK,voice/vc_open_phone_praise.mp3,
-vc_star_L0,video_call find_star full guidance,,Now tap the star at the bottom left. Your family is there.,NEEDS_NATIVE_CHECK,voice/vc_star_L0.mp3,clip_vc_star_L0.m4a
-vc_star_L1,video_call find_star short hint,,"The star, bottom left.",NEEDS_NATIVE_CHECK,voice/vc_star_L1.mp3,
-vc_star_praise,video_call find_star praise,,You found the star. Your family is all here.,NEEDS_NATIVE_CHECK,voice/vc_star_praise.mp3,clip_vc_star_praise.m4a
-vc_warn_clock,video_call find_star warning before her usual slip,,Careful: the clock next to the star takes you somewhere else. Tap the star.,NEEDS_NATIVE_CHECK,voice/vc_warn_clock.mp3,clip_vc_warn_clock.m4a
-vc_fix_clock,video_call find_star after tapping the clock (Recents),,"These two buttons are very close together. Tap the star, just left of the clock.",NEEDS_NATIVE_CHECK,voice/vc_fix_clock.mp3,clip_vc_fix_clock.m4a
-vc_contact_L0,video_call tap_contact full guidance,,Now tap the photo of the person you want to call. The big round picture.,NEEDS_NATIVE_CHECK,voice/vc_contact_L0.mp3,
-vc_contact_L0__chinna,video_call tap_contact full guidance (variant: contact chinna),,Now tap chinna's photo. The big round picture.,NEEDS_NATIVE_CHECK,voice/vc_contact_L0__chinna.mp3,clip_vc_contact_L0__chinna.m4a
-vc_contact_L1,video_call tap_contact short hint,,Their photo.,NEEDS_NATIVE_CHECK,voice/vc_contact_L1.mp3,
-vc_contact_L1__chinna,video_call tap_contact short hint (variant: contact chinna),,Chinna's photo.,NEEDS_NATIVE_CHECK,voice/vc_contact_L1__chinna.mp3,
-vc_contact_praise,video_call tap_contact praise,,"Yes, that's the right person.",NEEDS_NATIVE_CHECK,voice/vc_contact_praise.mp3,
-vc_contact_praise__chinna,video_call tap_contact praise (variant: contact chinna),,"Yes, that's chinna.",NEEDS_NATIVE_CHECK,voice/vc_contact_praise__chinna.mp3,clip_vc_contact_praise__chinna.m4a
-vc_video_L0,video_call tap_video full guidance,,"Now the green round button with the video camera, on the right.",NEEDS_NATIVE_CHECK,voice/vc_video_L0.mp3,clip_vc_video_L0.m4a
-vc_video_L1,video_call tap_video short hint,,"The camera button, on the right.",NEEDS_NATIVE_CHECK,voice/vc_video_L1.mp3,
-vc_video_praise,video_call tap_video praise,,You found the camera button yourself.,NEEDS_NATIVE_CHECK,voice/vc_video_praise.mp3,clip_vc_video_praise.m4a
-vc_warn_voice,video_call tap_video warning before her usual slip,,Careful: the phone handset only calls with voice. The camera is just to its right.,NEEDS_NATIVE_CHECK,voice/vc_warn_voice.mp3,
-vc_fix_voice,video_call tap_video after tapping voice call,,These two buttons look alike. Let's end this one with the red button and tap the camera instead.,NEEDS_NATIVE_CHECK,voice/vc_fix_voice.mp3,
-vc_correct_voice,video_call tap_video gentle correction,,"That one is the phone handset. The camera is next to it, on the right.",NEEDS_NATIVE_CHECK,voice/vc_correct_voice.mp3,
-vc_rescue_star,video_call lost rescue: point back to home base,,Tap the star at the bottom. Your family is there.,NEEDS_NATIVE_CHECK,voice/vc_rescue_star.mp3,clip_vc_rescue_star.m4a
-sm_open_bank_L0,send_money open_bank full guidance,,"Let's open DemoBank. The blue square button with the coin, top right.",NEEDS_NATIVE_CHECK,voice/sm_open_bank_L0.mp3,
-sm_open_bank_L1,send_money open_bank short hint,,"The blue coin button, top right.",NEEDS_NATIVE_CHECK,voice/sm_open_bank_L1.mp3,
-sm_open_bank_praise,send_money open_bank praise,,"Good, the bank is open.",NEEDS_NATIVE_CHECK,voice/sm_open_bank_praise.mp3,
-sm_send_L0,send_money tap_send full guidance,,"Tap the big blue button with the arrow, in the middle.",NEEDS_NATIVE_CHECK,voice/sm_send_L0.mp3,
-sm_send_L1,send_money tap_send short hint,,The blue arrow button.,NEEDS_NATIVE_CHECK,voice/sm_send_L1.mp3,
-sm_send_praise,send_money tap_send praise,,You found the send button yourself.,NEEDS_NATIVE_CHECK,voice/sm_send_praise.mp3,
-sm_payee_L0,send_money choose_payee full guidance,,Now tap the photo of the person you are paying. Look at the face carefully.,NEEDS_NATIVE_CHECK,voice/sm_payee_L0.mp3,
-sm_payee_L1,send_money choose_payee short hint,,Their photo. Check the face.,NEEDS_NATIVE_CHECK,voice/sm_payee_L1.mp3,
-sm_payee_praise,send_money choose_payee praise,,Right person. Well checked.,NEEDS_NATIVE_CHECK,voice/sm_payee_praise.mp3,
-sm_amount_L0,send_money enter_amount full guidance,,Type the amount on the big number keys. Then the green tick at the bottom right.,NEEDS_NATIVE_CHECK,voice/sm_amount_L0.mp3,
-sm_amount_L1,send_money enter_amount short hint,,"The amount, then the green tick.",NEEDS_NATIVE_CHECK,voice/sm_amount_L1.mp3,
-sm_amount_praise,send_money enter_amount praise,,The amount is right.,NEEDS_NATIVE_CHECK,voice/sm_amount_praise.mp3,
-sm_review_L0,send_money review_pay full guidance,,"Check the photo and the amount. If both are right, you press the long green button at the bottom.",NEEDS_NATIVE_CHECK,voice/sm_review_L0.mp3,
-sm_review_L1,send_money review_pay short hint,,"Check the photo and the amount, then the long green button at the bottom.",NEEDS_NATIVE_CHECK,voice/sm_review_L1.mp3,
-sm_review_praise,send_money review_pay praise,,You checked before paying. That's exactly right.,NEEDS_NATIVE_CHECK,voice/sm_review_praise.mp3,
-sm_amount_mismatch,send_money: amount on the review screen differs from what she asked for,,The amount looks different from what you said. Let's go back with the grey cross and fix it.,NEEDS_NATIVE_CHECK,voice/sm_amount_mismatch.mp3,
-sm_rescue_home,send_money lost rescue: point back to the bank's first page,,Tap the little house at the top left. It takes you back to the bank's first page.,NEEDS_NATIVE_CHECK,voice/sm_rescue_home.mp3,
-blind_pin,secure PIN screen: Sahay goes blind,,I'm not looking. Type your secret number yourself.,NEEDS_NATIVE_CHECK,voice/blind_pin.mp3,clip_blind_pin.m4a
-generic_you_know_this,any step at level 2,,You know this one.,NEEDS_NATIVE_CHECK,voice/generic_you_know_this.mp3,clip_generic_you_know_this.m4a
-generic_correct,any step: tap was not the target,,That one opens something else. Try the one I'm pointing at.,NEEDS_NATIVE_CHECK,voice/generic_correct.mp3,
-generic_wrong_person,tap on a different person's photo,,"That's a different person. No problem, let's go back.",NEEDS_NATIVE_CHECK,voice/generic_wrong_person.mp3,
-generic_offer_help,hesitation: offer help (never a time-out),,Take your time. Shall I show you?,NEEDS_NATIVE_CHECK,voice/generic_offer_help.mp3,clip_generic_offer_help.m4a
-rescue_calm,lost rescue: calm first,,"Don't worry, nothing is broken. You came to a different page.",NEEDS_NATIVE_CHECK,voice/rescue_calm.mp3,clip_rescue_calm.m4a
-rescue_go_back,point at the system back arrow (bottom left),,Tap the back arrow at the bottom left.,NEEDS_NATIVE_CHECK,voice/rescue_go_back.mp3,
-rescue_end_call,point at the red end-call button,,"Tap the red round button at the bottom, in the middle, to end this call.",NEEDS_NATIVE_CHECK,voice/rescue_end_call.mp3,
-rescue_take_me_back,take me back: confirm the one pre-scripted step (photo of the place + tick/cross),,"Shall I take you back to the start? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/rescue_take_me_back.mp3,
-celebrate_alone,goal reached with no help,,You did it all by yourself!,NEEDS_NATIVE_CHECK,voice/celebrate_alone.mp3,clip_celebrate_alone.m4a
-celebrate_with_help,goal reached with some help,,Done! Every time it gets easier.,NEEDS_NATIVE_CHECK,voice/celebrate_with_help.mp3,clip_celebrate_with_help.m4a
-confirm_video_call,intent confirmation: video call (photo + tick/cross),,"A video call to this person? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/confirm_video_call.mp3,
-confirm_video_call__chinna,intent confirmation: video call (photo + tick/cross) (variant: contact chinna),,"A video call to chinna? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/confirm_video_call__chinna.mp3,
-confirm_send_money,intent confirmation: send money (photo + tick/cross),,"Send money to this person? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/confirm_send_money.mp3,
-confirm_not_understood,intent not understood: show picture tiles,,"Sorry, I didn't catch that. Tap the picture of what you want.",NEEDS_NATIVE_CHECK,voice/confirm_not_understood.mp3,
-stop_police,scam STOP: fake police / authority + secrecy,,Stop. Real police never ask for money. You are not in trouble. Let's call your family.,NEEDS_NATIVE_CHECK,voice/stop_police.mp3,
-stop_police__chinna,scam STOP: fake police / authority + secrecy (variant: contact chinna),,Stop. Real police never ask for money. You are not in trouble. Let's call chinna.,NEEDS_NATIVE_CHECK,voice/stop_police__chinna.mp3,
-stop_secret,scam STOP: someone asks for OTP / PIN,,"Stop. Never tell anyone your secret number, not even the bank. You are safe. Let's call your family.",NEEDS_NATIVE_CHECK,voice/stop_secret.mp3,
-stop_secret__chinna,scam STOP: someone asks for OTP / PIN (variant: contact chinna),,"Stop. Never tell anyone your secret number, not even the bank. You are safe. Let's call chinna.",NEEDS_NATIVE_CHECK,voice/stop_secret__chinna.mp3,
-stop_install,scam STOP: asks to install an app or share the screen,,Stop. Don't install anything a caller asks for. You are safe. Let's call your family.,NEEDS_NATIVE_CHECK,voice/stop_install.mp3,
-stop_install__chinna,scam STOP: asks to install an app or share the screen (variant: contact chinna),,Stop. Don't install anything a caller asks for. You are safe. Let's call chinna.,NEEDS_NATIVE_CHECK,voice/stop_install__chinna.mp3,
-stop_call_1930,STOP screen: the 1930 helpline button,,"Or tap 1930, the free cyber-fraud helpline.",NEEDS_NATIVE_CHECK,voice/stop_call_1930.mp3,
-stop_switch_offer,after a STOP (FEATURE_STOP_SWITCH): offer to switch on the Stop Switch,,Shall we switch on your Stop Switch now? Then big payments to new people need your family first.,NEEDS_NATIVE_CHECK,voice/stop_switch_offer.mp3,
-approval_ask_family,needs_approval: new payee + big amount,,This is a new person and a big amount. Let's ask your family first.,NEEDS_NATIVE_CHECK,voice/approval_ask_family.mp3,
-approval_ask_family__chinna,needs_approval: new payee + big amount (variant: contact chinna),,This is a new person and a big amount. Let's ask chinna first.,NEEDS_NATIVE_CHECK,voice/approval_ask_family__chinna.mp3,
-approval_waiting,waiting for the family's answer,,I've asked your family. We'll wait together.,NEEDS_NATIVE_CHECK,voice/approval_waiting.mp3,
-approval_waiting__chinna,waiting for the family's answer (variant: contact chinna),,I've asked chinna. We'll wait together.,NEEDS_NATIVE_CHECK,voice/approval_waiting__chinna.mp3,
-approval_approved,family approved,,Your family said yes. You can continue.,NEEDS_NATIVE_CHECK,voice/approval_approved.mp3,
-approval_approved__chinna,family approved (variant: contact chinna),,Chinna said yes. You can continue.,NEEDS_NATIVE_CHECK,voice/approval_approved__chinna.mp3,
-approval_declined,family declined or no answer in time,,Your family said let's not send this one. Your money is safe.,NEEDS_NATIVE_CHECK,voice/approval_declined.mp3,
-approval_declined__chinna,family declined or no answer in time (variant: contact chinna),,Chinna said let's not send this one. Your money is safe.,NEEDS_NATIVE_CHECK,voice/approval_declined__chinna.mp3,
-promise_no_pin,Sahay's Promise 1,,"I will never ask for your PIN, your OTP or your money.",NEEDS_NATIVE_CHECK,voice/promise_no_pin.mp3,
-promise_no_pay,Sahay's Promise 2,,I will never press Pay for you.,NEEDS_NATIVE_CHECK,voice/promise_no_pay.mp3,
-promise_tell_family,Sahay's Promise 3,,I tell your family only what you agree to.,NEEDS_NATIVE_CHECK,voice/promise_tell_family.mp3,
-consent_ask,voice consent for family alerts,,"Can I tell your family when something looks risky? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/consent_ask.mp3,
-consent_ask__chinna,voice consent for family alerts (variant: contact chinna),,"Can I tell chinna when something looks risky? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/consent_ask__chinna.mp3,
-ss_safety_L0,stop_switch tap_safety full guidance,,Tap the shield at the bottom. Your safety settings are there.,NEEDS_NATIVE_CHECK,voice/ss_safety_L0.mp3,
-ss_safety_L1,stop_switch tap_safety short hint,,"The shield, at the bottom.",NEEDS_NATIVE_CHECK,voice/ss_safety_L1.mp3,
-ss_safety_praise,stop_switch tap_safety praise,,You found the safety page yourself.,NEEDS_NATIVE_CHECK,voice/ss_safety_praise.mp3,
-ss_switch_L0,stop_switch turn_on_switch full guidance,,Tap the big round switch in the middle. It turns green when it is on.,NEEDS_NATIVE_CHECK,voice/ss_switch_L0.mp3,
-ss_switch_L1,stop_switch turn_on_switch short hint,,The big switch in the middle.,NEEDS_NATIVE_CHECK,voice/ss_switch_L1.mp3,
-ss_switch_praise,stop_switch turn_on_switch praise,,Your Stop Switch is on. Big payments to new people now need your family first.,NEEDS_NATIVE_CHECK,voice/ss_switch_praise.mp3,
-confirm_stop_switch,intent confirmation: turn on the Stop Switch (photo + tick/cross),,"Turn on your Stop Switch? Tap the tick for yes, the cross for no.",NEEDS_NATIVE_CHECK,voice/confirm_stop_switch.mp3,
-practice_ready,practice mode: three clean practice runs in a row,,"You're ready! Shall we send a real 10 rupees to your family, with me watching?",NEEDS_NATIVE_CHECK,voice/practice_ready.mp3,
-practice_ready__chinna,practice mode: three clean practice runs in a row (variant: contact chinna),,"You're ready! Shall we send a real 10 rupees to chinna, with me watching?",NEEDS_NATIVE_CHECK,voice/practice_ready__chinna.mp3,
-consent_thanks,after the voice consent answer,,Thank you. You can change this any time.,NEEDS_NATIVE_CHECK,voice/consent_thanks.mp3,
-forget_done,after Forget this: the session was deleted,,Done. I have forgotten that.,NEEDS_NATIVE_CHECK,voice/forget_done.mp3,
-promise_adult_register,Sahay's Promise 4,,"I speak to you as an adult. I describe colours, shapes and places, and I never say you got it wrong.",NEEDS_NATIVE_CHECK,voice/promise_adult_register.mp3,
+vc_open_phone_L0,video_call open_phone full guidance,ఫోన్ తెరవుదాం. కింద ఎడమవైపు తెల్లటి ఫోన్ గుర్తు ఉన్న ఆకుపచ్చ గుండ్రని బటన్‌ను నొక్కండి.,"Let's open the phone. Tap the green round button with the white phone, at the bottom left.",APPROVED,voice/vc_open_phone_L0.mp3,clip_vc_open_phone_L0.m4a
+vc_open_phone_L1,video_call open_phone short hint,కింద ఎడమవైపు ఉన్న ఆకుపచ్చ ఫోన్ బటన్‌ను నొక్కండి.,"The green phone button, bottom left.",APPROVED,voice/vc_open_phone_L1.mp3,
+vc_open_phone_praise,video_call open_phone praise,"బాగుంది, మీరే ఫోన్ తెరిచారు.","Good, you opened the phone yourself.",APPROVED,voice/vc_open_phone_praise.mp3,
+vc_star_L0,video_call find_star full guidance,ఇప్పుడు కింద ఎడమవైపు ఉన్న నక్షత్రం గుర్తును నొక్కండి. అక్కడ మీ కుటుంబ సభ్యులు కనిపిస్తారు.,Now tap the star at the bottom left. Your family is there.,APPROVED,voice/vc_star_L0.mp3,clip_vc_star_L0.m4a
+vc_star_L1,video_call find_star short hint,కింద ఎడమవైపు ఉన్న నక్షత్రం గుర్తు.,"The star, bottom left.",APPROVED,voice/vc_star_L1.mp3,
+vc_star_praise,video_call find_star praise,నక్షత్రం గుర్తును మీరే కనుక్కున్నారు. మీ కుటుంబ సభ్యులందరూ ఇక్కడే ఉన్నారు.,You found the star. Your family is all here.,APPROVED,voice/vc_star_praise.mp3,clip_vc_star_praise.m4a
+vc_warn_clock,video_call find_star warning before her usual slip,జాగ్రత్త: నక్షత్రం పక్కన ఉన్న గడియారం గుర్తును నొక్కితే వేరే చోటికి వెళ్తారు. నక్షత్రం గుర్తును నొక్కండి.,Careful: the clock next to the star takes you somewhere else. Tap the star.,APPROVED,voice/vc_warn_clock.mp3,clip_vc_warn_clock.m4a
+vc_fix_clock,video_call find_star after tapping the clock (Recents),ఈ రెండు బటన్లు చాలా దగ్గరగా ఉన్నాయి. గడియారం గుర్తుకు ఎడమవైపు ఉన్న నక్షత్రం గుర్తును నొక్కండి.,"These two buttons are very close together. Tap the star, just left of the clock.",APPROVED,voice/vc_fix_clock.mp3,clip_vc_fix_clock.m4a
+vc_contact_L0,video_call tap_contact full guidance,ఇప్పుడు మీరు ఫోన్ చేయాలనుకుంటున్న వ్యక్తి ఫోటోను నొక్కండి. పెద్ద గుండ్రని ఫోటోను నొక్కండి.,Now tap the photo of the person you want to call. The big round picture.,APPROVED,voice/vc_contact_L0.mp3,
+vc_contact_L0__chinna,video_call tap_contact full guidance (variant: contact chinna),ఇప్పుడు చిన్నా ఫోటోను నొక్కండి. పెద్ద గుండ్రని ఫోటోను నొక్కండి.,Now tap chinna's photo. The big round picture.,APPROVED,voice/vc_contact_L0__chinna.mp3,clip_vc_contact_L0__chinna.m4a
+vc_contact_L1,video_call tap_contact short hint,వారి ఫోటోను నొక్కండి.,Their photo.,APPROVED,voice/vc_contact_L1.mp3,
+vc_contact_L1__chinna,video_call tap_contact short hint (variant: contact chinna),చిన్నా ఫోటోను నొక్కండి.,Chinna's photo.,APPROVED,voice/vc_contact_L1__chinna.mp3,
+vc_contact_praise,video_call tap_contact praise,"అవును, మీరు సరైన వ్యక్తిని ఎంచుకున్నారు.","Yes, that's the right person.",APPROVED,voice/vc_contact_praise.mp3,
+vc_contact_praise__chinna,video_call tap_contact praise (variant: contact chinna),"అవును, ఇది చిన్నానే.","Yes, that's chinna.",APPROVED,voice/vc_contact_praise__chinna.mp3,clip_vc_contact_praise__chinna.m4a
+vc_video_L0,video_call tap_video full guidance,ఇప్పుడు కుడివైపున ఉన్న వీడియో కెమెరా గుర్తుతో ఉన్న ఆకుపచ్చ గుండ్రని బటన్‌ను నొక్కండి.,"Now the green round button with the video camera, on the right.",APPROVED,voice/vc_video_L0.mp3,clip_vc_video_L0.m4a
+vc_video_L1,video_call tap_video short hint,కుడివైపున ఉన్న కెమెరా బటన్‌ను నొక్కండి.,"The camera button, on the right.",APPROVED,voice/vc_video_L1.mp3,
+vc_video_praise,video_call tap_video praise,కెమెరా బటన్‌ను మీరే కనుక్కున్నారు. బాగుంది.,You found the camera button yourself.,APPROVED,voice/vc_video_praise.mp3,clip_vc_video_praise.m4a
+vc_warn_voice,video_call tap_video warning before her usual slip,జాగ్రత్త: ఫోన్ గుర్తును నొక్కితే మాట మాత్రమే వినిపిస్తుంది. దాని కుడివైపున కెమెరా గుర్తు ఉంది.,Careful: the phone handset only calls with voice. The camera is just to its right.,APPROVED,voice/vc_warn_voice.mp3,
+vc_fix_voice,video_call tap_video after tapping voice call,ఈ రెండు బటన్లు ఒకేలా కనిపిస్తున్నాయి. ముందుగా ఎరుపు బటన్‌ను నొక్కి ఈ కాల్ ముగిద్దాం. తర్వాత కెమెరా గుర్తును నొక్కండి.,These two buttons look alike. Let's end this one with the red button and tap the camera instead.,APPROVED,voice/vc_fix_voice.mp3,
+vc_correct_voice,video_call tap_video gentle correction,అది ఫోన్ గుర్తు. దాని పక్కనే కుడివైపున కెమెరా గుర్తు ఉంది.,"That one is the phone handset. The camera is next to it, on the right.",APPROVED,voice/vc_correct_voice.mp3,
+vc_rescue_star,video_call lost rescue: point back to home base,కింద ఉన్న నక్షత్రం గుర్తును నొక్కండి. అక్కడ మీ కుటుంబ సభ్యులు కనిపిస్తారు.,Tap the star at the bottom. Your family is there.,APPROVED,voice/vc_rescue_star.mp3,clip_vc_rescue_star.m4a
+sm_open_bank_L0,send_money open_bank full guidance,DemoBank తెరవుదాం. పై కుడివైపున నాణెం గుర్తు ఉన్న నీలం రంగు చతురస్ర బటన్‌ను నొక్కండి.,"Let's open DemoBank. The blue square button with the coin, top right.",APPROVED,voice/sm_open_bank_L0.mp3,
+sm_open_bank_L1,send_money open_bank short hint,పై కుడివైపున ఉన్న నీలం నాణెం బటన్‌ను నొక్కండి.,"The blue coin button, top right.",APPROVED,voice/sm_open_bank_L1.mp3,
+sm_open_bank_praise,send_money open_bank praise,"బాగుంది, బ్యాంక్ తెరుచుకుంది.","Good, the bank is open.",APPROVED,voice/sm_open_bank_praise.mp3,
+sm_send_L0,send_money tap_send full guidance,మధ్యలో ఉన్న బాణం గుర్తుతో ఉన్న పెద్ద నీలం బటన్‌ను నొక్కండి.,"Tap the big blue button with the arrow, in the middle.",APPROVED,voice/sm_send_L0.mp3,
+sm_send_L1,send_money tap_send short hint,నీలం రంగు బాణం బటన్‌ను నొక్కండి.,The blue arrow button.,APPROVED,voice/sm_send_L1.mp3,
+sm_send_praise,send_money tap_send praise,పంపే బటన్‌ను మీరే కనుక్కున్నారు. బాగుంది.,You found the send button yourself.,APPROVED,voice/sm_send_praise.mp3,
+sm_payee_L0,send_money choose_payee full guidance,ఇప్పుడు మీరు డబ్బు పంపాలనుకుంటున్న వ్యక్తి ఫోటోను నొక్కండి. ముఖాన్ని జాగ్రత్తగా చూడండి.,Now tap the photo of the person you are paying. Look at the face carefully.,APPROVED,voice/sm_payee_L0.mp3,
+sm_payee_L1,send_money choose_payee short hint,వారి ఫోటోను నొక్కండి. ముఖాన్ని సరిచూసుకోండి.,Their photo. Check the face.,APPROVED,voice/sm_payee_L1.mp3,
+sm_payee_praise,send_money choose_payee praise,సరైన వ్యక్తే. బాగా చూసుకున్నారు.,Right person. Well checked.,APPROVED,voice/sm_payee_praise.mp3,
+sm_amount_L0,send_money enter_amount full guidance,పెద్ద సంఖ్యల బటన్లతో మొత్తాన్ని టైప్ చేయండి. తర్వాత కింద కుడివైపున ఉన్న ఆకుపచ్చ టిక్ గుర్తును నొక్కండి.,Type the amount on the big number keys. Then the green tick at the bottom right.,APPROVED,voice/sm_amount_L0.mp3,
+sm_amount_L1,send_money enter_amount short hint,"మొత్తాన్ని టైప్ చేసి, తర్వాత ఆకుపచ్చ టిక్ గుర్తును నొక్కండి.","The amount, then the green tick.",APPROVED,voice/sm_amount_L1.mp3,
+sm_amount_praise,send_money enter_amount praise,మొత్తం సరిగ్గానే ఉంది.,The amount is right.,APPROVED,voice/sm_amount_praise.mp3,
+sm_review_L0,send_money review_pay full guidance,"ఫోటోను, మొత్తాన్ని సరిచూడండి. రెండూ సరైనవైతే కింద ఉన్న పొడవాటి ఆకుపచ్చ బటన్‌ను నొక్కండి.","Check the photo and the amount. If both are right, you press the long green button at the bottom.",APPROVED,voice/sm_review_L0.mp3,
+sm_review_L1,send_money review_pay short hint,"ఫోటోను, మొత్తాన్ని సరిచూసి, కింద ఉన్న పొడవాటి ఆకుపచ్చ బటన్‌ను నొక్కండి.","Check the photo and the amount, then the long green button at the bottom.",APPROVED,voice/sm_review_L1.mp3,
+sm_review_praise,send_money review_pay praise,డబ్బు పంపే ముందు మీరు సరిచూశారు. అదే సరైన పద్ధతి.,You checked before paying. That's exactly right.,APPROVED,voice/sm_review_praise.mp3,
+sm_amount_mismatch,send_money: amount on the review screen differs from what she asked for,మీరు చెప్పిన మొత్తానికి ఇక్కడ కనిపిస్తున్న మొత్తం వేరుగా ఉంది. బూడిద రంగు క్రాస్ గుర్తును నొక్కి వెనక్కి వెళ్లి సరిచేద్దాం.,The amount looks different from what you said. Let's go back with the grey cross and fix it.,APPROVED,voice/sm_amount_mismatch.mp3,
+sm_rescue_home,send_money lost rescue: point back to the bank's first page,పై ఎడమవైపున ఉన్న చిన్న ఇంటి గుర్తును నొక్కండి. అది మిమ్మల్ని బ్యాంక్ మొదటి పేజీకి తీసుకెళ్తుంది.,Tap the little house at the top left. It takes you back to the bank's first page.,APPROVED,voice/sm_rescue_home.mp3,
+blind_pin,secure PIN screen: Sahay goes blind,నేను చూడటం లేదు. మీ రహస్య నంబర్‌ను మీరే టైప్ చేయండి.,I'm not looking. Type your secret number yourself.,APPROVED,voice/blind_pin.mp3,clip_blind_pin.m4a
+generic_you_know_this,any step at level 2,ఇది మీకు తెలుసు.,You know this one.,APPROVED,voice/generic_you_know_this.mp3,clip_generic_you_know_this.m4a
+generic_correct,any step: tap was not the target,అది నొక్కితే వేరేది తెరుచుకుంటుంది. నేను చూపిస్తున్నదాన్ని ప్రయత్నించండి.,That one opens something else. Try the one I'm pointing at.,APPROVED,voice/generic_correct.mp3,
+generic_wrong_person,tap on a different person's photo,"అది వేరే వ్యక్తి. పర్వాలేదు, వెనక్కి వెళ్దాం.","That's a different person. No problem, let's go back.",APPROVED,voice/generic_wrong_person.mp3,
+generic_offer_help,hesitation: offer help (never a time-out),తొందరేమీ లేదు. నేను చూపించనా?,Take your time. Shall I show you?,APPROVED,voice/generic_offer_help.mp3,clip_generic_offer_help.m4a
+rescue_calm,lost rescue: calm first,"కంగారు పడకండి, ఏదీ పాడవలేదు. మీరు వేరే పేజీకి వచ్చారు.","Don't worry, nothing is broken. You came to a different page.",APPROVED,voice/rescue_calm.mp3,clip_rescue_calm.m4a
+rescue_go_back,point at the system back arrow (bottom left),కింద ఎడమవైపున ఉన్న వెనక్కి బాణం గుర్తును నొక్కండి.,Tap the back arrow at the bottom left.,APPROVED,voice/rescue_go_back.mp3,
+rescue_end_call,point at the red end-call button,కాల్ ముగించడానికి కింద మధ్యలో ఉన్న ఎరుపు గుండ్రని బటన్‌ను నొక్కండి.,"Tap the red round button at the bottom, in the middle, to end this call.",APPROVED,voice/rescue_end_call.mp3,
+rescue_take_me_back,take me back: confirm the one pre-scripted step (photo of the place + tick/cross),"మిమ్మల్ని మొదటి పేజీకి తీసుకెళ్లనా? అవును అనడానికి టిక్ గుర్తును, వద్దు అనడానికి క్రాస్ గుర్తును నొక్కండి.","Shall I take you back to the start? Tap the tick for yes, the cross for no.",APPROVED,voice/rescue_take_me_back.mp3,
+celebrate_alone,goal reached with no help,మీరంతా మీరే చేసేశారు!,You did it all by yourself!,APPROVED,voice/celebrate_alone.mp3,clip_celebrate_alone.m4a
+celebrate_with_help,goal reached with some help,అయిపోయింది! ప్రతిసారీ ఇది మరింత సులభమవుతుంది.,Done! Every time it gets easier.,APPROVED,voice/celebrate_with_help.mp3,clip_celebrate_with_help.m4a
+confirm_video_call,intent confirmation: video call (photo + tick/cross),"ఈ వ్యక్తికి వీడియో కాల్ చేయాలా? అవును అనడానికి టిక్ గుర్తును, వద్దు అనడానికి క్రాస్ గుర్తును నొక్కండి.","A video call to this person? Tap the tick for yes, the cross for no.",APPROVED,voice/confirm_video_call.mp3,
+confirm_video_call__chinna,intent confirmation: video call (photo + tick/cross) (variant: contact chinna),"చిన్నాకు వీడియో కాల్ చేయాలా? అవును అనడానికి టిక్ గుర్తును, వద్దు అనడానికి క్రాస్ గుర్తును నొక్కండి.","A video call to chinna? Tap the tick for yes, the cross for no.",APPROVED,voice/confirm_video_call__chinna.mp3,
+confirm_send_money,intent confirmation: send money (photo + tick/cross),"ఈ వ్యక్తికి డబ్బు పంపాలా? అవును అనడానికి టిక్ గుర్తును, వద్దు అనడానికి క్రాస్ గుర్తును నొక్కండి.","Send money to this person? Tap the tick for yes, the cross for no.",APPROVED,voice/confirm_send_money.mp3,
+confirm_not_understood,intent not understood: show picture tiles,"క్షమించండి, మీరు చెప్పింది నాకు సరిగ్గా అర్థం కాలేదు. మీకు కావలసిన దాని చిత్రాన్ని నొక్కండి.","Sorry, I didn't catch that. Tap the picture of what you want.",APPROVED,voice/confirm_not_understood.mp3,
+stop_police,scam STOP: fake police / authority + secrecy,ఆగండి. నిజమైన పోలీసులు ఎప్పుడూ డబ్బు అడగరు. మీరు ఏ తప్పూ చేయలేదు. మీ కుటుంబ సభ్యులకు కాల్ చేద్దాం.,Stop. Real police never ask for money. You are not in trouble. Let's call your family.,APPROVED,voice/stop_police.mp3,
+stop_police__chinna,scam STOP: fake police / authority + secrecy (variant: contact chinna),ఆగండి. నిజమైన పోలీసులు ఎప్పుడూ డబ్బు అడగరు. మీరు ఏ తప్పూ చేయలేదు. చిన్నాకు కాల్ చేద్దాం.,Stop. Real police never ask for money. You are not in trouble. Let's call chinna.,APPROVED,voice/stop_police__chinna.mp3,
+stop_secret,scam STOP: someone asks for OTP / PIN,ఆగండి. మీ రహస్య నంబర్‌ను ఎవరికీ చెప్పకండి. బ్యాంక్‌కు కూడా చెప్పకండి. మీరు సురక్షితంగా ఉన్నారు. మీ కుటుంబ సభ్యులకు కాల్ చేద్దాం.,"Stop. Never tell anyone your secret number, not even the bank. You are safe. Let's call your family.",APPROVED,voice/stop_secret.mp3,
+stop_secret__chinna,scam STOP: someone asks for OTP / PIN (variant: contact chinna),ఆగండి. మీ రహస్య నంబర్‌ను ఎవరికీ చెప్పకండి. బ్యాంక్‌కు కూడా చెప్పకండి. మీరు సురక్షితంగా ఉన్నారు. చిన్నాకు కాల్ చేద్దాం.,"Stop. Never tell anyone your secret number, not even the bank. You are safe. Let's call chinna.",APPROVED,voice/stop_secret__chinna.mp3,
+stop_install,scam STOP: asks to install an app or share the screen,ఆగండి. ఫోన్ చేసినవారు చెప్పారని ఏ యాప్‌నూ ఇన్‌స్టాల్ చేయకండి. మీరు సురక్షితంగా ఉన్నారు. మీ కుటుంబ సభ్యులకు కాల్ చేద్దాం.,Stop. Don't install anything a caller asks for. You are safe. Let's call your family.,APPROVED,voice/stop_install.mp3,
+stop_install__chinna,scam STOP: asks to install an app or share the screen (variant: contact chinna),ఆగండి. ఫోన్ చేసినవారు చెప్పారని ఏ యాప్‌నూ ఇన్‌స్టాల్ చేయకండి. మీరు సురక్షితంగా ఉన్నారు. చిన్నాకు కాల్ చేద్దాం.,Stop. Don't install anything a caller asks for. You are safe. Let's call chinna.,APPROVED,voice/stop_install__chinna.mp3,
+stop_call_1930,STOP screen: the 1930 helpline button,లేదా 1930 నంబర్‌కు కాల్ చేయండి. ఇది సైబర్ మోసాల కోసం ఉచిత సహాయ నంబర్.,"Or tap 1930, the free cyber-fraud helpline.",APPROVED,voice/stop_call_1930.mp3,
+stop_switch_offer,after a STOP (FEATURE_STOP_SWITCH): offer to switch on the Stop Switch,ఇప్పుడు మీ స్టాప్ స్విచ్ ఆన్ చేయమంటారా? అప్పుడు కొత్త వ్యక్తులకు పెద్ద మొత్తంలో డబ్బు పంపాలంటే ముందుగా మీ కుటుంబ సభ్యుల అనుమతి అవసరం.,Shall we switch on your Stop Switch now? Then big payments to new people need your family first.,APPROVED,voice/stop_switch_offer.mp3,
+approval_ask_family,needs_approval: new payee + big amount,"ఇది కొత్త వ్యక్తి, పైగా పెద్ద మొత్తం. ముందుగా మీ కుటుంబ సభ్యులను అడుగుదాం.",This is a new person and a big amount. Let's ask your family first.,APPROVED,voice/approval_ask_family.mp3,
+approval_ask_family__chinna,needs_approval: new payee + big amount (variant: contact chinna),"ఇది కొత్త వ్యక్తి, పైగా పెద్ద మొత్తం. ముందుగా చిన్నాను అడుగుదాం.",This is a new person and a big amount. Let's ask chinna first.,APPROVED,voice/approval_ask_family__chinna.mp3,
+approval_waiting,waiting for the family's answer,మీ కుటుంబ సభ్యులను అడిగాను. మనం కలిసి వేచి చూద్దాం.,I've asked your family. We'll wait together.,APPROVED,voice/approval_waiting.mp3,
+approval_waiting__chinna,waiting for the family's answer (variant: contact chinna),చిన్నాను అడిగాను. మనం కలిసి వేచి చూద్దాం.,I've asked chinna. We'll wait together.,APPROVED,voice/approval_waiting__chinna.mp3,
+approval_approved,family approved,మీ కుటుంబ సభ్యులు సరేనన్నారు. మీరు కొనసాగించవచ్చు.,Your family said yes. You can continue.,APPROVED,voice/approval_approved.mp3,
+approval_approved__chinna,family approved (variant: contact chinna),చిన్నా సరేనన్నాడు. మీరు కొనసాగించవచ్చు.,Chinna said yes. You can continue.,APPROVED,voice/approval_approved__chinna.mp3,
+approval_declined,family declined or no answer in time,దీన్ని పంపవద్దని మీ కుటుంబ సభ్యులు చెప్పారు. మీ డబ్బు సురక్షితంగా ఉంది.,Your family said let's not send this one. Your money is safe.,APPROVED,voice/approval_declined.mp3,
+approval_declined__chinna,family declined or no answer in time (variant: contact chinna),దీన్ని పంపవద్దని చిన్నా చెప్పాడు. మీ డబ్బు సురక్షితంగా ఉంది.,Chinna said let's not send this one. Your money is safe.,APPROVED,voice/approval_declined__chinna.mp3,
+promise_no_pin,Sahay's Promise 1,"మీ PIN గానీ, OTP గానీ, డబ్బు గానీ నేను ఎప్పుడూ అడగను.","I will never ask for your PIN, your OTP or your money.",APPROVED,voice/promise_no_pin.mp3,
+promise_no_pay,Sahay's Promise 2,మీ బదులుగా నేను ఎప్పుడూ Pay బటన్‌ను నొక్కను.,I will never press Pay for you.,APPROVED,voice/promise_no_pay.mp3,
+promise_tell_family,Sahay's Promise 3,మీరు అనుమతించిన విషయాలనే మీ కుటుంబ సభ్యులకు చెబుతాను.,I tell your family only what you agree to.,APPROVED,voice/promise_tell_family.mp3,
+consent_ask,voice consent for family alerts,"ఏదైనా ప్రమాదకరంగా అనిపిస్తే మీ కుటుంబ సభ్యులకు చెప్పవచ్చా? అవును అనడానికి టిక్ గుర్తును, వద్దు అనడానికి క్రాస్ గుర్తును నొక్కండి.","Can I tell your family when something looks risky? Tap the tick for yes, the cross for no.",APPROVED,voice/consent_ask.mp3,
+consent_ask__chinna,voice consent for family alerts (variant: contact chinna),"ఏదైనా ప్రమాదకరంగా అనిపిస్తే చిన్నాకు చెప్పవచ్చా? అవును అనడానికి టిక్ గుర్తును, వద్దు అనడానికి క్రాస్ గుర్తును నొక్కండి.","Can I tell chinna when something looks risky? Tap the tick for yes, the cross for no.",APPROVED,voice/consent_ask__chinna.mp3,
+ss_safety_L0,stop_switch tap_safety full guidance,కింద ఉన్న కవచం గుర్తును నొక్కండి. అక్కడ మీ భద్రతా సెట్టింగ్‌లు ఉంటాయి.,Tap the shield at the bottom. Your safety settings are there.,APPROVED,voice/ss_safety_L0.mp3,
+ss_safety_L1,stop_switch tap_safety short hint,కింద ఉన్న కవచం గుర్తును నొక్కండి.,"The shield, at the bottom.",APPROVED,voice/ss_safety_L1.mp3,
+ss_safety_praise,stop_switch tap_safety praise,భద్రతా పేజీని మీరే కనుక్కున్నారు. బాగుంది.,You found the safety page yourself.,APPROVED,voice/ss_safety_praise.mp3,
+ss_switch_L0,stop_switch turn_on_switch full guidance,మధ్యలో ఉన్న పెద్ద గుండ్రని స్విచ్‌ను నొక్కండి. ఆన్ అయినప్పుడు అది ఆకుపచ్చ రంగులోకి మారుతుంది.,Tap the big round switch in the middle. It turns green when it is on.,APPROVED,voice/ss_switch_L0.mp3,
+ss_switch_L1,stop_switch turn_on_switch short hint,మధ్యలో ఉన్న పెద్ద స్విచ్‌ను నొక్కండి.,The big switch in the middle.,APPROVED,voice/ss_switch_L1.mp3,
+ss_switch_praise,stop_switch turn_on_switch praise,మీ స్టాప్ స్విచ్ ఆన్‌లో ఉంది. ఇకపై కొత్త వ్యక్తులకు పెద్ద మొత్తంలో డబ్బు పంపాలంటే ముందుగా మీ కుటుంబ సభ్యుల అనుమతి అవసరం.,Your Stop Switch is on. Big payments to new people now need your family first.,APPROVED,voice/ss_switch_praise.mp3,
+confirm_stop_switch,intent confirmation: turn on the Stop Switch (photo + tick/cross),"మీ స్టాప్ స్విచ్‌ను ఆన్ చేయాలా? అవును అనడానికి టిక్ గుర్తును, వద్దు అనడానికి క్రాస్ గుర్తును నొక్కండి.","Turn on your Stop Switch? Tap the tick for yes, the cross for no.",APPROVED,voice/confirm_stop_switch.mp3,
+practice_ready,practice mode: three clean practice runs in a row,"మీరు సిద్ధంగా ఉన్నారు! నేను చూస్తుండగా, మీ కుటుంబ సభ్యులకు నిజంగా 10 రూపాయలు పంపుదామా?","You're ready! Shall we send a real 10 rupees to your family, with me watching?",APPROVED,voice/practice_ready.mp3,
+practice_ready__chinna,practice mode: three clean practice runs in a row (variant: contact chinna),"మీరు సిద్ధంగా ఉన్నారు! నేను చూస్తుండగా, చిన్నాకు నిజంగా 10 రూపాయలు పంపుదామా?","You're ready! Shall we send a real 10 rupees to chinna, with me watching?",APPROVED,voice/practice_ready__chinna.mp3,
+consent_thanks,after the voice consent answer,ధన్యవాదాలు. మీరు దీన్ని ఎప్పుడైనా మార్చుకోవచ్చు.,Thank you. You can change this any time.,APPROVED,voice/consent_thanks.mp3,
+forget_done,after Forget this: the session was deleted,అయిపోయింది. ఆ విషయాన్ని నేను ఇక గుర్తుంచుకోను.,Done. I have forgotten that.,APPROVED,voice/forget_done.mp3,
+promise_adult_register,Sahay's Promise 4,"నేను మీతో పెద్దవారితో మాట్లాడినట్లే గౌరవంగా మాట్లాడుతాను. రంగులు, ఆకారాలు, వాటి స్థానాలను వివరిస్తాను. మీరు తప్పు చేశారని ఎప్పుడూ అనను.","I speak to you as an adult. I describe colours, shapes and places, and I never say you got it wrong.",APPROVED,voice/promise_adult_register.mp3,

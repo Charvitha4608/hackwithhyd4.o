@@ -729,7 +729,7 @@ def write_template_notebooks(bundle: ReplayBundle, clock: SimClock, notebook_dir
 def write_chart(chart: ChartResponse, metrics_dir: Path = METRICS_DIR) -> Path:
     path = metrics_dir / "chart.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(chart.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(chart.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
