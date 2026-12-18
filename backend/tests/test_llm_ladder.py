@@ -109,6 +109,8 @@ def test_schema_is_strict_with_contact_enum_plus_none() -> None:
     assert schema["properties"]["contact_id"]["enum"] == [*ids, "none"]
     assert schema["properties"]["intent"]["enum"] == ["video_call", "send_money", "im_lost", "stop_switch", "unknown"]
     assert schema["properties"]["amount"]["type"] == ["integer", "null"]
+    # gpt-oss-20b quotes confidence; allowing a string keeps it on the ladder (19 Dec)
+    assert schema["properties"]["confidence"]["type"] == ["number", "string"]
 
 
 @pytest.mark.parametrize(
@@ -199,6 +201,15 @@ def test_quotes_in_transcript_cannot_break_out_of_the_line() -> None:
 # ---------------------------------------------------------------------------
 
 
+def test_parse_accepts_quoted_confidence_from_gpt_oss_20b() -> None:
+    """Verbatim shape of gpt-oss-20b's answer in the 19 Dec probes."""
+    ids = load_family().contact_ids
+    raw = '{"intent":"video_call","contact_id":"chinna","amount":null,"confidence":"0.95"}'
+    out = parse_intent(raw, ids)
+    assert (out.intent, out.contact_id, out.amount, out.confidence) == ("video_call", "chinna", None, 0.95)
+    assert parse_intent(raw.replace('"0.95"', '" 7 "'), ids).confidence == 1.0  # still clamped
+
+
 def test_parse_maps_none_sentinel_to_null_and_clamps_confidence() -> None:
     ids = load_family().contact_ids
     out = parse_intent(json.dumps({"intent": "im_lost", "contact_id": "none", "amount": None, "confidence": 1.4}), ids)
@@ -216,6 +227,10 @@ def test_parse_maps_none_sentinel_to_null_and_clamps_confidence() -> None:
         json.dumps({"intent": "video_call", "contact_id": "stranger", "amount": None, "confidence": 0.5}),
         json.dumps({"intent": "send_money", "contact_id": "chinna", "amount": "500", "confidence": 0.5}),
         json.dumps({"intent": "send_money", "contact_id": "chinna", "amount": True, "confidence": 0.5}),
+        json.dumps({"intent": "video_call", "contact_id": "chinna", "amount": None, "confidence": "high"}),
+        json.dumps({"intent": "video_call", "contact_id": "chinna", "amount": None, "confidence": "nan"}),
+        json.dumps({"intent": "video_call", "contact_id": "chinna", "amount": None, "confidence": "1e400"}),
+        json.dumps({"intent": "video_call", "contact_id": "chinna", "amount": None, "confidence": ""}),
         json.dumps({"intent": "video_call", "contact_id": "chinna", "amount": None, "confidence": 0.5, "x": 1}),
     ],
 )
@@ -246,6 +261,39 @@ async def test_client_errors_are_typed() -> None:
         assert KEY not in str(info.value)
         if exc_type is GroqRateLimited:
             assert info.value.retry_after == 12.0
+
+
+SCHEMA_400_BODY = {
+    "error": {
+        "message": "Generated JSON does not match the expected schema. Please adjust your prompt.",
+        "type": "invalid_request_error",
+        "code": "json_validate_failed",
+        "failed_generation": '{"intent":"video_call","contact_id":"chinna","amount":null,"confidence":"0.9"}',
+    }
+}
+
+
+async def test_groq_schema_rejection_gets_its_own_code_and_ladder_moves_on() -> None:
+    """gpt-oss-20b quoted confidence and Groq 400'd its own answer (spike_groq, 19 Dec)."""
+    contacts = load_family().contacts
+    mock = GroqMock({M1: [httpx.Response(400, json=SCHEMA_400_BODY)]})
+    with pytest.raises(GroqUnavailable) as info:
+        await GroqIntentClient(live_settings(), mock.client()).classify(M1, "video call chinna", contacts)
+    assert info.value.code == "schema_400"
+    # the model's rejected output is never echoed into errors (they reach logs and the status bar)
+    assert "failed_generation" not in str(info.value) and "0.9" not in str(info.value)
+    # an ordinary 400 (our request was bad) keeps the plain code
+    plain = GroqMock({M1: [httpx.Response(400, json={"error": {"message": "bad", "type": "invalid_request_error"}})]})
+    with pytest.raises(GroqUnavailable) as info2:
+        await GroqIntentClient(live_settings(), plain.client()).classify(M1, "video call chinna", contacts)
+    assert info2.value.code == "400"
+    # in the ladder: 20b (M2) is rejected, qwen (M3) answers, and path_used says why
+    ladder_mock = GroqMock(
+        {M1: [httpx.Response(503)], M2: [httpx.Response(400, json=SCHEMA_400_BODY)], M3: [answer("video_call", "chinna")]}
+    )
+    out = await ladder_with(ladder_mock).understand("video call chinna", "amma")
+    assert (out.intent, out.contact_id) == ("video_call", "chinna")
+    assert out.path_used == [f"intent:{M1}:503", f"intent:{M2}:schema_400", f"intent:{M3}"]
 
 
 async def test_client_without_key_never_sends() -> None:
@@ -443,3 +491,25 @@ def test_amount_parsing(text: str, amount: int | None) -> None:
 def test_keyword_intent_without_contact_is_low_confidence() -> None:
     m = keyword_intent("video call", load_family().contacts)
     assert m.intent == "video_call" and m.contact_id is None and m.confidence < 0.5
+
+
+# Verbatim Sarvam (saaras:v4) answers for the team's Gate 0 recordings, 19 Dec (DECISIONS.md):
+# elders named family by relation, not nickname, so the relation words are contact aliases.
+@pytest.mark.parametrize(
+    ("transcript", "contact"),
+    [
+        ("నా మనవడితో మాట్లాడాలి.", "chinna"),
+        ("Naa manavaditho matladali.", "chinna"),
+        ("మా అబ్బాయి phone number చూపించు.", "ravi"),
+        ("మా అబ్బాయితో మాట్లాడాలి.", "ravi"),
+        ("నా కొడుక్కి phone చేయి.", "ravi"),
+        ("Naa kodukki phone cheyyi.", "ravi"),
+        ("మా అమ్మాయికి video call చెయ్యి.", "lakshmi"),
+        ("Ma ammayiki call cheyi.", "lakshmi"),
+        ("Ma ammayi ekkadundo kanukko.", "lakshmi"),
+        ("మా ఇంటి వాళ్ళకు phone కలుపు.", None),  # "call my family": no single person
+        ("Naaku maa kutumbamtho maatlaadaalani undi.", None),
+    ],
+)
+def test_real_gate0_transcripts_find_the_relation(transcript: str, contact: str | None) -> None:
+    assert match_contact(transcript, load_family().contacts) == contact

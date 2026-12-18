@@ -228,7 +228,10 @@ def build_intent_schema(contact_ids: list[str]) -> dict[str, Any]:
             "intent": {"type": "string", "enum": list(INTENTS)},
             "contact_id": {"type": "string", "enum": [*contact_ids, NONE_CONTACT]},
             "amount": {"type": ["integer", "null"]},
-            "confidence": {"type": "number"},
+            # number OR string: gpt-oss-20b writes "0.95" (quoted) on nearly every call and Groq then
+            # 400s its own answer despite strict mode (json_validate_failed, probes 19 Dec). We accept
+            # the string here and convert it, bounded and finite, in the check below (as backend/app/llm/intent.py does).
+            "confidence": {"type": ["number", "string"]},
         },
     }
 
@@ -413,6 +416,11 @@ def check_shape(answer: Any, contact_ids: list[str]) -> list[str]:
     if "amount" in answer and amount is not None and (isinstance(amount, bool) or not isinstance(amount, int)):
         problems.append(f"amount {amount!r} is not a whole number or null")
     conf = answer.get("confidence")
+    if isinstance(conf, str):  # allowed by the schema; gpt-oss-20b quotes it
+        try:
+            conf = float(conf.strip())
+        except ValueError:
+            pass
     if "confidence" in answer and (isinstance(conf, bool) or not isinstance(conf, (int, float))):
         problems.append(f"confidence {conf!r} is not a number")
     return problems

@@ -120,7 +120,10 @@ def build_intent_schema(contact_ids: Sequence[str]) -> dict[str, Any]:
             "intent": {"type": "string", "enum": list(INTENTS)},
             "contact_id": {"type": "string", "enum": [*contact_ids, NONE_CONTACT]},
             "amount": {"type": ["integer", "null"]},
-            "confidence": {"type": "number"},
+            # number OR string: gpt-oss-20b writes "0.95" (quoted) on nearly every call and Groq then
+            # 400s its own answer despite strict mode (json_validate_failed, probes 19 Dec). We accept
+            # the string here and convert it, bounded and finite, in parse_intent.
+            "confidence": {"type": ["number", "string"]},
         },
     }
 
@@ -213,6 +216,17 @@ def pick_rate_headers(headers: Mapping[str, str]) -> dict[str, str]:
     return {name: lowered[name] for name in RATE_HEADERS if name in lowered}
 
 
+def is_schema_rejection(resp: httpx.Response) -> bool:
+    """True for Groq's HTTP 400 "generated JSON does not match the expected schema" (error code
+    json_validate_failed): the model misbehaved, our request was fine. Only the code is read; the
+    body's failed_generation is never logged or parsed."""
+    try:
+        error = resp.json().get("error") or {}
+    except (ValueError, AttributeError):
+        return False
+    return isinstance(error, dict) and error.get("code") == "json_validate_failed"
+
+
 def parse_intent(content: Any, contact_ids: Sequence[str]) -> LlmIntent:
     """Validate the model's JSON against the per-call schema ourselves (defence in depth: strict
     mode should guarantee it, but a preview model or a proxy might not). Raises GroqUnavailable."""
@@ -237,6 +251,11 @@ def parse_intent(content: Any, contact_ids: Sequence[str]) -> LlmIntent:
     if amount is not None and (isinstance(amount, bool) or not isinstance(amount, int)):
         raise GroqUnavailable("schema", "amount is not an integer or null")
     confidence = data["confidence"]
+    if isinstance(confidence, str):  # gpt-oss-20b quotes it; the schema allows that (see above)
+        try:
+            confidence = float(confidence.strip())
+        except ValueError as exc:
+            raise GroqUnavailable("schema", "confidence is not a number") from exc
     if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
         raise GroqUnavailable("schema", "confidence is not a number")
     if not math.isfinite(float(confidence)):
@@ -310,6 +329,8 @@ class GroqIntentClient:
         self.last_rate_headers = pick_rate_headers(resp.headers)
         if resp.status_code == 429:
             raise GroqRateLimited(parse_retry_after(resp.headers.get("retry-after")))
+        if resp.status_code == 400 and is_schema_rejection(resp):
+            raise GroqUnavailable("schema_400", "Groq rejected the model's answer as off-schema (HTTP 400)")
         if resp.status_code != 200:
             raise GroqUnavailable(str(resp.status_code), f"Groq answered HTTP {resp.status_code}")
         try:

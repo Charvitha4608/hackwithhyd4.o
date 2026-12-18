@@ -183,8 +183,9 @@ Groq strict JSON (`response_format.json_schema.strict = true`), schema built per
   "intent":{"type":"string","enum":["video_call","send_money","im_lost","stop_switch","unknown"]},
   "contact_id":{"type":"string","enum":["chinna","ravi","lakshmi","dr_rao","none"]},
   "amount":{"type":["integer","null"]},
-  "confidence":{"type":"number"}}}
+  "confidence":{"type":["number","string"]}}}
 ```
+- `confidence` allows a **string** because `openai/gpt-oss-20b` writes it quoted (`"0.95"`) on nearly every call, and Groq then rejects its own answer with HTTP 400 `json_validate_failed` despite strict mode (probes, 19 Dec). `llm/intent.py` converts a numeric string to a float, rejects anything non-numeric or non-finite, and clamps to 0–1. A Groq 400 `json_validate_failed` is reported as rung code `schema_400` (e.g. `intent:qwen/qwen3.8-27b:schema_400`) and the ladder moves on.
 - `contact_id` uses the string sentinel `"none"` (Groq documents nullable **type arrays** in strict mode, but not `null` inside an `enum`). `llm/intent.py` maps `"none"` → `null` before validating `LlmIntent`.
 - While `FEATURE_STOP_SWITCH` is off, `stop_switch` is mapped to `unknown` after classification (picture tiles). `im_lost` takes the same path as the `take_me_back` helper (§10.3).
 - Call settings (verified in the Groq docs, 16 Dec): `response_format = {"type":"json_schema","json_schema":{"name":"sahay_intent","strict":true,"schema":…}}` · `temperature: 0` · `max_completion_tokens: 512` · gpt-oss models: `reasoning_effort: "low"`, `include_reasoning: false` · `qwen/qwen3.8-27b` (a **preview** model): `reasoning_effort: "none"` · put the instructions in the **user** message (Groq's reasoning guide advises against system prompts) · no tools, no streaming (unsupported with structured outputs). Free-tier limits are **10 RPM / 100 RPD per model, per organisation**; only the daily `x-ratelimit-*-requests` headers exist, so a per-minute limit shows up only as a 429 with `retry-after`.
