@@ -36,7 +36,7 @@ Full script, beat by beat: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Open `htt
 | **Memory ON/OFF** | OFF = **no Hindsight calls at all**, a fresh learner, no memory chips. The judge panel shows the call count. |
 
 Three design rules around it:
-- **`privacy.scrub()` is the real privacy control.** It runs on every string of every memory write and removes PINs, OTPs, account, card, Aadhaar and UPI numbers. Hindsight Memory Defense is also requested on every bank, but on Hindsight Cloud it is Enterprise-only and its detectors miss Indian PINs, OTPs, Aadhaar and UPI IDs.
+- **`privacy.scrub()` is the real privacy control.** It runs on every string of every memory write and removes PINs, OTPs, account, card, Aadhaar and UPI numbers, including digits hidden with invisible characters or written in other scripts. Hindsight Memory Defense is also requested on every bank, but on Hindsight Cloud it is Enterprise-only and its detectors miss Indian PINs, OTPs, Aadhaar and UPI IDs.
 - **Hindsight is not a database.** Counts and mastery live in a deterministic **skill scoreboard** built from the same session events (cached per demo bank in `data/state/`). Spoken warnings come from the scoreboard, never from a memory's opinion; recall gives the chips and the Memory panel.
 - **No feedback loop.** Recalled memories, chips and prompts are never written back. A session's retain drops any line identical to a text that was recalled for that same session.
 
@@ -51,6 +51,7 @@ Three design rules around it:
 | R6 install request | AnyDesk, TeamViewer, "screen share", an `.apk` link |
 
 Any of R3–R6 → **STOP**, which is final: the family can be alerted but can never approve it. R1 and R2 together → ask the family (Approve / Decline). Otherwise allow.
+Text is normalised before matching, so hidden zero-width characters, full-width letters, Cyrillic look-alikes and dotted acronyms ("C.B.I.") cannot sneak a keyword past the rules.
 **Why no LLM:** scam text is written by the attacker. It is never sent to any LLM, never saved to memory, never logged and never forwarded, not even a 3-word piece of it (tests check this). The STOP wording comes from templates and recorded lines. The LLM has one job: turn *her own* words into one item of a fixed intent list (strict JSON), which she then confirms with a photo and a tick.
 
 ## What is simulated and what is real

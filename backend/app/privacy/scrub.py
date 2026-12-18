@@ -34,6 +34,7 @@ Pure functions: no I/O except the cached, read-only family list for phone -> con
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Callable, Mapping
 from functools import lru_cache
 from typing import Any
@@ -233,6 +234,19 @@ _RULES: tuple[Callable[[str], str], ...] = (
 )
 
 
+#: Telugu (and other Indic scripts) need ZWJ / ZWNJ to render some letters, so those two are only
+#: dropped when they sit inside a run of digits; every other invisible format character goes.
+_JOINERS = "\u200c\u200d"
+_JOINER_IN_DIGITS = re.compile(rf"(?<=\d)[{_JOINERS}]+(?=\d)")
+
+
+def _strip_hidden(text: str) -> str:
+    """Remove invisible format characters (Unicode category Cf: zero-width space, soft hyphen,
+    BOM, direction marks) so "4\u200b8\u200b2\u200b1" cannot hide a PIN from the digit rules."""
+    text = "".join(ch for ch in text if ch in _JOINERS or unicodedata.category(ch) != "Cf")
+    return _JOINER_IN_DIGITS.sub("", text)
+
+
 def scrub(text: str) -> str:
     """Remove PINs, OTPs, phone/account/IFSC/Aadhaar/card numbers and UPI ids from ``text``.
 
@@ -254,7 +268,7 @@ def scrub(text: str) -> str:
         protected.append(m.group(0))
         return _PROTECT_OPEN + _letters(len(protected) - 1) + _PROTECT_CLOSE
 
-    work = text.replace(_PROTECT_OPEN, "").replace(_PROTECT_CLOSE, "")
+    work = _strip_hidden(text).replace(_PROTECT_OPEN, "").replace(_PROTECT_CLOSE, "")
     # digits spoken as words are removed first ("OTP is four eight two one")
     work = _SPOKEN.sub(lambda m: SECRET_TOKEN if _near_secret_word(m.string, m.start(), m.end()) else NUMBER_TOKEN,
                        work)

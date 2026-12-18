@@ -41,6 +41,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -163,9 +164,34 @@ def big_amount_limit(usual_max_payment: int, approval_threshold: int) -> int:
 # ---------------------------------------------------------------------------
 
 
+#: Cyrillic / Greek letters that look like Latin ones ("ОТР" in Cyrillic reads as "OTP").
+#: Applied after casefold, so only lower-case forms are needed.
+_CONFUSABLES = str.maketrans({
+    "а": "a", "в": "b", "с": "c", "е": "e", "һ": "h", "і": "i", "ј": "j", "к": "k",
+    "м": "m", "н": "h", "о": "o", "р": "p", "ѕ": "s", "т": "t", "у": "y", "х": "x",
+    "ԁ": "d", "ԛ": "q", "ԝ": "w",
+    "α": "a", "β": "b", "ε": "e", "η": "n", "ι": "i", "κ": "k", "ν": "v", "ο": "o",
+    "ρ": "p", "τ": "t", "υ": "u", "χ": "x",
+})
+#: single Latin letters joined by dots: "c.b.i", "o.t.p." -> "cbi", "otp"
+_DOTTED_ACRONYM = re.compile(r"(?<![a-z])(?:[a-z]\.){1,}[a-z](?![a-z])\.?")
+
+
+def _strip_hidden(text: str) -> str:
+    """Drop invisible format characters (zero-width space/joiners, soft hyphen, BOM, direction
+    marks: Unicode category Cf). Attacker text can hide them inside "O\u200bTP" to split a
+    keyword; the keyword lists never contain them, so removing them on both sides is safe."""
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+
+
 def normalise_text(text: str) -> str:
-    """casefold + straight apostrophes + single spaces. Pure; used for every match."""
-    return " ".join(text.translate(_APOSTROPHES).casefold().split())
+    """NFKC (full-width "ＯＴＰ" -> "OTP") + invisible characters removed + casefold + Latin
+    look-alikes mapped + dotted acronyms joined + straight apostrophes + single spaces.
+    Pure; used for every match, on the keyword lists and on the message alike."""
+    text = _strip_hidden(unicodedata.normalize("NFKC", text))
+    text = text.translate(_APOSTROPHES).casefold().translate(_CONFUSABLES)
+    text = _DOTTED_ACRONYM.sub(lambda m: m.group(0).replace(".", ""), text)
+    return " ".join(text.split())
 
 
 def tokens(text: str) -> list[str]:
