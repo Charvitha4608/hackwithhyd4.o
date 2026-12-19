@@ -20,8 +20,8 @@ both carry all three required links, both quote real code from this repo.
 
 ## What is still a human job
 
-1. **Names.** Say which person takes A and which takes B. If the team is bigger than two, tell me
-   and I'll write more angles — there are plenty left in `TITLES.md`.
+1. **Names.** The team is **two members** (confirmed 19 Dec), so articles A and B are enough and no
+   further angles are needed. Still outstanding: say which member takes A and which takes B.
 2. **Screenshots** — see `images/README.md`. Five PNGs, exact filenames, drop them in that folder.
 3. **Confirm the repo is public.** The social post links it. `gh` is not installed here so I
    could not check.

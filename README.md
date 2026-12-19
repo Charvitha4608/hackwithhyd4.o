@@ -49,7 +49,7 @@ These are **simulated**: the persona's slip rates and speeds were chosen by cons
 **Path to real use:** a small consenting pilot (for example 10 elders for two weeks, with their families), measuring the same five numbers from real sessions; Telugu first, with the same small-names dictionary (`frontend/src/i18n.tsx`) for other languages.
 
 ## How we built it
-Built by the team in a **Band AI Desktop** room (task board, human-in-the-loop approvals and audit trail: _add screenshots_), with **Hindsight Cloud** as the memory layer. Every spoken Telugu line was checked by a native speaker before it was recorded.
+Built by the team in a **Band AI Desktop** room (task board, human-in-the-loop approvals and audit trail: _add screenshots_), with **Hindsight Cloud** as the memory layer. The Telugu lines were drafted and approved by the team and rendered to audio; a line-by-line read-aloud check by a native speaker is still outstanding.
 
 ## The 90-second demo
 Full script, beat by beat: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Open the site with `?director=1` (or press **D**) to jump to any beat; phone beats open the Demo page (`#/demo`).
@@ -159,7 +159,7 @@ Set in `.env`; the frontend reads them from `/api/health`. A broken feature is s
 `SAHAY_FAKE_ALL` (0) · `ALLOW_DEMO_BANK_WRITES` (0, only for `--build-banks`) · `FEATURE_COMMUNITY` (1) · `FEATURE_SOFT_LOCK_L0` (0) · `FEATURE_UNSEEN_APP` (0, not built yet) · `FEATURE_APPROVAL`, `FEATURE_PRACTICE`, `FEATURE_PROMISES`, `FEATURE_CLIPS`, `FEATURE_NOTEBOOK` (1) · `FEATURE_RUSTY` (0) · `FEATURE_STOP_SWITCH` (0).
 
 ## Limits and open issues (honest list)
-- **Telugu audio:** 86 of the 87 lines in `data/voice_lines.csv` are approved by a native speaker and rendered; `confirm_small_talk` still waits for its check (`NEEDS_NATIVE_CHECK`).
+- **Telugu audio:** 86 of the 87 lines in `data/voice_lines.csv` hold the team's Telugu draft, are marked `APPROVED` by the project owner and are rendered to mp3 — but they have **not** had a line-by-line read-aloud check by a native speaker, so a phrasing error could still be spoken aloud. `confirm_small_talk` is an English draft only (`NEEDS_NATIVE_CHECK`).
 - **Small names under icons** (`frontend/src/i18n.tsx`) are drafts until a native speaker approves each one; the "Small names" toggle on the Demo page turns them off.
 - **Notebook pages are still templates.** The demo banks were filled on 17 Dec (`--build-banks`, see `docs/DECISIONS.md`), but the committed pages in `data/notebook/` come from the scoreboard template. Run `replay_simulator.py --build-banks` once more with the key and commit `data/notebook/`, so the Notebook shows Hindsight's own mental-model text instead of "Template snapshot".
 - **Memory Defense** is Enterprise-only on Hindsight Cloud; `privacy.scrub()` does the work either way.
