@@ -110,12 +110,41 @@ def load_notebook(elder_id: str, *, notebook_dir: Path = NOTEBOOK_DIR) -> Notebo
             if not _DAY_FILE.match(path.name):
                 continue
             try:
-                days.append(NotebookDay.model_validate(json.loads(path.read_text(encoding="utf-8"))))
+                days.append(_plain_step_names(
+                    NotebookDay.model_validate(json.loads(path.read_text(encoding="utf-8")))))
             except (OSError, ValueError, ValidationError):
                 continue
     days.sort(key=lambda d: d.day)
     diffs = [d for a, b in zip(days, days[1:], strict=False) for d in diff_days(a, b)]
     return NotebookResponse(elder_id=elder_id, days=days, diffs=diffs)
+
+
+#: step slugs as they appear quoted in prose Hindsight wrote ("the 'find_star' step")
+_SLUG_IN_PROSE = re.compile(r"'(?P<slug>[a-z][a-z0-9]*(?:_[a-z0-9]+)+)'")
+
+
+def _plain_step_names(day: NotebookDay) -> NotebookDay:
+    """Rewrite any step slug quoted in a page's prose to the plain name families read
+    ("the 'find_star' step" -> "the Find star (video call) step"), whatever wrote the page.
+
+    The template pages already do this when they are built. Hindsight's mental models quote the
+    retained event lines instead, and those carry slugs by design (AGENTS.md 5.6), so the same
+    rule has to be applied when the page is read. Memory itself is untouched: this is display
+    only (docs/DECISIONS.md, 19 Dec, "The Notebook names steps in plain words, never the slug").
+    """
+    steps = {info.step_id: info for info in kc_catalogue().values()}
+    if not steps:
+        return day
+
+    def fix(text: str) -> str:
+        return _SLUG_IN_PROSE.sub(
+            lambda m: (f"{_step_name(m.group('slug'), steps[m.group('slug')].task_id)}"
+                       if m.group("slug") in steps else m.group(0)),
+            text,
+        )
+
+    changed = [m.model_copy(update={"content": fix(m.content)}) for m in day.models]
+    return day.model_copy(update={"models": changed})
 
 
 def save_snapshot(elder_id: str, snapshot: NotebookDay, *, notebook_dir: Path = NOTEBOOK_DIR) -> Path:

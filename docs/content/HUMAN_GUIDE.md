@@ -36,25 +36,21 @@ If there are more than two of you, tell me and I will write a third and fourth a
 remaining titles (the scrubber, the fallback ladders, the no-text interface, and the replay
 harness are all strong and completely untouched by A and B).
 
-### 0.2 Confirm the repo is public
+### 0.2 Repo visibility and secrets — DONE, nothing for you here
 
-Both the social post and the article link it. Right now I cannot verify this — `gh` is not
-installed on this machine.
+Checked on 19 Dec:
 
-1. Open https://github.com/Charvitha4608/hackwithhyd4.o in a **private/incognito window**.
-2. If you see the code, it is public. If you see a 404, it is private.
-3. To make it public: repo → **Settings** → scroll to **Danger Zone** → **Change repository
-   visibility** → Public → type the repo name to confirm.
+- `https://github.com/Charvitha4608/hackwithhyd4.o` returns HTTP 200 unauthenticated, and the
+  GitHub API reports `visibility: public`. Every link in the articles will resolve.
+- `.env` was never committed. The only `gsk_`-shaped strings in history are fake keys inside
+  test files. Both `.env` and `.env.bak-213324` are covered by `.gitignore` (`.env.*`), and
+  there are no untracked files, so `git add .` cannot catch them.
 
-Before you flip it, one check: `.env` is in `.gitignore`, but run this to be certain no key was
-ever committed:
+Nothing to do. If you ever want to re-check it yourself:
 
 ```powershell
 git log --all --name-only --format="" | Sort-Object -Unique | Select-String "\.env$"
 ```
-
-If that prints nothing, you are clean. If it prints `.env`, **stop** and tell me — the keys in
-history need rotating before the repo goes public.
 
 ### 0.3 Wake the services
 
@@ -115,7 +111,7 @@ Snipping Tool notification save it for you.
 | 2 | `02-why-chip.png` | Director → Reset → Day 12 → tap through to the warning → **click the "Why?" chip** | The chip expanded, showing "seen 5 times" and a date. This is the single most important image in the pack. |
 | 3 | `03-stop-screen.png` | Director → **Trigger scam SMS** → open the thread | The red STOP screen **and** the judge column showing the rule chips next to the own-memory chip |
 | 4 | `04-notebook.png` | `localhost:5173/#/dashboard` → Notebook → drag the slider from Day 1 to Day 12 | Both days visible with the changed lines highlighted |
-| 5 | `05-tests.png` | `cd backend; uv run pytest -q` | The line `824 passed`. **Raise the terminal font to 18pt first** (Windows Terminal: Ctrl + `+`). |
+| 5 | `05-tests.png` | `cd backend; uv run pytest -q` | The line `844 passed`. **Raise the terminal font to 18pt first** (Windows Terminal: Ctrl + `+`). |
 
 Optional and worth having: `06-memory-panel.png` (the judge Memory panel showing recalled and
 retained lines with `hindsight_calls`), and `07-team.jpg` (a webcam shot of the two of you — the
@@ -183,12 +179,18 @@ are different from a LinkedIn **post** — you need both, they are not interchan
 
 1. Sign in at https://dev.to (GitHub login works).
 2. **Create Post** → top right, click **⚙ (Markdown editor)** if you are not already in it.
-3. Paste your whole edited `.md` file, **including the `# Title` line**.
-4. Images: the draft references `images/01-phone-guidance.png`, which is a local path and will
-   not load. For each one: drag the PNG into the editor body, Dev.to uploads it and inserts
-   `![alt](https://media.dev.to/...)`. Replace the local path with that URL and keep my caption
-   line underneath it.
-5. Tags: `ai`, `agents`, `python`, `memory`. Four maximum.
+3. Paste the whole of `publish-ready/devto-A-memory-design.md` or
+   `publish-ready/devto-B-llm-boundary.md`. Those two already carry Dev.to front matter (title,
+   `published: false`, tags), so the title and tag fields fill themselves. Edit your voice into
+   that copy, not the original.
+4. Images: the paste-ready files use loud placeholders — `PASTE_IMAGE_URL_1` through `_6` —
+   instead of local paths, so a missed one is impossible to overlook. The HTML comments at the
+   top of the file say which screenshot each number is. For each: drag the PNG into the editor
+   body, Dev.to uploads it and gives you a `https://media.dev.to/...` URL, then replace the
+   placeholder with it. Keep the italic caption line underneath.
+   **Or:** upload all six, send me the URLs, and I will hand you a finished file with no
+   placeholders left.
+5. Tags are already in the front matter: `ai`, `agents`, `python`, `memory`.
 6. Add a cover image — reuse `01-phone-guidance.png` or the architecture diagram.
 7. **Preview**. Check every code block rendered as a block and not as paragraph text. Check all
    three Hindsight links are clickable.
@@ -229,7 +231,7 @@ Your draft is [linkedin-A-memory-design.md](linkedin-A-memory-design.md) or
 limit. **Do not add the article URL to the post body** — links in the body suppress reach, which
 is exactly why the brief puts it in the first comment.
 
-1. Replace `<<REPO URL>>` with `https://github.com/Charvitha4608/hackwithhyd4.o`.
+1. The repo URL is already filled in — both posts are final text, 790 and 793 characters.
 2. LinkedIn strips markdown. Paste as plain text and check the line breaks survived — the post is
    written in short paragraphs on purpose, because most people read it on a phone.
 3. Attach one image: `02-why-chip.png` or the architecture diagram. Posts with an image do
@@ -256,7 +258,7 @@ Running order, on-screen cues and the exact narration are in
 
 ```powershell
 uv run --project backend python scripts/warmup.py   # wake Render
-cd backend; uv run pytest -q                        # should print 824 passed
+cd backend; uv run pytest -q                        # should print 844 passed
 cd frontend; npm run dev
 ```
 
@@ -311,8 +313,8 @@ outline, top third of the frame.
 
 1. https://studio.youtube.com → **Create** → **Upload videos**.
 2. Title: pick one of the five in [video-script.md](video-script.md).
-3. Description: paste the description block from the same file, with `<<REPO URL>>` replaced. It
-   already has the three Hindsight links and chapter timestamps.
+3. Description: paste the description block from the same file. The repo URL is already in it,
+   along with the three Hindsight links and chapter timestamps.
 4. **Visibility: Public.** Not unlisted. The brief requires a public video and will not accept a
    Drive link.
 5. **Custom thumbnail needs a verified account.** If the thumbnail upload button is greyed out,
@@ -328,7 +330,7 @@ outline, top third of the frame.
 - [ ] Video URL in `README.md`
 - [ ] Both LinkedIn post URLs noted somewhere (you will need them for the submission form)
 - [ ] `Select-String -Path docs\content\article-*.md,docs\content\linkedin-*.md,docs\content\video-script.md -Pattern "hackathon|tutor"` prints nothing
-- [ ] `uv run pytest -q` still prints 824 passed
+- [ ] `uv run pytest -q` still prints 844 passed
 - [ ] Commit and push, so the public repo matches what the articles describe
 
 Tell me when the URLs exist and I will fill them in, update the README, re-run the suite and
@@ -338,8 +340,7 @@ commit in one pass.
 
 ## The five things most likely to go wrong
 
-1. **The repo is still private** and every link in both articles 404s. Check in incognito, now,
-   not after publishing.
+1. ~~The repo is still private.~~ Checked: it is public, and no key is in history.
 2. **Medium eats the code blocks.** Use Dev.to, or budget twenty minutes and Gist embeds.
 3. **The YouTube thumbnail button is greyed out** because the account is not phone-verified.
    Verify during Phase 0.

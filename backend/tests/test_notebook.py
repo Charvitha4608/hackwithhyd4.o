@@ -142,3 +142,23 @@ def test_model_ids_use_hyphens_for_elder_ids_with_underscores() -> None:
     assert ids == ["how-big-amma-learns", "big-amma-usual-slips", "what-big-amma-does-alone",
                    "big-amma-people-and-words"]
     assert all(re.match(MENTAL_MODEL_ID_PATTERN, i) for i in ids)
+
+
+def test_served_notebook_never_shows_a_step_slug() -> None:
+    """Hindsight's mental models quote the retained event lines, which carry step slugs by design
+    (AGENTS.md 5.6). load_notebook() must rewrite every one to the plain name families read
+    (docs/DECISIONS.md, 19 Dec), whoever wrote the page."""
+    import re
+
+    from app.memory.notebook import load_notebook
+
+    slug = re.compile(r"'[a-z][a-z0-9]*(?:_[a-z0-9]+)+'")
+    for elder in ("amma", "nanna"):
+        nb = load_notebook(elder)
+        for day in nb.days:
+            for model in day.models:
+                found = slug.findall(model.content)
+                assert not found, f"{elder} day {day.day} [{model.name}] shows {found}"
+    # and the plain name really is there on a page Hindsight wrote
+    amma = {d.day: d for d in load_notebook("amma").days}
+    assert "Find star (video call)" in amma[8].models[0].content

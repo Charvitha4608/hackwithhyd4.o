@@ -10,7 +10,7 @@ articles pick them up with no edits.
 | `02-why-chip.png` | A hint with its "Why?" chip expanded, showing "seen 5 times, last Sunday" | `#/demo`, Beat 3, click the chip |
 | `03-stop-screen.png` | The red STOP screen with its rule chips and the own-memory chip | `#/demo`, Director → Trigger scam SMS, open the thread |
 | `04-notebook.png` | The Notebook with the Day 1 → Day 12 slider and changed lines highlighted | `#/dashboard` → Notebook |
-| `05-tests.png` | Terminal showing `824 passed` | `cd backend; uv run pytest -q` — bump font to 18pt first |
+| `05-tests.png` | Terminal showing `844 passed` | `cd backend; uv run pytest -q` — bump font to 18pt first |
 
 Optional but good: `06-memory-panel.png` (the judge Memory panel showing recalled/retained lines
 and `hindsight_calls`), and a team photo as `07-team.jpg`.

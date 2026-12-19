@@ -24,10 +24,13 @@ How I made agent memory auditable with a Why chip
 Hindsight remembers her slips, my code decides what to do
 Building an agent for someone who cannot read, with Hindsight
 
-## Suggested split for two people
-- Person A: **Hindsight is not a database, and I learned it twice** — memory design, the
+## Who writes which (team of two)
+- **Charvitha A**: **Hindsight is not a database, and I learned it twice** — memory design, the
   scoreboard split, replaying simulated days, proof_count, the Notebook.
-- Person B: **I gave my agent one job and Hindsight the rest** — the LLM boundary, strict JSON,
+- **Ruthvika R**: **I gave my agent one job and Hindsight the rest** — the LLM boundary, strict JSON,
   deterministic safety rules, keeping attacker text away from the model.
 
 Different through-lines, same project, no overlap in the code they quote.
+
+Two people, two articles, two social posts, one shared video. That is the full set — no third
+angle needed.

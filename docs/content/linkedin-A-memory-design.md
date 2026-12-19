@@ -1,25 +1,25 @@
-# LinkedIn post - Person A (memory design angle)
+# LinkedIn post - Charvitha A (memory design angle)
 
-Pairs with `article-A-memory-design.md`. Replace `<<REPO URL>>` before posting.
-Post the article URL as the FIRST comment. Body is 799 characters.
+Pairs with `article-A-memory-design.md`. The repo URL is already in. Paste as plain text (LinkedIn strips markdown).
+Post the article URL as the FIRST comment. Body is 790 characters.
 
 ---
 Agent memory is not a bigger context window.
 
-I built an assistant that walks first-time smartphone users over 60 through tasks, one button at a time. It should talk less every day.
+I built an assistant that walks smartphone beginners over 60 through tasks, one button at a time. It should talk less every day.
 
-Split one event stream two ways: Hindsight agent memory holds the narrative, dated and corroborated. A deterministic scoreboard holds the counts the engine decides on.
+Split one event stream two ways: Hindsight agent memory holds the narrative, dated and corroborated. A deterministic scoreboard holds the counts the engine acts on.
 
-No memory calls inside the interaction loop. One recall per bank at task start, in parallel.
+No memory calls inside the interaction loop. One recall per bank at task start.
 
-Every write is scrubbed before the client sees it, never by a vendor filter.
+Every write is scrubbed before the client sees it, not by a vendor filter.
 
 Before: full guidance on every step, forever.
-After: 37% of steps need a spoken direction, 89% right first time, unaided.
+After: 37% of steps need a spoken direction, 89% right first time.
 
-The surprise: the citation beat the recall. Every hint shows the memory behind it.
+The surprise: the citation beat the recall. Every hint shows its memory.
 
-Code: <<REPO URL>>
+Code: https://github.com/Charvitha4608/hackwithhyd4.o
 
 #AIAgents #AgentMemory #Hindsight #AIMemory #LLM
 ---

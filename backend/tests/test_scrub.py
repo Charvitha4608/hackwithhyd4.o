@@ -205,3 +205,60 @@ def test_scrub_keeps_telugu_and_still_removes_secrets() -> None:
     out = scrub(f"{telugu} number 9876543210, pin 1234")
     assert telugu in out, "Telugu text must survive the scrubber"
     assert "9876543210" not in out and "1234" not in out
+
+
+# --- a year written in prose ("late November 2026") -------------------------------------------
+# Hindsight's mental models write dates as prose, so a bare 4-digit year reached the Notebook and
+# scrub() replaced it with [number removed] (docs/DECISIONS.md, 19 Dec). The exception is narrow
+# on purpose: the year must sit DIRECTLY after a month name, be 1900-2099, and not be next to a
+# secret word. Everything below the first case must still be removed.
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "late November 2026 she slipped onto Recents",
+        "throughout late November and early December 2026.",
+        "In January 2026 she needed full guidance.",
+        "Sep. 2026 was her best week",
+        "between March 1999 and April 2000",
+    ],
+)
+def test_a_year_after_a_month_name_is_kept(text: str) -> None:
+    assert scrub(text) == text
+
+
+@pytest.mark.parametrize(
+    ("text", "gone"),
+    [
+        ("in 2026 she learned the star", "2026"),          # no month name: still a bare number
+        ("her pin is November 2026", "2026"),              # next to a secret word
+        ("OTP November 2026", "2026"),
+        ("the code is December 2026", "2026"),
+        ("November 4821", "4821"),                         # not a plausible year
+        ("December 18995", "18995"),                       # 5 digits, not a year
+        ("May 2026 2027 2028", "2027"),                    # only the first year is after a month
+    ],
+)
+def test_the_month_year_exception_stays_narrow(text: str, gone: str) -> None:
+    assert gone not in scrub(text)
+
+
+def test_month_year_does_not_reopen_a_pin_or_phone_number() -> None:
+    """The exception must not become a way to smuggle digits past the scrubber. With a secret
+    word inside the _near_secret_word window the year itself is sacrificed too, which is the
+    conservative direction and what we want."""
+    out = scrub("In November 2026 her pin was 4821 and her phone is 9876543210")
+    assert "4821" not in out and "9876543210" not in out
+    assert "2026" not in out
+
+
+def test_a_year_survives_a_sentence_that_also_holds_a_phone_number() -> None:
+    """Far enough from any secret word, the year is kept and the number still goes."""
+    out = scrub("She did it alone in late November 2026. Separately, her number is 9876543210.")
+    assert "late November 2026" in out
+    assert "9876543210" not in out
+
+
+def test_month_year_is_idempotent() -> None:
+    text = "She did it alone in late November 2026 and again in December 2026."
+    assert scrub(scrub(text)) == scrub(text) == text

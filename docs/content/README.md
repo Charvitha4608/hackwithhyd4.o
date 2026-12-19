@@ -13,6 +13,7 @@ Everything in this folder is a draft. Nothing here has been published anywhere.
 | `video-script.md` | 3-minute running order + 5 titles + description block | ready, needs recording |
 | `thumbnail-prompt.md` | The prompt to paste into Nano Banana | ready |
 | `images/architecture.svg` | Architecture diagram showing where Hindsight sits | ready |
+| `publish-ready/devto-*.md` | The same two articles with Dev.to front matter and loud image placeholders | paste straight in |
 | `images/README.md` | The 5 screenshots you need to capture, with exact filenames | — |
 
 Both articles have been checked: neither names the event, neither uses the banned product word,
@@ -23,14 +24,12 @@ both carry all three required links, both quote real code from this repo.
 1. **Names.** The team is **two members** (confirmed 19 Dec), so articles A and B are enough and no
    further angles are needed. Still outstanding: say which member takes A and which takes B.
 2. **Screenshots** — see `images/README.md`. Five PNGs, exact filenames, drop them in that folder.
-3. **Confirm the repo is public.** The social post links it. `gh` is not installed here so I
-   could not check.
-4. **Publish** the articles (Medium / Dev.to / Hashnode / Substack / LinkedIn Articles), then
+3. **Publish** the articles (Medium / Dev.to / Hashnode / Substack / LinkedIn Articles), then
    paste the URLs into the `<<ARTICLE URL>>` tokens, or tell me the URLs and I'll do it.
-5. **Reddit link post** to r/llmdevs, r/sideproject, r/aiagents or r/aimemory — Link post, not
+4. **Reddit link post** to r/llmdevs, r/sideproject, r/aiagents or r/aimemory — Link post, not
    text, article title + article URL.
-6. **Record the video**, generate the thumbnail, upload to YouTube as public.
-7. **Post to LinkedIn**: main post has the repo link; first comment is the article URL; second
+5. **Record the video**, generate the thumbnail, upload to YouTube as public.
+6. **Post to LinkedIn**: main post has the repo link; first comment is the article URL; second
    comment is the Hindsight repo. Tag Code.in.
 
 ## One thing worth fixing before you record

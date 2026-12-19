@@ -1,7 +1,7 @@
 # Team video — 3-minute screen-recorded demo
 
 One video per team. 1080p minimum, screen recording with voiceover, face on camera optional.
-Replace `[NAME]` and `[TEAMMATE]`. Do **not** read this verbatim — it is a running order.
+Narrated by Charvitha A (swap to Ruthvika R if she records). Do **not** read this verbatim — it is a running order.
 This script avoids both banned words (AGENTS.md section 1, and the content rules).
 
 ## Before you hit record
@@ -11,7 +11,7 @@ This script avoids both banned words (AGENTS.md section 1, and the content rules
 uv run --project backend python scripts/warmup.py
 
 # 2. tests on screen in beat 3
-cd backend; uv run pytest -q          # expect: 824 passed
+cd backend; uv run pytest -q          # expect: 844 passed
 
 # 3. frontend
 cd frontend; npm run dev              # http://localhost:5173
@@ -25,7 +25,7 @@ Bump the editor and terminal font to ~18pt. Close notifications. Mute Slack/What
 
 ## 0:00–0:30 — Intro
 
-> "Hi, I'm [NAME]. This is Sahay. It helps people over sixty use a smartphone — including people
+> "Hi, I'm Charvitha A. This is Sahay. It helps people over sixty use a smartphone — including people
 > who can't read a single word on the screen.
 >
 > She says what she wants in her own language. Sahay puts a spotlight and a moving finger on one
@@ -110,7 +110,7 @@ Scroll to the docstring, read three bullets out loud:
 
 **Switch to the terminal, run `uv run pytest -q`.**
 
-> "824 tests, ten seconds. Nothing in the decision path touches a network — because the model
+> "844 tests, ten seconds. Nothing in the decision path touches a network — because the model
 > doesn't make decisions."
 
 ### 2:15–2:40 · The scam STOP
@@ -170,7 +170,7 @@ Sahay guides first-time smartphone users over 60 — including people who can't 
 at a time, in their own language. It remembers them across days with Hindsight, so the help fades
 as they learn, and it stops scams with fixed rules that no language model ever touches.
 
-Code: <<REPO URL>>
+Code: https://github.com/Charvitha4608/hackwithhyd4.o
 Hindsight: https://github.com/vectorize-io/hindsight
 Hindsight docs: https://hindsight.vectorize.io/
 What is agent memory: https://vectorize.io/what-is-agent-memory

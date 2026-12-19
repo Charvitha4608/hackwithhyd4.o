@@ -36,7 +36,7 @@
   <text x="390" y="260" font-size="12.5" fill="#065f46">steps.py · lost.py — what to point at next</text>
   <text x="390" y="279" font-size="12.5" fill="#065f46">learner.py — p_known, half-life, scoreboard</text>
   <text x="390" y="298" font-size="12.5" fill="#065f46">levels.py — L0 full … L3 silent, risky capped at L1</text>
-  <text x="390" y="317" font-size="12.5" fill="#047857">824 tests, 10 s, zero network</text>
+  <text x="390" y="317" font-size="12.5" fill="#047857">844 tests, 10 s, zero network</text>
 
   <rect x="376" y="338" width="390" height="78" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
   <text x="390" y="362" font-size="14" font-weight="700" fill="#7f1d1d">safety/rules.py — deterministic R1–R6</text>

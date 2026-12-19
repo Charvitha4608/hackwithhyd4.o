@@ -25,7 +25,11 @@ Memory panel sees *that* something was removed, never what):
 
 What is kept: money (``₹30,000``, ``Rs 2000``, ``INR 500``, ``500 rupees``; at most 7 unbroken
 digits, so ``Rs.123456789012`` is NOT money), real ISO dates (``2026-12-06``; month 01-12, day
-01-31, never next to a secret word) and the small numbers of event lines ("after 9 s", "hint level 1", "Day 8").
+01-31, never next to a secret word), a 4-digit year DIRECTLY after a month name ("late November
+2026"; 1900-2099 only, never next to a secret word -- Hindsight's mental models write dates in
+prose and a bare year is not a secret) and the small numbers of event lines ("after 9 s",
+"hint level 1", "Day 8"). A bare year with no month ("in 2026") is still removed: the exception
+is deliberately narrow.
 Unicode digits (e.g. Telugu numerals) count as digits too (``\\d`` is Unicode-aware).
 
 Pure functions: no I/O except the cached, read-only family list for phone -> contact mapping.
@@ -92,6 +96,15 @@ _SPOKEN = re.compile(rf"\b{_DIGIT_WORD}(?:[\s,.-]+{_DIGIT_WORD}){{3,}}\b", re.IG
 _ISO_DATE = re.compile(
     r"(?<![\d])(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?(?![\d])"
 )
+#: month names, full and the usual abbreviations, for the month-year exception below
+_MONTHS = (
+    "january|february|march|april|may|june|july|august|september|october|november|december"
+    "|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec"
+)
+#: "late November 2026" -- a year directly after a month name is a date in prose, not a secret.
+#: Only 1900-2099, so "November 4821" is still removed, and _protect_span still refuses it next
+#: to a secret word. Hindsight's mental models write dates this way (docs/DECISIONS.md, 19 Dec).
+_MONTH_YEAR = re.compile(rf"\b(?:{_MONTHS})\.?\s+(?:19|20)\d{{2}}(?![\d])", re.IGNORECASE)
 _SECRET_WORD_RE = re.compile(rf"\b(?:{_SECRET_WORDS})\b", re.IGNORECASE)
 #: a money amount is at most this many digits (₹99,99,999); longer runs are never "money"
 MONEY_MAX_DIGITS = 7
@@ -259,20 +272,26 @@ def scrub(text: str) -> str:
     # index is spelled with letters (0 -> a, 1 -> b, ...) so no rule can see a digit in it.
     protected: list[str] = []
 
-    def _protect(m: re.Match[str]) -> str:
-        # only a real calendar date, and never one next to PIN/OTP/code ("pin 2026-12-06")
-        if not (1 <= int(m.group("m")) <= 12 and 1 <= int(m.group("d")) <= 31) or _near_secret_word(
-            m.string, m.start(), m.end()
-        ):
+    def _protect_span(m: re.Match[str]) -> str:
+        """Hold a span back from the number rules, unless it sits next to a secret word."""
+        if _near_secret_word(m.string, m.start(), m.end()):
             return m.group(0)
         protected.append(m.group(0))
         return _PROTECT_OPEN + _letters(len(protected) - 1) + _PROTECT_CLOSE
+
+    def _protect(m: re.Match[str]) -> str:
+        # only a real calendar date, and never one next to PIN/OTP/code ("pin 2026-12-06")
+        if not (1 <= int(m.group("m")) <= 12 and 1 <= int(m.group("d")) <= 31):
+            return m.group(0)
+        return _protect_span(m)
 
     work = _strip_hidden(text).replace(_PROTECT_OPEN, "").replace(_PROTECT_CLOSE, "")
     # digits spoken as words are removed first ("OTP is four eight two one")
     work = _SPOKEN.sub(lambda m: SECRET_TOKEN if _near_secret_word(m.string, m.start(), m.end()) else NUMBER_TOKEN,
                        work)
     work = _ISO_DATE.sub(_protect, work)
+    # "late November 2026": a year in prose, written by Hindsight's mental models
+    work = _MONTH_YEAR.sub(_protect_span, work)
     for rule in _RULES:
         work = rule(work)
     return _PLACEHOLDER.sub(lambda m: protected[_index(m.group(1))], work)

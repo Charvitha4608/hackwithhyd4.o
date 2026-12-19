@@ -64,7 +64,7 @@ that re-checks the parsed JSON against the same enums, because trusting a provid
 as the only gate is the same category of mistake as trusting a vendor's content filter as your
 only privacy control.
 
-Everything downstream of that enum is ordinary code with ordinary tests. There are 824 of them,
+Everything downstream of that enum is ordinary code with ordinary tests. There are 844 of them,
 and they run in ten seconds, because nothing in the decision path touches a network.
 
 ## Why the model does not get the scam text
@@ -115,7 +115,7 @@ a PIN slipped past the scrubber. Now everything is normalised to NFKC with invis
 characters stripped and look-alike scripts mapped before matching, with a test file dedicated to
 exactly those cases.
 
-![824 backend tests passing in ten seconds](images/05-tests.png)
+![844 backend tests passing in ten seconds](images/05-tests.png)
 *Nothing in the decision path touches a network, because the model is not in the decision path.*
 
 ## What memory buys that the model cannot
