@@ -4,6 +4,7 @@ Everything in this folder is a draft. Nothing here has been published anywhere.
 
 | File | What it is | State |
 |---|---|---|
+| `HUMAN_GUIDE.md` | **Start here.** Step-by-step guide to every part only a human can do | ready |
 | `TITLES.md` | 20 article titles + a suggested two-person split | ready, pick one each |
 | `article-A-memory-design.md` | Full article, memory-design angle (~1,700 words) | ready, needs your voice + screenshots |
 | `article-B-llm-boundary.md` | Full article, LLM-boundary angle (~1,700 words) | ready, needs your voice + screenshots |

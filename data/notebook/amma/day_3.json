@@ -5,33 +5,40 @@
     {
       "name": "how-amma-learns",
       "title_en": "How Amma learns",
-      "content": "- Sessions so far: video call 2.\n- Open phone (video call): needs full guidance (finger and the full spoken direction).\n- Find star (video call): needs full guidance (finger and the full spoken direction).\n- Tap contact (video call): needs full guidance (finger and the full spoken direction).\n- Tap video (video call): needs full guidance (finger and the full spoken direction).",
+      "content": "## Learning Progress Summary\n\nAmma is making steady progress in learning to navigate the phone application for video calls. At this stage, her learning process is characterized by a reliance on gentle guidance to navigate the interface. While she is successfully completing the necessary steps to initiate a call, she is not yet performing these tasks entirely independently. Instead, she responds well to brief, minimal prompts that help her overcome moments where the interface design may be confusing.\n\n## Guidance and Task Completion\n\nBased on recent observations, Amma's ability to navigate the phone app depends on the level of support provided. Currently, all recorded successes have involved receiving a hint to complete a specific step.\n\n### Steps Requiring Hints\n\nAmma has demonstrated that she can successfully complete several key steps when provided with a brief hint (noted as level 0 guidance). These include:\n- **Opening the phone application**: Amma has successfully opened the phone app on both 2026-11-25 and 2026-11-26 after receiving a hint.\n- **Selecting a contact**: She has shown she can tap on a contact to proceed with a call after a brief prompt (observed on 2026-11-25 and 2026-11-26).\n- **Locating the video button**: Amma successfully found the video call button following a hint (observed on 2026-11-25).\n- **Finding the star icon**: Amma can find the star icon required for her task, though this step can sometimes be tricky due to the placement of other icons (observed on 2026-11-25).\n\n### Tasks Requiring Full Guidance\n\nThere is currently no data indicating that Amma can complete any full sequences or complex tasks without some form of assistance. Every successful milestone recorded in her video call practice has been tied to receiving a hint to move from one step to the next.\n\n### Independent Tasks\n\nAt this time, there is no recorded evidence of Amma performing any steps entirely on her own. Her progress is best described as a series of successful completions facilitated by minimal guidance.\n\n## What Helps Amma Most\n\nAmma responds most effectively to minimal, low-level hints. The data shows that \"level 0\" hints—which are brief prompts—are sufficient to help her navigate through the app's interface. \n\nShe occasionally encounters difficulty because of the way icons are positioned on the screen. For example, during a task to find the star icon, the design of the interface led her to tap the clock icon (the Recents button) instead. In these instances, a quick intervention (such as a hint provided after about 5 seconds) is enough to bring her back on track and allow her to complete the step successfully. This suggests that she does not need heavy instruction, but rather small nudges to help her distinguish between similar-looking or closely placed icons.",
       "based_on": [
-        "scoreboard (simulated template)"
+        "Amma required a hint level 0 to complete the tap_contact step. | When: 2026-11-25 | Involving: Amma",
+        "Amma completed the 'find_star' step in the 'video_call' task on the 'phone' app with help. | When: 2026-11-25 | Involving: Amma"
       ]
     },
     {
       "name": "amma-usual-slips",
       "title_en": "Amma's usual slips",
-      "content": "- Taps the clock icon (Recents) next to the star at the Find star (video call) step: once, last on Wed 25 Nov. Sahay now warns before this step.",
+      "content": "## Amma's Phone Usage\n\nAmma is making steady progress in learning to navigate the phone application for video calls. While she is successfully completing the necessary steps to initiate a call, she currently relies on brief, minimal prompts to navigate the interface. \n\n## Interface Navigation Challenges\n\nAmma's primary difficulty arises from the way certain icons are positioned on the screen, which can lead to unintended selections during specific tasks. \n\n- **Finding the star icon**: During the video call task, the placement of icons can be confusing. On 2026-11-25, instead of selecting the star icon, Amma tapped the clock icon (the Recents button) located next to it. This occurs when the interface design places similar or closely placed icons near one another.\n\n## Guidance and Support\n\nTo help Amma navigate through these moments where the design is tricky, she benefits from \"level 0\" guidance—brief, low-level hints. \n\n- **Successful completions with hints**: Amma has successfully completed several steps after receiving minimal assistance, including:\n    - Opening the phone application (observed on 2026-11-25 and 2026-11-26).\n    - Selecting a contact (observed on 2026-11-25 and 2026-11-26).\n    - Locating the video button (observed on 2026-11-25).\n    - Finding the star icon (observed on 2026-11-25).\n\nIn instances where she taps the incorrect icon, such as the clock icon, a quick intervention after approximately 5 seconds is typically enough to help her return to the intended task.",
       "based_on": [
-        "scoreboard (simulated template)"
+        "Amma completed the step tap_contact in the video_call task on the phone app after receiving a hint. | When: 2026-11-25 | Involving: Amma",
+        "Amma required a hint level 0 to complete the tap_contact step. | When: 2026-11-25 | Involving: Amma",
+        "Amma used hint level 0 during the 'find_star' step. | When: 2026-11-25 | Involving: Amma"
       ]
     },
     {
       "name": "what-amma-does-alone",
       "title_en": "What Amma does alone",
-      "content": "- Nothing fully alone yet: Sahay still guides every step.",
+      "content": "## Current Capabilities\n\nBased on the current records, there is no information available that confirms tasks Amma is able to complete entirely on her own without any guidance or hints from Sahay. \n\nAll documented successes in navigating the phone application for video calls—including opening the application, selecting a contact, finding the video button, and locating the star icon—have been recorded as occurring only after she received \"level 0\" guidance (brief, low-level hints). \n\nBecause every recorded instance of task completion includes the receipt of a hint, the data does not currently support a list of tasks she performs independently.",
       "based_on": [
-        "scoreboard (simulated template)"
+        "Amma completed the 'find_star' step in the 'video_call' task on the 'phone' app after receiving a hint. | When: 2026-11-26 | Involving: Amma",
+        "Amma completed the step tap_contact in the video_call task on the phone app after receiving a hint. | When: 2026-11-25 | Involving: Amma"
       ]
     },
     {
       "name": "amma-people-and-words",
       "title_en": "Amma's people and words",
-      "content": "- Trusted person: chinna (Arjun, grandson, lives in Pune); the STOP screen shows this photo.\n- chinna: Arjun, grandson, lives in Pune; may be called chinna, arjun, manavaditho, little one, small one, grandson.\n- ravi: Ravi, son; may be called ravi, abbayi, abbayitho, kodukki, son, elder son.\n- lakshmi: Lakshmi, daughter; may be called lakshmi, ammayi, ammayiki, daughter.\n- dr_rao: Dr. Rao, family doctor; may be called doctor, dr rao, rao.\n- Trusted payees: chinna, lakshmi, ravi. A new payee with more than ₹6,000 needs a family check.\n- Family may be told about risky moments: yes.",
+      "content": "## Information Regarding Amma's People and Routines\n\nCurrently, the available records do not contain information regarding the specific names, nicknames, or words Amma uses for the people in her life, nor do they detail her personal routines.\n\nThe retrieved data focuses exclusively on her progress and interactions while learning to navigate the phone application for video calls.",
       "based_on": [
-        "scoreboard (simulated template)"
+        "Amma used hint level 0 to complete the 'find_star' step. | When: 2026-11-26 | Involving: Amma",
+        "Amma used hint level 0 during the 'find_star' step. | When: 2026-11-25 | Involving: Amma",
+        "Amma completed the 'find_star' step in the 'video_call' task on the 'phone' app after receiving a hint. | When: 2026-11-26 | Involving: Amma",
+        "Amma completed the 'find_star' step in the 'video_call' task on the 'phone' app with help. | When: 2026-11-25 | Involving: Amma"
       ]
     }
   ]
