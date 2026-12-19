@@ -56,6 +56,12 @@ def test_im_lost_navigates_home() -> None:
     assert g.line_id == "rescue_take_me_back" and g.navigate_to == "home.main" and g.contact_id is None
 
 
+def test_small_talk_is_a_plain_acknowledgement() -> None:
+    g = confirm("small_talk")
+    assert_confirm_basics(g)
+    assert g.line_id == "confirm_small_talk" and g.contact_id is None and g.navigate_to is None
+
+
 @pytest.mark.parametrize(
     ("intent", "contact"),
     [("unknown", None), ("video_call", None), ("send_money", None), ("video_call", "stranger"), ("unknown", "chinna")],

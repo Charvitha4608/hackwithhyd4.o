@@ -53,7 +53,7 @@ export type IsoDateTime = string;
 
 export type AppId = "home" | "phone" | "call" | "chat" | "bank" | "messages" | "nav";
 export type TaskId = "video_call" | "send_money" | "stop_switch";
-export type Intent = "video_call" | "send_money" | "im_lost" | "stop_switch" | "unknown";
+export type Intent = "video_call" | "send_money" | "im_lost" | "stop_switch" | "small_talk" | "unknown";
 export type MemoryMode = "on" | "off";
 export type Colour =
   | "green" | "red" | "grey" | "blue" | "yellow" | "orange" | "purple" | "white" | "black";

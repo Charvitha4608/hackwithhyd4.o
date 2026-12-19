@@ -521,11 +521,14 @@ export interface StartIntent {
 export type VoiceOutcome =
   | { kind: 'tiles' }
   | { kind: 'lost' }
+  | { kind: 'ack' }
   | { kind: 'confirm'; intent: StartIntent }
 
 /** What a /voice/intent answer means for the phone. Unknown or contact-less tasks -> tiles. */
 export function interpretVoice(res: Pick<VoiceIntentResponse, 'intent' | 'contact_id' | 'amount' | 'guidance'>): VoiceOutcome {
   if (res.intent === 'im_lost') return { kind: 'lost' }
+  // No task, nothing to confirm with a photo: just speak the reply (CONTRACTS section 8).
+  if (res.intent === 'small_talk') return { kind: 'ack' }
   if (res.intent === 'unknown' || !res.guidance) return { kind: 'tiles' }
   if (res.intent === 'stop_switch') return { kind: 'confirm', intent: { task_id: 'stop_switch' } }
   if (!res.contact_id) return { kind: 'tiles' }

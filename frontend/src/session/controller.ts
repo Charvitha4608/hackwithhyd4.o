@@ -1036,6 +1036,10 @@ export class SessionController {
       void this.showTiles(res.guidance)
       return
     }
+    if (outcome.kind === 'ack') {
+      if (res.guidance) void this.player.play([res.guidance])
+      return
+    }
     if (outcome.kind === 'lost') {
       if (this.sessionId && !this.ending) {
         void this.helper('take_me_back')

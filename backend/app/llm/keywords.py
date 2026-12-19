@@ -6,7 +6,9 @@ call chinna" must still work. This is plain code, so it is predictable on stage:
 * **Task keywords** (English only: agents never invent Telugu, including romanised Telugu; native
   speakers can extend ``TASK_KEYWORDS``). A word matches exactly, or by rapidfuzz ``ratio >= 85``
   for words of 5+ letters ("vidio" -> "video"). Priority when several tasks match:
-  stop_switch > send_money > video_call > im_lost ("help me video call chinna" is a call).
+  stop_switch > send_money > video_call > im_lost > small_talk ("help me video call chinna" is a
+  call; small_talk is last so a greeting attached to a real task never steals it, e.g. "hi, can
+  you call chinna").
 * **Contact aliases** from ``Contact.all_aliases()`` (English name, Telugu-script, romanised and
   translated aliases, e.g. "little one" -> chinna) with rapidfuzz ``token_set_ratio >= 85``.
   Two different contacts tied for the best score = ambiguous = no contact (picture tiles).
@@ -36,6 +38,7 @@ TASK_KEYWORDS: dict[Intent, tuple[str, ...]] = {
     "send_money": ("money", "send", "pay", "rupees", "rupee", "rs", "transfer", "payment"),
     "video_call": ("video", "call", "face", "camera"),
     "im_lost": ("lost", "help", "back", "stuck", "confused", "home", "start again"),
+    "small_talk": ("hi", "hello", "hey", "thanks", "thank you", "good morning", "good evening", "how are you"),
 }
 #: tasks that need a contact before Sahay can show a confirmation photo
 NEEDS_CONTACT: frozenset[str] = frozenset({"video_call", "send_money"})

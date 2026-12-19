@@ -107,7 +107,9 @@ def test_schema_is_strict_with_contact_enum_plus_none() -> None:
     assert schema["additionalProperties"] is False
     assert set(schema["required"]) == set(schema["properties"]) == {"intent", "contact_id", "amount", "confidence"}
     assert schema["properties"]["contact_id"]["enum"] == [*ids, "none"]
-    assert schema["properties"]["intent"]["enum"] == ["video_call", "send_money", "im_lost", "stop_switch", "unknown"]
+    assert schema["properties"]["intent"]["enum"] == [
+        "video_call", "send_money", "im_lost", "stop_switch", "small_talk", "unknown",
+    ]
     assert schema["properties"]["amount"]["type"] == ["integer", "null"]
     # gpt-oss-20b quotes confidence; allowing a string keeps it on the ladder (19 Dec)
     assert schema["properties"]["confidence"]["type"] == ["number", "string"]
@@ -353,6 +355,8 @@ async def test_429_without_retry_after_blocks_for_a_default_minute() -> None:
         ("video call little one", "video_call", "chinna", None),
         ("send 500 rupees to chinna", "send_money", "chinna", 500),
         ("I am lost, take me back", "im_lost", None, None),
+        ("hi there, how are you", "small_talk", None, None),
+        ("hi, can you video call chinna", "video_call", "chinna", None),
     ],
 )
 async def test_all_models_down_uses_keyword_rung(transcript: str, intent: str, contact: str | None, amount: int | None) -> None:

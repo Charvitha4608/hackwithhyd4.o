@@ -62,7 +62,7 @@ MentalModelId = Annotated[str, StringConstraints(pattern=MENTAL_MODEL_ID_PATTERN
 
 AppId = Literal["home", "phone", "call", "chat", "bank", "messages", "nav"]
 TaskId = Literal["video_call", "send_money", "stop_switch"]
-Intent = Literal["video_call", "send_money", "im_lost", "stop_switch", "unknown"]
+Intent = Literal["video_call", "send_money", "im_lost", "stop_switch", "small_talk", "unknown"]
 MemoryMode = Literal["on", "off"]
 Colour = Literal["green", "red", "grey", "blue", "yellow", "orange", "purple", "white", "black"]
 Role = Literal["button", "tab", "icon", "photo", "key", "text", "input", "link", "list_item"]

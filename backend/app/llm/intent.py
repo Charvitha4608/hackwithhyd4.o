@@ -166,6 +166,8 @@ def build_prompt(transcript: str, contacts: Sequence[Contact]) -> str:
         '  "im_lost": she is lost, confused or stuck, or wants to go back.',
         '  "stop_switch": she wants to turn on the bank\'s Stop Switch, which blocks all'
         " outgoing payments.",
+        '  "small_talk": she is greeting you, thanking you, asking how you are, or making'
+        " small talk, with no task in mind.",
         '  "unknown": anything else, or you are not sure.',
         "",
         f'contact_id - the person she means, from this list, or "{NONE_CONTACT}" if she'

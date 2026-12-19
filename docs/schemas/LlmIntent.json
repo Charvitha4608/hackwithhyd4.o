@@ -36,6 +36,7 @@
         "send_money",
         "im_lost",
         "stop_switch",
+        "small_talk",
         "unknown"
       ],
       "title": "Intent",

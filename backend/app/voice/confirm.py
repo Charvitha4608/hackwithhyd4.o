@@ -9,6 +9,7 @@ back to her (AGENTS.md 7.6). This module turns an ``IntentOutcome`` into exactly
 | send_money + known contact         | confirm_send_money(__<contact>)   | contact_id                |
 | stop_switch                        | confirm_stop_switch               |                           |
 | im_lost (outside a session)        | rescue_take_me_back               | navigate_to = home.main   |
+| small_talk                         | confirm_small_talk                | no contact, no tick/cross |
 | unknown / task without a person    | confirm_not_understood            | picture tiles, no contact |
 
 ``hint_level`` 0 and ``wait_ms_before_hint`` 0: a confirmation belongs to no step and is always
@@ -24,6 +25,7 @@ from app.llm.keywords import NEEDS_CONTACT
 from app.llm.ladder import IntentOutcome
 
 NOT_UNDERSTOOD_LINE = "confirm_not_understood"
+SMALL_TALK_LINE = "confirm_small_talk"
 TAKE_ME_BACK_LINE = "rescue_take_me_back"
 #: outside a session "take me back" always means the home screen (CONTRACTS 10.3)
 TAKE_ME_BACK_SCREEN = "home.main"
@@ -45,6 +47,8 @@ def confirm_guidance(outcome: IntentOutcome, *, elder_id: str, lines: LineBook, 
     intent = outcome.intent
     if intent == "im_lost":
         return item(TAKE_ME_BACK_LINE, navigate_to=TAKE_ME_BACK_SCREEN)
+    if intent == "small_talk":
+        return item(SMALL_TALK_LINE)
     if intent in NEEDS_CONTACT:
         contact = family.contact(outcome.contact_id)
         if contact is None:

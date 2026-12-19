@@ -268,6 +268,7 @@ export function runSessionSelfCheck(): string[] {
   ok(interpretVoice({ intent: 'video_call', contact_id: null, amount: null, guidance: confirm }).kind === 'tiles', 'no person -> tiles')
   ok(interpretVoice({ intent: 'im_lost', contact_id: null, amount: null, guidance: confirm }).kind === 'lost', 'im_lost -> take me back')
   ok(interpretVoice({ intent: 'video_call', contact_id: 'chinna', amount: null, guidance: null }).kind === 'tiles', 'no confirm item -> tiles')
+  ok(interpretVoice({ intent: 'small_talk', contact_id: null, amount: null, guidance: confirm }).kind === 'ack', 'small_talk -> spoken reply, no tiles')
   ok(TILES.length === 4 && TILES.every((t) => /^[a-z][a-z0-9_]*$/.test(t.id)), 'four tiles with sid-safe ids')
   ok(tileIntent(TILES[0])?.task_id === 'video_call' && tileIntent(TILES[3]) === null, 'tile intents')
   // --- trusted person (DemoState.trusted_person, no hard-coded map) -----------------
