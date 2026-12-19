@@ -23,6 +23,8 @@ from typing import Any
 import httpx
 import pytest
 
+from app.privacy import scrub
+
 from app.config import REPO_ROOT, Settings, SimClock
 from app.contracts import ChartResponse
 from app.data import METRICS_DIR, NOTEBOOK_DIR, STATE_DIR, load_scam_messages
@@ -306,7 +308,45 @@ def test_dry_run_script_reproduces_the_committed_files_byte_for_byte(
     committed_root = {"state": STATE_DIR, "notebook": NOTEBOOK_DIR, "metrics": METRICS_DIR}
     for rel in produced:
         top, rest = rel.split("/", 1)
-        assert (tmp_path / rel).read_bytes() == (committed_root[top] / rest).read_bytes(), rel
+        fresh, committed = tmp_path / rel, committed_root[top] / rest
+        if top == "notebook" and _is_hindsight_written(committed):
+            # This page was written by Hindsight's mental models, deliberately kept in place of
+            # the dry-run template (docs/DECISIONS.md, 19 Dec). It cannot match the template, so
+            # check what still has to hold instead of the bytes.
+            _assert_notebook_page_is_sound(committed, fresh)
+            continue
+        assert fresh.read_bytes() == committed.read_bytes(), rel
+
+
+#: what a scoreboard-built (dry-run) Notebook page cites
+TEMPLATE_SOURCE = "scoreboard (simulated template)"
+
+
+def _is_hindsight_written(path: Path) -> bool:
+    """A page Hindsight wrote cites dated observations or its own mental models; a scoreboard
+    template cites only TEMPLATE_SOURCE."""
+    models = json.loads(path.read_text(encoding="utf-8"))["models"]
+    sources = {b for m in models for b in (m.get("based_on") or [])}
+    return bool(sources) and sources != {TEMPLATE_SOURCE}
+
+
+def _assert_notebook_page_is_sound(committed: Path, template: Path) -> None:
+    """A Hindsight-written Notebook page must still be the same shape as the template it replaces,
+    carry real prose, and hold nothing privacy.scrub() would take out (invariant 4)."""
+    got = json.loads(committed.read_text(encoding="utf-8"))
+    want = json.loads(template.read_text(encoding="utf-8"))
+    assert got["day"] == want["day"] and got["sim_date"] == want["sim_date"], committed.name
+    assert [m["name"] for m in got["models"]] == [m["name"] for m in want["models"]], committed.name
+    assert [m["title_en"] for m in got["models"]] == [m["title_en"] for m in want["models"]], committed.name
+    for m in got["models"]:
+        assert m["based_on"], f"{committed.name}: {m['name']} cites nothing"
+        assert len(m["content"].strip()) >= 80, f"{committed.name}: {m['name']} is not real prose"
+        assert scrub(m["content"]) == m["content"], f"{committed.name}: {m['name']} is not scrub-clean"
+        for cite in m["based_on"]:
+            assert scrub(cite) == cite, f"{committed.name}: a citation of {m['name']} is not scrub-clean"
+    # A raw page Hindsight wrote may quote a step slug, because its mental models cite the
+    # retained event lines. load_notebook() rewrites those to plain names on the way out; that
+    # rule is pinned in tests/test_notebook.py::test_served_notebook_never_shows_a_step_slug.
 
 
 def test_build_banks_without_a_key_writes_nothing(
@@ -390,3 +430,63 @@ def test_slip_model_habit_and_practice() -> None:
     assert star.probability(0, warned=False) > star.probability(0, warned=True) > 0
     assert star.probability(star.habit_after, warned=False) == 0.0
     assert load_persona("amma").slip_probability(*VOICE, 0, warned=False) == 0.0
+
+
+# --- the consolidation poll must never kill a bank build (19 Dec) -------------------------------
+# Two real --build-banks runs died here: a DNS drop, then a read timeout. Each one threw away the
+# retains still queued behind it, so the demo banks were left part-filled. Consolidation runs on
+# Hindsight's side whether or not we can watch it, and build_banks already treats False as "use the
+# scoreboard template for this Notebook page", so a failing poll must degrade, never raise.
+
+
+class _Ops:
+    """Stands in for client.operations. Raises for the first ``fail_times`` polls, then answers."""
+
+    def __init__(self, fail_times: int, exc: BaseException | None = None) -> None:
+        self.fail_times = fail_times
+        self.calls = 0
+        self._exc = exc or OSError("getaddrinfo failed")
+
+    async def list_operations(self, bank_id: str, *, status: str, type: str, limit: int) -> Any:
+        self.calls += 1
+        if self.calls <= self.fail_times:
+            raise self._exc
+        return {"operations": []}
+
+
+class _Client:
+    def __init__(self, ops: _Ops) -> None:
+        self.operations = ops
+
+
+def _wait(ops: _Ops, *, timeout_s: float = 5.0) -> bool:
+    replay = importlib.import_module("app.sim.replay")
+    return asyncio.run(replay._wait_consolidation(_Client(ops), "sahay-amma-day12",
+                                                  poll_s=0.0, timeout_s=timeout_s))
+
+
+def test_consolidation_poll_survives_a_transient_failure() -> None:
+    """One dropped connection is retried, not fatal: the build goes on and the page is real."""
+    ops = _Ops(fail_times=1)
+    assert _wait(ops) is True
+    assert ops.calls > 1, "the poll must retry after a transient error, not give up"
+
+
+def test_consolidation_poll_gives_up_without_raising_when_hindsight_is_unreachable() -> None:
+    """A permanently unreachable endpoint returns False (-> template page), and does NOT raise."""
+    ops = _Ops(fail_times=10_000)
+    assert _wait(ops) is False
+
+
+def test_consolidation_poll_gives_up_early_rather_than_burning_the_timeout() -> None:
+    """Bounded by _MAX_POLL_ERRORS, so a dead endpoint costs a few polls, not timeout_s per day."""
+    replay = importlib.import_module("app.sim.replay")
+    ops = _Ops(fail_times=10_000)
+    assert _wait(ops, timeout_s=10_000.0) is False
+    assert ops.calls <= replay._MAX_POLL_ERRORS, f"polled {ops.calls}x against a dead endpoint"
+
+
+def test_consolidation_poll_still_reports_success_normally() -> None:
+    """The happy path is unchanged: no pending or processing operation means consolidation is done."""
+    ops = _Ops(fail_times=0)
+    assert _wait(ops) is True

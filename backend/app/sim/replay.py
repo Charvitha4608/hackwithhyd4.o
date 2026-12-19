@@ -800,17 +800,36 @@ def based_on_labels(model: Any, model_id: str, limit: int = 12) -> list[str]:
 
 Reporter = Callable[[str], None]
 _TERMINAL = ("completed", "failed", "cancelled")
+_MAX_POLL_ERRORS = 3
 
 
 async def _wait_consolidation(client: Any, bank_id: str, *, poll_s: float, timeout_s: float) -> bool:
-    """Poll the bank's consolidation operations until none is pending or processing."""
+    """Poll the bank's consolidation operations until none is pending or processing.
+
+    A failing poll is never fatal. Consolidation runs on Hindsight's side whether or not we can
+    watch it, and the caller already falls back to the scoreboard template when this returns
+    ``False`` -- so a dropped connection must cost one Notebook page, not the whole bank build
+    (which would also throw away every retain still queued behind it). Mirrors the guard in
+    ``snapshot_mental_models`` below. After ``_MAX_POLL_ERRORS`` polls in a row fail we give up
+    early rather than burn the full timeout against an endpoint that is plainly unreachable.
+    """
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout_s
+    errors = 0
     while loop.time() < deadline:
-        busy = False
-        for status in ("pending", "processing"):
-            res = await client.operations.list_operations(bank_id, status=status, type="consolidation", limit=5)
-            busy = busy or bool(_field(res, "operations"))
+        try:
+            busy = False
+            for status in ("pending", "processing"):
+                res = await client.operations.list_operations(bank_id, status=status, type="consolidation",
+                                                              limit=5)
+                busy = busy or bool(_field(res, "operations"))
+        except Exception:  # noqa: BLE001 - see the docstring: report via the caller, never crash
+            errors += 1
+            if errors >= _MAX_POLL_ERRORS:
+                return False
+            await asyncio.sleep(poll_s)
+            continue
+        errors = 0
         if not busy:
             return True
         await asyncio.sleep(poll_s)
