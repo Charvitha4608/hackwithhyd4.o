@@ -11,7 +11,7 @@ Change a shape here only together with all three mirrors, in one commit.
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -64,6 +64,13 @@ AppId = Literal["home", "phone", "call", "chat", "bank", "messages", "nav"]
 TaskId = Literal["video_call", "send_money", "stop_switch"]
 Intent = Literal["video_call", "send_money", "im_lost", "stop_switch", "small_talk", "unknown"]
 MemoryMode = Literal["on", "off"]
+#: The language she speaks into the microphone. Only "te" and "en" are wired up end to end:
+#: the other three are in the enum so the picker can offer them without a contract change.
+Language = Literal["te", "en", "hi", "ta", "kn"]
+#: Telugu unless the request says otherwise, so every existing caller keeps its behaviour.
+DEFAULT_LANGUAGE: Language = "te"
+#: for validating a language that arrives as a plain multipart form field
+LANGUAGES: frozenset[str] = frozenset(get_args(Language))
 Colour = Literal["green", "red", "grey", "blue", "yellow", "orange", "purple", "white", "black"]
 Role = Literal["button", "tab", "icon", "photo", "key", "text", "input", "link", "list_item"]
 EventType = Literal["screen", "tap", "hesitation", "helper"]

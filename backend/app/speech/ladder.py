@@ -1,4 +1,4 @@
-"""The speech-in fallback ladder: Sarvam -> Groq Whisper (language te) -> None (picture tiles).
+"""The speech-in fallback ladder: Sarvam -> Groq Whisper -> None (picture tiles).
 
 Why: on stage the mic must never dead-end. Each engine is tried in order; a failure is recorded
 in ``path_used`` ("stt:sarvam:402") and the next engine is tried. An engine that failed with a
@@ -15,6 +15,7 @@ from collections.abc import Callable, Sequence
 import httpx
 
 from app.config import Settings
+from app.contracts import DEFAULT_LANGUAGE, Language
 from app.data import Family, load_family
 from app.speech.base import SpeechToText, SttError
 
@@ -47,9 +48,12 @@ class SpeechLadder:
     def chain(self) -> list[SpeechToText]:
         return list(self._chain)
 
-    async def transcribe(self, audio: bytes, mime: str) -> tuple[str | None, list[str]]:
+    async def transcribe(
+        self, audio: bytes, mime: str, *, language: Language = DEFAULT_LANGUAGE
+    ) -> tuple[str | None, list[str]]:
         """(transcript or None, path_used) e.g. ("video call chinna", ["stt:sarvam"]) or
-        (None, ["stt:sarvam:402", "stt:whisper:timeout", "stt:none"])."""
+        (None, ["stt:sarvam:402", "stt:whisper:timeout", "stt:none"]). Every rung is asked for the
+        same language, so a fallback never silently decodes her English with the Telugu model."""
         path: list[str] = []
         if not audio:
             return None, ["stt:none"]
@@ -62,7 +66,7 @@ class SpeechLadder:
                 path.append(f"stt:{engine.name}:off")
                 continue
             try:
-                text = await engine.transcribe(audio, mime)
+                text = await engine.transcribe(audio, mime, language=language)
             except SttError as exc:
                 if exc.cooldown_s > 0:
                     self._cooldown_until[engine.name] = now + exc.cooldown_s

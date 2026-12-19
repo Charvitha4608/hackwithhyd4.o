@@ -4,6 +4,7 @@
  * Throws ApiError on a non-2xx answer (FastAPI's {"detail": ...} is kept in `detail`).
  */
 import { API_BASE } from './config'
+import { DEFAULT_LANGUAGE } from './contracts'
 import type {
   ApprovalRequest,
   ApprovalStatus,
@@ -22,6 +23,7 @@ import type {
   GuidanceResponse,
   HealthResponse,
   IntentTextRequest,
+  Language,
   MemorySummaryResponse,
   NotebookResponse,
   SafetyCheckRequest,
@@ -79,10 +81,11 @@ export const api = {
   sessionEnd: (body: SessionEndRequest) => post<SessionEndResponse>('/session/end', body),
 
   // voice
-  voiceIntent: (audio: Blob, elderId: Slug) => {
+  voiceIntent: (audio: Blob, elderId: Slug, language: Language = DEFAULT_LANGUAGE) => {
     const form = new FormData()
     form.append('audio', audio, 'request.webm')
     form.append('elder_id', elderId)
+    form.append('language', language)
     return post<VoiceIntentResponse>('/voice/intent', form)
   },
   voiceIntentText: (body: IntentTextRequest) => post<VoiceIntentResponse>('/voice/intent_text', body),

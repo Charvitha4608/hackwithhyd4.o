@@ -3,7 +3,8 @@
 Request shape (verified in the Gate 0 spike, 16 Dec, and docs.sarvam.ai on 17 Dec):
 ``POST https://api.sarvam.ai/speech-to-text``, header ``api-subscription-key``, multipart
 ``file`` + form fields ``model=saaras:v4``, ``mode`` (``transcribe`` or ``codemix``, never
-``translate``: it turns the nickname "chinna" into "little one"), ``language_code=te-IN`` and
+``translate``: it turns the nickname "chinna" into "little one"), ``language_code`` (BCP-47 for
+the language she chose, ``te-IN`` by default) and
 ``keyterms`` = ONE form field holding a JSON array (saaras:v4 only; max 50 terms x 64 chars).
 Browser WebM is sent as plain ``audio/webm`` (without ``;codecs=opus``).
 
@@ -25,12 +26,15 @@ from collections.abc import Sequence
 import httpx
 
 from app.config import SARVAM_STT_MODEL, Settings
+from app.contracts import DEFAULT_LANGUAGE, Language
 from app.data import Family, load_family
 from app.health import HEALTH
 from app.speech.base import SarvamCreditsEmpty, SttUnavailable, check_length, filename_for, plain_mime
 
 SARVAM_STT_URL = "https://api.sarvam.ai/speech-to-text"
-LANGUAGE_CODE = "te-IN"
+#: Saaras wants BCP-47 ("te-IN"), not the bare ISO code the rest of the app passes around.
+LANGUAGE_CODES: dict[str, str] = {"te": "te-IN", "en": "en-IN", "hi": "hi-IN", "ta": "ta-IN", "kn": "kn-IN"}
+LANGUAGE_CODE = LANGUAGE_CODES[DEFAULT_LANGUAGE]
 AUTH_HEADER = "api-subscription-key"
 #: a 30 s clip takes a few seconds to transcribe; the phone shows a filler sound meanwhile
 SARVAM_TIMEOUT_S = 10.0
@@ -103,13 +107,17 @@ class SarvamSTT:
             await self._http.aclose()
             self._http = None
 
-    def form_fields(self) -> dict[str, str]:
-        fields = {"model": SARVAM_STT_MODEL, "mode": self._settings.sarvam_stt_mode, "language_code": LANGUAGE_CODE}
+    def form_fields(self, language: Language = DEFAULT_LANGUAGE) -> dict[str, str]:
+        fields = {
+            "model": SARVAM_STT_MODEL,
+            "mode": self._settings.sarvam_stt_mode,
+            "language_code": LANGUAGE_CODES.get(language, LANGUAGE_CODE),
+        }
         if self.keyterms:
             fields["keyterms"] = json.dumps(self.keyterms[:MAX_KEYTERMS], ensure_ascii=False)
         return fields
 
-    async def transcribe(self, audio: bytes, mime: str) -> str:
+    async def transcribe(self, audio: bytes, mime: str, *, language: Language = DEFAULT_LANGUAGE) -> str:
         key = self._settings.sarvam_api_key
         if not key:
             raise SttUnavailable("off", "no SARVAM_API_KEY")
@@ -122,7 +130,7 @@ class SarvamSTT:
             resp = await self._http.post(
                 SARVAM_STT_URL,
                 headers={AUTH_HEADER: key},
-                data=self.form_fields(),
+                data=self.form_fields(language),
                 files={"file": (filename_for(kind), audio, kind)},
                 timeout=SARVAM_TIMEOUT_S,
             )

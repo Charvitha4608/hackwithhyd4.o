@@ -13,6 +13,8 @@ import struct
 import wave
 from typing import Protocol, runtime_checkable
 
+from app.contracts import DEFAULT_LANGUAGE, Language
+
 #: Sarvam synchronous speech-to-text limit
 MAX_AUDIO_SECONDS = 30.0
 #: ~30 s of browser Opus at 128 kbit/s is ~480 KB; 2 MB leaves room for higher bitrates
@@ -72,7 +74,8 @@ class SpeechToText(Protocol):
         """False when the engine cannot be called at all (no API key)."""
         ...
 
-    async def transcribe(self, audio: bytes, mime: str) -> str:
+    async def transcribe(self, audio: bytes, mime: str, *, language: Language = DEFAULT_LANGUAGE) -> str:
+        """``language`` is keyword-only with a default so every existing caller stays Telugu."""
         ...
 
 

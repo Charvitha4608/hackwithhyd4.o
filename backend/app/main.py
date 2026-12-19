@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import cast
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +20,8 @@ from fastapi.responses import JSONResponse
 
 from app.config import APP_VERSION, get_settings
 from app.contracts import (
+    DEFAULT_LANGUAGE,
+    LANGUAGES,
     ApprovalRequest,
     ApprovalStatus,
     ChartResponse,
@@ -36,6 +39,7 @@ from app.contracts import (
     GuidanceResponse,
     HealthResponse,
     IntentTextRequest,
+    Language,
     MemorySummaryResponse,
     NotebookResponse,
     SafetyCheckRequest,
@@ -160,7 +164,8 @@ async def session_end(body: SessionEndRequest) -> SessionEndResponse:
 
 @router.post("/voice/intent", response_model=VoiceIntentResponse)
 async def voice_intent(request: Request) -> VoiceIntentResponse:
-    """multipart: ``audio`` (WebM/Opus) + ``elder_id``. Parsed with the stdlib (no new deps)."""
+    """multipart: ``audio`` (WebM/Opus) + ``elder_id``, optional ``language`` (default Telugu).
+    Parsed with the stdlib (no new deps)."""
     limit = MAX_AUDIO_BYTES + FORM_OVERHEAD_BYTES
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
@@ -177,7 +182,13 @@ async def voice_intent(request: Request) -> VoiceIntentResponse:
     if elder is None or audio is None:
         raise HTTPException(status_code=422, detail="fields 'audio' and 'elder_id' are required")
     elder_id = elder.data.decode("utf-8", "replace").strip()
-    return await get_runtime().voice_intent_audio(elder_id, audio.data, audio.content_type or "audio/webm")
+    chosen = form.get("language")
+    language = chosen.data.decode("utf-8", "replace").strip().lower() if chosen else DEFAULT_LANGUAGE
+    if language not in LANGUAGES:
+        raise HTTPException(status_code=422, detail=f"unknown language {language!r}")
+    return await get_runtime().voice_intent_audio(
+        elder_id, audio.data, audio.content_type or "audio/webm", cast(Language, language)
+    )
 
 
 @router.post("/voice/intent_text", response_model=VoiceIntentResponse)

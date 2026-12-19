@@ -17,7 +17,8 @@
  */
 import { createContext, createElement, useContext, type ReactNode } from 'react'
 import { createStore, useStore, type StoreApi } from 'zustand'
-import type { ElementId, InboxMessage, MemoryMode, PayLink, ScreenId, Slug } from './contracts'
+import { DEFAULT_LANGUAGE } from './contracts'
+import type { ElementId, InboxMessage, Language, MemoryMode, PayLink, ScreenId, Slug } from './contracts'
 import { DEFAULT_NEW_PAYEE_MASKED, isPhoneScreen } from './phone/catalogue'
 import { isSecureScreen } from './phone/secure'
 import {
@@ -121,6 +122,8 @@ export interface PhoneState {
   /** judge toggles */
   subtitles: boolean
   blurText: boolean
+  /** the language she speaks into the microphone; sent with POST /voice/intent */
+  language: Language
 
   /** who is using the phone, and the demo day / memory switch */
   elderId: Slug | null
@@ -159,6 +162,7 @@ export interface PhoneActions {
   setStatusTime: (hhmm: string) => void
   setSubtitles: (on: boolean) => void
   setBlurText: (on: boolean) => void
+  setLanguage: (language: Language) => void
   setElder: (elderId: Slug | null) => void
   setDay: (day: number) => void
   setMemory: (mode: MemoryMode) => void
@@ -187,6 +191,7 @@ const INITIAL: PhoneState = {
   // all still shows its subtitle (speech-out ladder, see session/match.ts showSubtitle).
   subtitles: false,
   blurText: false,
+  language: DEFAULT_LANGUAGE,
   elderId: null,
   day: 1,
   memory: 'on',
@@ -343,6 +348,7 @@ export function createPhoneStore(initial: Partial<PhoneState> = {}): PhoneStoreA
       },
       setSubtitles: (on) => set({ subtitles: on }),
       setBlurText: (on) => set({ blurText: on }),
+      setLanguage: (language) => set({ language }),
       setElder: (elderId) => set({ elderId }),
       setDay: (day) => set({ day: Math.max(1, Math.round(day)) }),
       setMemory: (mode) => set({ memory: mode }),

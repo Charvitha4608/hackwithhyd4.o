@@ -9,9 +9,11 @@ from __future__ import annotations
 import re
 
 from app.contracts import (
+    DEFAULT_LANGUAGE,
     LINE_ID_PATTERN,
     ClipSlot,
     ClipSlotsResponse,
+    Language,
     VoiceIntentResponse,
     VoiceLinesResponse,
 )
@@ -46,10 +48,12 @@ class VoiceMixin(ViewsMixin):
         outcome = await self.intent.understand(text, elder_id)
         return self._voice_response(elder_id, text, ["stt:text"], outcome)
 
-    async def voice_intent_audio(self, elder_id: str, audio: bytes, mime: str) -> VoiceIntentResponse:
+    async def voice_intent_audio(
+        self, elder_id: str, audio: bytes, mime: str, language: Language = DEFAULT_LANGUAGE
+    ) -> VoiceIntentResponse:
         """Sarvam -> Whisper -> None (picture tiles). Never raises for a service failure."""
         self.elder_or_404(elder_id)
-        transcript, stt_path = await self.speech.transcribe(audio, mime)
+        transcript, stt_path = await self.speech.transcribe(audio, mime, language=language)
         outcome = await self.intent.understand(transcript, elder_id)
         return self._voice_response(elder_id, transcript, list(stt_path), outcome)
 

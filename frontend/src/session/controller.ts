@@ -1003,7 +1003,7 @@ export class SessionController {
       return
     }
     try {
-      const res = await api.voiceIntent(blob, this.elderId)
+      const res = await api.voiceIntent(blob, this.elderId, this.phone.getState().language)
       this.ui.getState().patch({ listening: 'idle' })
       this.handleVoice(res)
     } catch (err) {

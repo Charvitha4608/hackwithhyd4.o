@@ -1,8 +1,9 @@
 """Groq Whisper speech-to-text: the fallback rung when Sarvam is down or out of credits.
 
 ``POST https://api.groq.com/openai/v1/audio/transcriptions`` (multipart): ``file``,
-``model=settings.whisper_model``, ``language=te`` (forcing Telugu improves accuracy and latency
-per Groq's docs), ``response_format=json`` (answer ``{"text": ...}``), ``temperature=0``.
+``model=settings.whisper_model``, ``language`` (the bare ISO code she chose, Telugu by default;
+forcing one language improves accuracy and latency per Groq's docs), ``response_format=json``
+(answer ``{"text": ...}``), ``temperature=0``.
 Uses the Groq key; a 429 here shares the organisation's limits with intent classification.
 """
 
@@ -13,12 +14,12 @@ import time
 import httpx
 
 from app.config import Settings
+from app.contracts import DEFAULT_LANGUAGE, Language
 from app.health import HEALTH
 from app.llm.intent import parse_retry_after
 from app.speech.base import SttUnavailable, filename_for, plain_mime
 
 WHISPER_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
-WHISPER_LANGUAGE = "te"
 WHISPER_TIMEOUT_S = 10.0
 #: Groq free-tier upload limit
 WHISPER_MAX_BYTES = 25 * 1024 * 1024
@@ -41,15 +42,15 @@ class WhisperSTT:
             await self._http.aclose()
             self._http = None
 
-    def form_fields(self) -> dict[str, str]:
+    def form_fields(self, language: Language = DEFAULT_LANGUAGE) -> dict[str, str]:
         return {
             "model": self._settings.whisper_model,
-            "language": WHISPER_LANGUAGE,
+            "language": language,
             "response_format": "json",
             "temperature": "0",
         }
 
-    async def transcribe(self, audio: bytes, mime: str) -> str:
+    async def transcribe(self, audio: bytes, mime: str, *, language: Language = DEFAULT_LANGUAGE) -> str:
         key = self._settings.groq_api_key
         if not key:
             raise SttUnavailable("off", "no GROQ_API_KEY")
@@ -63,7 +64,7 @@ class WhisperSTT:
             resp = await self._http.post(
                 WHISPER_URL,
                 headers={"Authorization": f"Bearer {key}"},
-                data=self.form_fields(),
+                data=self.form_fields(language),
                 files={"file": (filename_for(kind), audio, kind)},
                 timeout=WHISPER_TIMEOUT_S,
             )

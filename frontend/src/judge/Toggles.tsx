@@ -6,7 +6,7 @@
  * caller owns the request; this component only reports what the judge chose.
  */
 import { useEffect, useState, type FormEvent } from 'react'
-import type { DemoState, DemoStateRequest, MemoryMode, Slug } from '../contracts'
+import type { DemoState, DemoStateRequest, Language, MemoryMode, Slug } from '../contracts'
 import { Icon } from '../dashboard/icons'
 import { FOCUS_RING, Photo, formatSimDateTime } from '../dashboard/shared'
 
@@ -24,6 +24,26 @@ export const DEFAULT_ELDERS: readonly ElderChoice[] = [
   { id: 'nanna', name: 'Nanna' },
 ]
 
+export interface LanguageChoice {
+  id: Language
+  name: string
+  /** false = offered so judges can see the roadmap, but there is no speech pack behind it yet */
+  ready: boolean
+}
+
+/**
+ * The language she speaks into the microphone. Telugu and English are wired end to end; the
+ * other three are shown disabled on purpose, so the picker does not promise what it cannot do.
+ * English names (not native script) because this is the judge panel, which she never sees.
+ */
+export const LANGUAGE_CHOICES: readonly LanguageChoice[] = [
+  { id: 'te', name: 'Telugu', ready: true },
+  { id: 'en', name: 'English', ready: true },
+  { id: 'hi', name: 'Hindi', ready: false },
+  { id: 'ta', name: 'Tamil', ready: false },
+  { id: 'kn', name: 'Kannada', ready: false },
+]
+
 export interface TogglesProps {
   value: DemoState | null
   onChange: (req: DemoStateRequest) => void
@@ -31,6 +51,9 @@ export interface TogglesProps {
   blur: boolean
   onToggleSubtitles: () => void
   onToggleBlur: () => void
+  /** the language she speaks; frontend-only, so it never waits on /demo/state */
+  language: Language
+  onLanguage: (language: Language) => void
   /** disable the controls while a /demo/state request is in flight */
   busy?: boolean
   elders?: readonly ElderChoice[]
@@ -55,6 +78,8 @@ export function Toggles({
   blur,
   onToggleSubtitles,
   onToggleBlur,
+  language,
+  onLanguage,
   busy = false,
   elders = DEFAULT_ELDERS,
 }: TogglesProps) {
@@ -147,6 +172,27 @@ export function Toggles({
             Go
           </button>
         </form>
+      </div>
+
+      {/* The language she speaks (Telugu and English only; the rest show the roadmap) */}
+      <div className="flex overflow-hidden rounded-xl ring-2 ring-slate-300" role="radiogroup" aria-label="Language she speaks">
+        {LANGUAGE_CHOICES.map((l) => {
+          const active = language === l.id
+          return (
+            <button
+              key={l.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={!l.ready}
+              title={l.ready ? `She speaks ${l.name}` : `${l.name}: no speech pack yet`}
+              onClick={() => !active && onLanguage(l.id)}
+              className={segment(active)}
+            >
+              {l.name}
+            </button>
+          )
+        })}
       </div>
 
       {/* Display toggles */}

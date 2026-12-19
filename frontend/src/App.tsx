@@ -208,6 +208,7 @@ function PhonePage() {
   const target = useSahay((s) => s.currentTarget)
   const subtitles = usePhoneStore((s) => s.subtitles)
   const blur = usePhoneStore((s) => s.blurText)
+  const language = usePhoneStore((s) => s.language)
   const [busy, setBusy] = useState(false)
 
   return (
@@ -230,6 +231,8 @@ function PhonePage() {
             await c.setDemo(req)
             setBusy(false)
           }}
+          language={language}
+          onLanguage={(l) => phoneStore.getState().setLanguage(l)}
           subtitles={subtitles}
           blur={blur}
           onToggleSubtitles={() => phoneStore.getState().setSubtitles(!subtitles)}
@@ -287,10 +290,11 @@ export default function App() {
       msg = `reset: ${errorMessage(err)}`
     }
     const phone = phoneStore.getState()
-    const keep = { subtitles: phone.subtitles, blur: phone.blurText }
+    const keep = { subtitles: phone.subtitles, blur: phone.blurText, language: phone.language }
     phone.resetAll()
     phoneStore.getState().setSubtitles(keep.subtitles)
     phoneStore.getState().setBlurText(keep.blur)
+    phoneStore.getState().setLanguage(keep.language)
     await c.loadDemo()
     setResetSeq((n) => n + 1)
     return msg

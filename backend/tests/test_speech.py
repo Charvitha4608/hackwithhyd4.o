@@ -114,6 +114,36 @@ async def test_sarvam_request_shape() -> None:
     assert status.state == "ok" and status.rung == "saaras:v4"
 
 
+async def test_english_reaches_both_engines_and_telugu_stays_the_default() -> None:
+    """The one thing a language picker must do: the chosen language reaches the service. Sarvam
+    wants BCP-47 ("en-IN"), Whisper the bare code ("en"); a caller that says nothing gets Telugu."""
+    rec = Recorder({SARVAM_STT_URL: [httpx.Response(200, json={"transcript": "video call chinna"})]})
+    sarvam = SarvamSTT(live_settings(), rec.client(), keyterms=[])
+    await sarvam.transcribe(WEBM, "audio/webm", language="en")
+    assert form_field(rec.requests[0].content, "language_code") == "en-IN"
+    assert sarvam.form_fields()["language_code"] == "te-IN"
+
+    rec = Recorder({WHISPER_URL: [httpx.Response(200, json={"text": "video call chinna"})]})
+    whisper = WhisperSTT(live_settings(), rec.client())
+    await whisper.transcribe(WEBM, "audio/webm", language="en")
+    assert form_field(rec.requests[0].content, "language") == "en"
+    assert whisper.form_fields()["language"] == "te"
+
+
+async def test_ladder_asks_every_rung_for_the_same_language() -> None:
+    """A fallback must not decode her English with the Telugu model."""
+    first = FakeSTT(name="first", fail_with=SttUnavailable("500", "boom"))
+    second = FakeSTT(name="second")
+    ladder = SpeechLadder([first, second])
+    assert await ladder.transcribe(b"text:hello", "audio/webm", language="en") == (
+        "hello",
+        ["stt:first:500", "stt:second"],
+    )
+    assert first.languages == ["en"] and second.languages == ["en"]
+    await ladder.transcribe(b"text:hello", "audio/webm")
+    assert second.languages == ["en", "te"]
+
+
 def test_default_mode_is_transcribe_and_keyterms_start_with_chinna() -> None:
     stt = SarvamSTT(live_settings())
     assert stt.form_fields()["mode"] == "transcribe"

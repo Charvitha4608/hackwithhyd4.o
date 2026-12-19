@@ -55,6 +55,13 @@ export type AppId = "home" | "phone" | "call" | "chat" | "bank" | "messages" | "
 export type TaskId = "video_call" | "send_money" | "stop_switch";
 export type Intent = "video_call" | "send_money" | "im_lost" | "stop_switch" | "small_talk" | "unknown";
 export type MemoryMode = "on" | "off";
+/**
+ * The language she speaks into the microphone. Only "te" and "en" are wired up end to end:
+ * the other three are here so the picker can offer them without a contract change.
+ */
+export type Language = "te" | "en" | "hi" | "ta" | "kn";
+/** Telugu unless the request says otherwise. */
+export const DEFAULT_LANGUAGE: Language = "te";
 export type Colour =
   | "green" | "red" | "grey" | "blue" | "yellow" | "orange" | "purple" | "white" | "black";
 export type Role =
