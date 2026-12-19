@@ -605,7 +605,9 @@ _METRICS: tuple[tuple[str, str, str], ...] = (
     ("understood_first_time", "Steps done right first time, without help (Amma, simulated)", "share of steps"),
     ("retention_after_gap", "Help needed on the first session after days away (Amma, simulated)",
      "share of steps"),
-    ("api_calls_per_session", "Voice lines + speech/intent + Hindsight calls per session (Amma, simulated)",
+    # A cost metric, not an outcome: it says what one session costs to run, so it is named that
+    # way on the chart and never read as "memory made her better".
+    ("api_calls_per_session", "Cost per session: voice lines + speech/intent + Hindsight calls (Amma, simulated)",
      "calls per session"),
 )
 

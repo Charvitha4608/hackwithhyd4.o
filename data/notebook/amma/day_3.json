@@ -13,7 +13,7 @@
     {
       "name": "amma-usual-slips",
       "title_en": "Amma's usual slips",
-      "content": "- Taps the clock icon (Recents) next to the star at step find_star: once, last on Wed 25 Nov. Sahay now warns before this step.",
+      "content": "- Taps the clock icon (Recents) next to the star at the Find star (video call) step: once, last on Wed 25 Nov. Sahay now warns before this step.",
       "based_on": [
         "scoreboard (simulated template)"
       ]

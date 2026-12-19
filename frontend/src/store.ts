@@ -124,6 +124,8 @@ export interface PhoneState {
   blurText: boolean
   /** the language she speaks into the microphone; sent with POST /voice/intent */
   language: Language
+  /** small names under icons, in the elder's language (src/i18n.tsx) */
+  smallNames: boolean
 
   /** who is using the phone, and the demo day / memory switch */
   elderId: Slug | null
@@ -163,6 +165,7 @@ export interface PhoneActions {
   setSubtitles: (on: boolean) => void
   setBlurText: (on: boolean) => void
   setLanguage: (language: Language) => void
+  setSmallNames: (on: boolean) => void
   setElder: (elderId: Slug | null) => void
   setDay: (day: number) => void
   setMemory: (mode: MemoryMode) => void
@@ -192,6 +195,9 @@ const INITIAL: PhoneState = {
   subtitles: false,
   blurText: false,
   language: DEFAULT_LANGUAGE,
+  // On: a short name under each icon in her own language (src/i18n.tsx). The icons, colours,
+  // positions and spoken lines are unchanged, so a non-reader loses nothing.
+  smallNames: true,
   elderId: null,
   day: 1,
   memory: 'on',
@@ -349,6 +355,7 @@ export function createPhoneStore(initial: Partial<PhoneState> = {}): PhoneStoreA
       setSubtitles: (on) => set({ subtitles: on }),
       setBlurText: (on) => set({ blurText: on }),
       setLanguage: (language) => set({ language }),
+      setSmallNames: (on) => set({ smallNames: on }),
       setElder: (elderId) => set({ elderId }),
       setDay: (day) => set({ day: Math.max(1, Math.round(day)) }),
       setMemory: (mode) => set({ memory: mode }),

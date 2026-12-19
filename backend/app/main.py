@@ -54,7 +54,7 @@ from app.contracts import (
     VoiceIntentResponse,
     VoiceLinesResponse,
 )
-from app.health import HEALTH, SERVICE_NAMES  # noqa: F401 (SERVICE_NAMES re-exported for tests)
+from app.health import HEALTH, SERVICE_NAMES, public_snapshot  # noqa: F401 (SERVICE_NAMES re-exported for tests)
 from app.runtime import RuntimeProblem, drop_runtime, get_runtime, peek_demo
 from app.runtime.multipart import MultipartError, parse_form
 from app.speech.base import MAX_AUDIO_BYTES
@@ -105,7 +105,7 @@ def health() -> HealthResponse:
     """Per-service status and fallback rung (drives the judge status bar). No network calls.
     ``sim_now`` follows the demo state (Day toggle)."""
     settings = get_settings()
-    services = HEALTH.snapshot(settings)
+    services = public_snapshot(settings)
     degraded = any(s.state == "down" for s in services.values())
     return HealthResponse(
         status="degraded" if degraded else "ok",

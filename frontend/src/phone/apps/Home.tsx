@@ -1,9 +1,12 @@
 /**
- * home.main: four big app icons, no labels (she recognises shapes and colours, not words).
+ * home.main: four big app icons. She recognises shapes and colours; a small name under each, in
+ * her language, helps elders and family who read (src/i18n.tsx; off with "Small names").
  * Positions are fixed by CONTRACTS section 2 because spoken directions name them
  * ("the green round button with the handset, bottom left").
+ * Chat is violet, not a second green: Phone and Chat sat side by side in the same green.
  */
 import { ChatBubbleIcon, EnvelopeIcon, HandsetIcon, RupeeCoinIcon } from '../../icons'
+import { SmallName } from '../../i18n'
 import { usePhoneStore } from '../../store'
 import { Digits, PersonPhoto, ScreenRoot, Tap } from '../Tap'
 
@@ -31,40 +34,44 @@ export function Home() {
           label="messages"
           icon="envelope"
           colour="yellow"
-          className="flex items-center justify-center rounded-[36px] bg-amber-300 text-amber-900 shadow-md"
+          className="relative flex items-center justify-center rounded-[36px] bg-amber-300 text-amber-900 shadow-md"
           style={{ width: ICON_PX, height: ICON_PX }}
         >
           <EnvelopeIcon size={72} strokeWidth={2.2} />
+          <SmallName k="home.messages" />
         </Tap>
         <Tap
           sid="home.app.bank"
           label="DemoBank"
           icon="rupee_coin"
           colour="blue"
-          className="flex items-center justify-center rounded-[36px] bg-blue-600 text-amber-200 shadow-md"
+          className="relative flex items-center justify-center rounded-[36px] bg-blue-600 text-amber-200 shadow-md"
           style={{ width: ICON_PX, height: ICON_PX }}
         >
           <RupeeCoinIcon size={76} strokeWidth={2} />
+          <SmallName k="home.bank" />
         </Tap>
         <Tap
           sid="home.app.phone"
           label="phone"
           icon="handset"
           colour="green"
-          className="flex items-center justify-center rounded-full bg-green-600 text-white shadow-md"
+          className="relative flex items-center justify-center rounded-full bg-green-600 text-white shadow-md"
           style={{ width: ICON_PX, height: ICON_PX }}
         >
           <HandsetIcon size={66} />
+          <SmallName k="home.phone" />
         </Tap>
         <Tap
           sid="home.app.chat"
           label="chat"
           icon="chat_bubble"
-          colour="green"
-          className="flex items-center justify-center rounded-full bg-emerald-400 text-white shadow-md"
+          colour="purple"
+          className="relative flex items-center justify-center rounded-full bg-violet-600 text-white shadow-md"
           style={{ width: ICON_PX, height: ICON_PX }}
         >
           <ChatBubbleIcon size={68} />
+          <SmallName k="home.chat" />
         </Tap>
       </div>
     </ScreenRoot>

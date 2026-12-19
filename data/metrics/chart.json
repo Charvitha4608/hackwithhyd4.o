@@ -633,7 +633,7 @@
     },
     {
       "metric_id": "api_calls_per_session",
-      "title_en": "Voice lines + speech/intent + Hindsight calls per session (Amma, simulated)",
+      "title_en": "Cost per session: voice lines + speech/intent + Hindsight calls (Amma, simulated)",
       "unit": "calls per session",
       "series": [
         {

@@ -78,8 +78,8 @@ export function Practice({ elderId, day, memory }: PracticeProps) {
         <Card title="Practice with pretend money" icon="coin">
           <PracticeStages practice={d.practice} />
           <p className="mt-4 text-base text-slate-500">
-            Sahay decides "ready" from her own record (no AI guess): 3 practice runs in a row with no slip at the payee,
-            amount or Pay step and no rescue.
+            Ready after 3 clean practice runs in a row: no slip at the person, the amount or the Pay step, and no help
+            needed. Sahay counts this from her own record.
           </p>
         </Card>
       )}

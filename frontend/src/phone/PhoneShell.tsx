@@ -12,6 +12,7 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { PHONE_HEIGHT, PHONE_WIDTH } from '../config'
 import { BatteryIcon, CircleIcon, NavBackIcon, PlayMoneyIcon, SignalIcon, SquareIcon, WifiIcon } from '../icons'
+import { SmallName } from '../i18n'
 import { PhoneStoreProvider, usePhoneStore, type PhoneStoreApi } from '../store'
 import { isPhoneScreen } from './catalogue'
 import { SCREEN_COMPONENTS } from './screens'
@@ -85,7 +86,8 @@ function NavBar() {
 
 /**
  * Practice mode marker: a tinted background and a diagonal pattern of play-money notes.
- * No words: "PRACTICE" may not appear on the phone (invariant 9), so the pictogram is the sign.
+ * The pictogram is the sign; a small "Practice money" name in her language sits in one corner,
+ * because the pattern alone can look like a glitch.
  */
 function PracticeWatermark() {
   const patternId = `sahay-play-money-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
@@ -109,6 +111,9 @@ function PracticeWatermark() {
       <div className="absolute inset-0 flex items-center justify-center text-amber-700/10">
         <PlayMoneyIcon size={340} className="-rotate-30" strokeWidth={1.4} />
       </div>
+      <span className="absolute left-4 top-9 rounded-full bg-amber-100/90 px-3 py-1 ring-1 ring-amber-300">
+        <SmallName k="practice.badge" place="inline" size="sm" className="text-amber-800" />
+      </span>
     </div>
   )
 }
@@ -130,13 +135,15 @@ export interface PhoneShellProps {
   scale?: number
   /** Upper bound when fitting (default 1: never larger than real size). */
   maxScale?: number
+  /** Lower bound when fitting (default 0.3). The grandparent page passes ~0.7 so targets stay big. */
+  minScale?: number
   /** Another phone instance (split screen); defaults to the global phone store. */
   store?: PhoneStoreApi
   className?: string
 }
 
 /** Fit OUTER_W x OUTER_H into the container (or the rest of the viewport if it has no height). */
-function useFitScale(fixed: number | undefined, maxScale: number) {
+function useFitScale(fixed: number | undefined, maxScale: number, minScale: number) {
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(fixed ?? 1)
 
@@ -151,7 +158,7 @@ function useFitScale(fixed: number | undefined, maxScale: number) {
       const r = el.getBoundingClientRect()
       const availW = r.width
       const availH = r.height >= 120 ? r.height : window.innerHeight - Math.max(0, r.top) - 16
-      setScale(fitScale(availW, availH, OUTER_W, OUTER_H, maxScale))
+      setScale(fitScale(availW, availH, OUTER_W, OUTER_H, maxScale, minScale))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -161,7 +168,7 @@ function useFitScale(fixed: number | undefined, maxScale: number) {
       ro.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [fixed, maxScale])
+  }, [fixed, maxScale, minScale])
 
   return { box, scale }
 }
@@ -201,8 +208,8 @@ function Frame({ overlay, scale }: { overlay?: ReactNode; scale: number }) {
   )
 }
 
-export function PhoneShell({ overlay, scale, maxScale = 1, store, className = '' }: PhoneShellProps) {
-  const fit = useFitScale(scale, maxScale)
+export function PhoneShell({ overlay, scale, maxScale = 1, minScale = 0.3, store, className = '' }: PhoneShellProps) {
+  const fit = useFitScale(scale, maxScale, minScale)
   const inner = (
     <div ref={fit.box} className={`h-full w-full ${className}`}>
       <Frame overlay={overlay} scale={fit.scale} />

@@ -4,7 +4,7 @@
  * Why record in the browser but save by download: production has no writable disk (Render wipes
  * it) and the clip must be a consented, human-checked file. So the page records with MediaRecorder
  * (WebM/Opus where supported), lets you play it back locally, and downloads it. Committing it to
- * frontend/public/clips/ and mapping it in data/clip_map.json is a human step.
+ * frontend/public/clips/ and mapping it in data/clip_map.json is a team step (not shown to families).
  */
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
@@ -69,8 +69,8 @@ export function RecordVoice({ elderName = 'Amma', voiceName = 'Arjun' }: RecordV
           </Badge>
         </div>
         <p className="mt-4 rounded-xl bg-amber-50 p-4 text-base text-amber-950 ring-1 ring-amber-300">
-          Human step: put the saved file in <code className="font-mono">frontend/public/clips/</code> and map the line in{' '}
-          <code className="font-mono">data/clip_map.json</code>. Real recordings only, with consent; never voice cloning.
+          Save each recording and send it to the Sahay team. Only real recordings, made with your consent: Sahay never
+          copies or imitates a voice.
         </p>
         {!supported ? (
           <p role="alert" className="mt-4 text-lg text-amber-900">
@@ -175,9 +175,6 @@ function ClipSlotRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-2xl font-semibold text-slate-900">{slot.subtitle_en ?? slot.line_id}</p>
-          <p className="font-mono text-sm text-slate-500">
-            {slot.line_id} → {slot.clip_file}
-          </p>
         </div>
         {slot.has_clip ? (
           <Badge tone="violet" title={`A recorded clip is mapped: ${elderName} hears ${voiceName}'s voice`}>

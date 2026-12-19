@@ -331,6 +331,19 @@
           "pattern": "^[a-z][a-z0-9_]{0,39}$",
           "title": "Step Id",
           "type": "string"
+        },
+        "why": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Why"
         }
       },
       "required": [

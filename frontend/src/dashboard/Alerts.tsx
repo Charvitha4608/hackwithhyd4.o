@@ -5,6 +5,7 @@
  * sees which memory or rule triggered it (judging: "every decision cites its evidence").
  * Red is used only for STOP alerts.
  */
+import { useState } from 'react'
 import { api } from '../api'
 import type { Alert, Slug } from '../contracts'
 import { ChipRow } from './ChipRow'
@@ -20,6 +21,21 @@ const KIND_META: Record<Alert['kind'], { icon: IconName; label: string; ring: st
 /** Newest first. Pure helper, also used by Overview. */
 export function sortAlerts(alerts: Alert[]): Alert[] {
   return [...alerts].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+}
+
+/** What the Alerts tab can be narrowed to. "all" keeps every kind. */
+export type AlertFilter = 'all' | Alert['kind']
+
+export const ALERT_FILTERS: readonly { id: AlertFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'stop', label: 'Scams stopped' },
+  { id: 'approval', label: 'Approvals' },
+  { id: 'lost', label: 'Got lost' },
+]
+
+/** Pure: the alerts of one kind, or all of them. */
+export function filterAlerts(alerts: Alert[], filter: AlertFilter): Alert[] {
+  return filter === 'all' ? alerts : alerts.filter((a) => a.kind === filter)
 }
 
 export function AlertItem({ alert }: { alert: Alert }) {
@@ -82,10 +98,45 @@ export function Alerts({ elderId, day, memory }: AlertsProps) {
             </button>
           }
         >
-          <AlertList alerts={d.alerts} />
+          <AlertFilterBar alerts={d.alerts} />
         </Card>
       )}
     </ApiView>
+  )
+}
+
+/**
+ * The filter a family member asked for: most visits are "has anything worrying happened?", which
+ * is one kind of alert, not all three. Counts are on the buttons so an empty filter is obvious
+ * before it is chosen.
+ */
+function AlertFilterBar({ alerts }: { alerts: Alert[] }) {
+  const [filter, setFilter] = useState<AlertFilter>('all')
+  const shown = filterAlerts(alerts, filter)
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Show which alerts">
+        {ALERT_FILTERS.map((f) => {
+          const n = filterAlerts(alerts, f.id).length
+          const active = filter === f.id
+          return (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(f.id)}
+              className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-lg font-semibold ring-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400 ${
+                active ? 'bg-sky-800 text-white ring-sky-800' : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              {f.label}
+              <span className={`rounded-full px-2 text-base ${active ? 'bg-sky-700' : 'bg-slate-100 text-slate-600'}`}>{n}</span>
+            </button>
+          )
+        })}
+      </div>
+      <AlertList alerts={shown} />
+    </div>
   )
 }
 

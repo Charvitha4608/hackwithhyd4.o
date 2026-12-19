@@ -1,5 +1,9 @@
 /**
- * The family dashboard: one tabbed page per elder (APP_CONTENTS A2).
+ * The family dashboard: one tabbed page per elder (APP_CONTENTS A2), in two audiences:
+ * - family:   what a son, daughter or grandchild needs (is she safe, is she getting better, what
+ *             can I do): Overview, Alerts, Practice, People and permissions, Teach Sahay, Record
+ *             voice, Promises. No model language (L0, p_known), no file paths.
+ * - insights: the memory evidence judges and presenters look at: Notebook, Skills detail, Chart.
  *
  * Self-contained on purpose: plain props in, every tab fetches its own route through `api`, no
  * global store. Day 3 tabs hide themselves when their feature flag is off (a broken feature is
@@ -57,7 +61,11 @@ export interface DashboardAppProps {
   flags?: Record<string, boolean>
   initialTab?: DashboardTabId
   onTabChange?: (tab: DashboardTabId) => void
+  /** which set of tabs to show (default family) */
+  audience?: DashboardAudience
 }
+
+export type DashboardAudience = 'family' | 'insights'
 
 interface TabDef {
   id: DashboardTabId
@@ -65,30 +73,47 @@ interface TabDef {
   icon: IconName
   /** env flag that must be on for the tab to show */
   flag?: string
+  audience: DashboardAudience
 }
 
 export const DASHBOARD_TABS: readonly TabDef[] = [
-  { id: 'overview', label: 'Overview', icon: 'home' },
-  { id: 'notebook', label: 'Notebook', icon: 'book', flag: 'FEATURE_NOTEBOOK' },
-  { id: 'skills', label: 'Skills', icon: 'chart' },
-  { id: 'alerts', label: 'Alerts', icon: 'bell' },
-  { id: 'practice', label: 'Practice', icon: 'coin', flag: 'FEATURE_PRACTICE' },
-  { id: 'teach', label: 'Teach Sahay', icon: 'pen' },
-  { id: 'voice', label: 'Record voice', icon: 'mic', flag: 'FEATURE_CLIPS' },
-  { id: 'promises', label: 'Promises', icon: 'shield', flag: 'FEATURE_PROMISES' },
-  { id: 'remembers', label: 'What Sahay remembers', icon: 'eye' },
-  { id: 'chart', label: 'Chart', icon: 'chart' },
+  // family
+  { id: 'overview', label: 'Overview', icon: 'home', audience: 'family' },
+  { id: 'alerts', label: 'Alerts', icon: 'bell', audience: 'family' },
+  { id: 'practice', label: 'Practice', icon: 'coin', flag: 'FEATURE_PRACTICE', audience: 'family' },
+  { id: 'remembers', label: 'People and permissions', icon: 'users', audience: 'family' },
+  { id: 'teach', label: 'Teach Sahay', icon: 'pen', audience: 'family' },
+  { id: 'voice', label: 'Record voice', icon: 'mic', flag: 'FEATURE_CLIPS', audience: 'family' },
+  { id: 'promises', label: 'Promises', icon: 'shield', flag: 'FEATURE_PROMISES', audience: 'family' },
+  // insights (demo side)
+  { id: 'notebook', label: 'Notebook', icon: 'book', flag: 'FEATURE_NOTEBOOK', audience: 'insights' },
+  { id: 'skills', label: 'Skills detail', icon: 'steps', audience: 'insights' },
+  { id: 'chart', label: 'Memory ON vs OFF', icon: 'chart', audience: 'insights' },
 ]
 
-/** Tabs whose feature flag is on (runtime flags win over the build-time fallback). */
-export function visibleTabs(flags?: Record<string, boolean>): TabDef[] {
+/** Tabs of one audience whose feature flag is on (runtime flags win over the build-time fallback). */
+export function visibleTabs(flags?: Record<string, boolean>, audience: DashboardAudience = 'family'): TabDef[] {
   const fallback = FEATURES as Record<string, boolean>
-  return DASHBOARD_TABS.filter((t) => !t.flag || (flags?.[t.flag] ?? fallback[t.flag] ?? true))
+  return DASHBOARD_TABS.filter((t) => t.audience === audience && (!t.flag || (flags?.[t.flag] ?? fallback[t.flag] ?? true)))
 }
 
-export function DashboardApp({ elderId, day, memory, elderName, flags, initialTab = 'overview', onTabChange }: DashboardAppProps) {
-  const tabs = visibleTabs(flags)
-  const [selected, setSelected] = useState<DashboardTabId>(initialTab)
+/** Which audience a tab belongs to (routes use it to send an old link to the right page). */
+export function audienceOf(tab: string | null | undefined): DashboardAudience | null {
+  return DASHBOARD_TABS.find((t) => t.id === tab)?.audience ?? null
+}
+
+export function DashboardApp({
+  elderId,
+  day,
+  memory,
+  elderName,
+  flags,
+  initialTab,
+  onTabChange,
+  audience = 'family',
+}: DashboardAppProps) {
+  const tabs = visibleTabs(flags, audience)
+  const [selected, setSelected] = useState<DashboardTabId>(initialTab ?? tabs[0]?.id ?? 'overview')
   const active = tabs.find((t) => t.id === selected) ?? tabs[0]
   const name = elderName ?? humanise(elderId)
   const baseId = useId()
@@ -150,14 +175,18 @@ export function DashboardApp({ elderId, day, memory, elderName, flags, initialTa
   return (
     <div className="flex min-h-full flex-col gap-6 bg-slate-50 p-6 text-slate-900">
       <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-4xl font-extrabold">{name}'s family page</h1>
-        <p className="text-lg text-slate-600">
-          Simulated Day {day} · memory {memory === 'on' ? 'ON' : 'OFF'}
-        </p>
+        <h1 className="text-4xl font-extrabold">{audience === 'family' ? `${name}'s family page` : `What memory has learned about ${name}`}</h1>
+        {audience === 'family' ? (
+          <p className="rounded-full bg-amber-50 px-3 py-1 text-base text-amber-900 ring-1 ring-amber-200">Demo data (simulated people)</p>
+        ) : (
+          <p className="text-lg text-slate-600" title="The Day switch on the Demo page. The Notebook's own slider browses saved days and moves independently of this.">
+            Day switch: day {day} · memory {memory === 'on' ? 'ON' : 'OFF'}
+          </p>
+        )}
       </header>
       <div
         role="tablist"
-        aria-label={`${name}'s family dashboard`}
+        aria-label={audience === 'family' ? `${name}'s family page` : `What memory has learned about ${name}`}
         className="flex flex-wrap gap-2 border-b-2 border-slate-200 pb-3"
         onKeyDown={onKeyDown}
       >

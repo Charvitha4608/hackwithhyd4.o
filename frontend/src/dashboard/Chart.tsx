@@ -1,9 +1,14 @@
 /**
  * Learning chart (Beat 8): memory ON vs OFF per metric, from the replay simulator.
  *
- * Honesty rule (PLAN section 13): every simulated line and chart says "simulated"; the tiny real
- * pilot is drawn separately and labelled "real, n=<pilot_n>". One chart per metric (never a dual
- * axis). Memory OFF is also dashed, so the two series differ by more than colour.
+ * Honesty rule (PLAN section 13): every simulated line and chart says "simulated" (once per title,
+ * plus the page badge); the tiny real pilot is drawn separately and labelled "real, n=<pilot_n>".
+ * One chart per metric (never a dual axis). Memory OFF is also dashed, so the two series differ by
+ * more than colour. Lines are straight segments between the real points (a curve would bulge past
+ * them), and shares are shown as percentages.
+ *
+ * A headline above the charts states the main finding in one sentence, computed from the same
+ * file: spoken help in her last week, memory ON vs OFF.
  */
 import { useState } from 'react'
 import {
@@ -61,7 +66,7 @@ export function Chart() {
           <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-3xl font-extrabold text-slate-900">Does memory help?{simulated ? ' (simulated)' : ''}</h2>
+                <h2 className="text-3xl font-extrabold text-slate-900">Does memory help?</h2>
                 {simulated ? (
                   <Badge tone="amber" title={chart.seed != null ? `replay seed ${chart.seed}` : undefined}>
                     simulated cohort
@@ -79,6 +84,7 @@ export function Chart() {
                 <Icon name={showTable ? 'chart' : 'book'} /> {showTable ? 'Charts' : 'Table view'}
               </button>
             </div>
+            <Headline metrics={chart.metrics} simulated={simulated} />
             <div className="grid gap-6 xl:grid-cols-2">
               {chart.metrics.map((m) => (
                 <MetricChart
@@ -100,8 +106,38 @@ export function Chart() {
 
 const EMPTY: ChartResponse = { simulated: true, metrics: [] }
 
-function seriesName(memory: MemoryMode, simulated: boolean): string {
-  return `${SERIES_STYLE[memory].name}${simulated ? ' (simulated)' : ''}`
+function seriesName(memory: MemoryMode, _simulated: boolean): string {
+  // "simulated" is already on the page badge and in every title; once per chart is enough.
+  return SERIES_STYLE[memory].name
+}
+
+/** A metric whose unit is a share (0..1) is drawn as a percentage. */
+function isShare(metric: ChartMetric): boolean {
+  return /share/i.test(metric.unit)
+}
+
+const pct = (v: number) => `${Math.round(v * 100)}%`
+
+/** Average of the last `n` points of one series, or null. */
+function lastAverage(metric: ChartMetric | undefined, memory: MemoryMode, n = 7): number | null {
+  const pts = metric?.series.find((s) => s.memory === memory)?.points ?? []
+  const tail = pts.slice(-n).map((p) => p.value).filter((v): v is number => typeof v === 'number')
+  return tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : null
+}
+
+/** One sentence with the main number, from the "spoken direction" metric. */
+function Headline({ metrics, simulated }: { metrics: ChartMetric[]; simulated: boolean }) {
+  const m = metrics.find((x) => x.metric_id === 'assistance_per_step')
+  const on = lastAverage(m, 'on')
+  const off = lastAverage(m, 'off')
+  if (on == null || off == null) return null
+  return (
+    <p className="rounded-2xl bg-white p-5 text-xl text-slate-800 shadow-sm ring-1 ring-slate-200">
+      In her last week, Sahay had to speak a direction on <strong className="text-sky-800">{pct(on)}</strong> of steps with
+      memory ON, against <strong className="text-orange-700">{pct(off)}</strong> with memory OFF
+      {simulated ? ' (simulated persona)' : ''}.
+    </p>
+  )
 }
 
 function MetricChart({
@@ -119,7 +155,9 @@ function MetricChart({
 }) {
   const rows = toRows(metric)
   const present = (['on', 'off'] as const).filter((mem) => metric.series.some((s) => s.memory === mem))
-  const title = `${metric.title_en}${simulated ? ' (simulated)' : ''}`
+  // The titles already end "(Amma, simulated)": add the word only when it is missing.
+  const title = simulated && !/simulated/i.test(metric.title_en) ? `${metric.title_en} (simulated)` : metric.title_en
+  const share = isShare(metric)
   const pilotLabel = `real, n=${pilotN ?? '?'}`
 
   return (
@@ -142,7 +180,9 @@ function MetricChart({
               <tr key={r.day} className="border-b border-slate-100">
                 <th scope="row" className="py-1 font-semibold">{r.day}</th>
                 {present.map((mem) => (
-                  <td key={mem} className="py-1 tabular-nums">{r[mem] ?? '–'}</td>
+                  <td key={mem} className="py-1 tabular-nums">
+                    {typeof r[mem] === 'number' ? (share ? pct(r[mem] as number) : r[mem]) : '–'}
+                  </td>
                 ))}
               </tr>
             ))}
@@ -172,18 +212,21 @@ function MetricChart({
               />
               <YAxis
                 tick={{ fill: TEXT_SECONDARY, fontSize: 16 }}
-                width={56}
-                label={{ value: metric.unit, angle: -90, position: 'insideLeft', fill: TEXT_SECONDARY, fontSize: 14 }}
+                width={64}
+                domain={share ? [0, 1] : ['auto', 'auto']}
+                tickFormatter={share ? (v: number) => pct(v) : undefined}
+                label={{ value: share ? '% of steps' : metric.unit, angle: -90, position: 'insideLeft', fill: TEXT_SECONDARY, fontSize: 14 }}
               />
               <Tooltip
                 contentStyle={{ fontSize: 16, borderRadius: 12 }}
                 labelFormatter={(d) => `Day ${String(d)}`}
+                formatter={share ? (v) => (typeof v === 'number' ? pct(v) : String(v)) : undefined}
               />
               <Legend wrapperStyle={{ fontSize: 16, color: TEXT_SECONDARY }} />
               {present.map((mem) => (
                 <Line
                   key={mem}
-                  type="monotone"
+                  type="linear"
                   dataKey={mem}
                   name={seriesName(mem, simulated)}
                   stroke={SERIES_STYLE[mem].colour}

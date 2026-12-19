@@ -1,8 +1,9 @@
 /**
  * Status bar: one dot per external service, polled from GET /api/health every 5 s.
  *
- * Why it is on stage: every fallback ladder (AGENTS.md section 7.5) is visible here, so when Groq
- * rate-limits or Hindsight is slow the presenter can point at an amber dot instead of apologising.
+ * Why it is on stage: every fallback ladder is visible here, so when the understanding model
+ * rate-limits or memory is slow the presenter can point at an amber dot instead of apologising.
+ * Services are shown by what they do (Understanding, Speech, ...), never by vendor or model name.
  * Colours: green ok · amber fallback/fake · dark slate with a cross = down / unreachable · light
  * grey off (no key). No red: red is reserved for the scam STOP (AGENTS 7 UX).
  *
@@ -37,12 +38,26 @@ function Dot({ state }: { state: ServiceState }) {
   )
 }
 
-const SERVICE_NAMES: Record<string, string> = {
-  groq: 'Groq (intent)',
-  sarvam: 'Sarvam (speech)',
-  whisper: 'Whisper (speech fallback)',
-  hindsight: 'Hindsight (memory)',
-  telegram: 'Telegram (family)',
+/** What each service does, shown in place of its key. Hindsight keeps its name: it is the
+ * hackathon's required memory layer and judges look for it. */
+export const SERVICE_NAMES: Record<string, string> = {
+  groq: 'Understanding',
+  sarvam: 'Speech',
+  whisper: 'Backup speech',
+  hindsight: 'Memory (Hindsight)',
+  telegram: 'Family alerts',
+}
+
+/** A service's on-screen name. */
+export function serviceName(key: string): string {
+  return SERVICE_NAMES[key] ?? key
+}
+
+/** Rung text without model ids: "model 1" style names stay, anything with a slash is hidden. */
+export function publicRung(rung: string | null | undefined): string | null {
+  if (!rung) return null
+  if (rung.includes('/') || /gpt|llama|qwen|whisper|saaras|bulbul/i.test(rung)) return 'model'
+  return rung
 }
 
 /** Known services first, extras alphabetically (the backend may add more). */
@@ -55,9 +70,9 @@ export function sortServices(keys: string[]): string[] {
 /** Tooltip text: "fallback · rung keyword · 120 ms · detail". */
 export function describeService(name: string, s: ServiceStatus): string {
   return [
-    SERVICE_NAMES[name] ?? name,
+    serviceName(name),
     s.state,
-    s.rung ? `rung: ${s.rung}` : null,
+    publicRung(s.rung) ? `rung: ${publicRung(s.rung)}` : null,
     s.latency_ms != null ? `${s.latency_ms} ms` : null,
     s.detail,
   ]
@@ -114,20 +129,23 @@ export function StatusBar({ pollMs = HEALTH_POLL_MS, onHealth, memoryOffline = f
             return (
               <span key={key} className="flex items-center gap-2 text-base text-slate-700" title={text} aria-label={text} tabIndex={0}>
                 <Dot state={s.state} />
-                <span className="font-semibold">{key}</span>
-                {s.rung && s.state !== 'ok' ? <span className="text-sm text-slate-500">{s.rung}</span> : null}
+                <span className="font-semibold">{serviceName(key)}</span>
+                {publicRung(s.rung) && s.state !== 'ok' ? <span className="text-sm text-slate-500">{publicRung(s.rung)}</span> : null}
               </span>
             )
           })
         : !error
           ? <span className="text-base text-slate-500">Checking services…</span>
           : null}
+      {/* Honest but not alarming: Hindsight really was not reached, and the saved scoreboard that
+          answered is the same one the Notebook is built from, so guidance is still memory-driven.
+          "memory offline" on its own read as "the memory feature is broken". */}
       {memoryOffline ? (
-        <Badge tone="amber" title="Hindsight was not reachable: the cached skill scoreboard answered">
-          memory offline
+        <Badge tone="amber" title="Hindsight was not reached in time, so her saved snapshot (the cached skill scoreboard behind the Notebook) answered. Guidance still uses her memory.">
+          memory from saved snapshot
         </Badge>
       ) : null}
-      {health?.fake_all ? <Badge tone="amber" title="SAHAY_FAKE_ALL=1: every external service uses its fake">offline mode</Badge> : null}
+      {health?.fake_all ? <Badge tone="amber" title="Offline mode: every outside service uses its stand-in">offline mode</Badge> : null}
       {health ? (
         <span className="ml-auto text-base text-slate-600">
           sim: <span className="font-semibold text-slate-800">{formatSimDateTime(health.sim_now)}</span>

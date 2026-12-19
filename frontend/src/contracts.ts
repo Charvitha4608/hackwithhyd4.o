@@ -302,6 +302,12 @@ export interface PlannedStep {
   kc: Slug;
   hint_level: number;
   effective?: number | null;
+  /**
+   * One short English line naming the record behind this level ("slipped here 5 times, last
+   * seen 7 days ago"). From the deterministic scoreboard, never an LLM; null with memory OFF or
+   * when the step has no history.
+   */
+  why?: string | null;
 }
 
 export interface SessionStartResponse extends GuidanceResponse {

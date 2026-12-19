@@ -11,7 +11,7 @@ import { api } from '../api'
 import type { MemorySummaryResponse, RememberedSession, Slug } from '../contracts'
 import { Icon } from './icons'
 import { taskLabel } from './labels'
-import { SkillBars, SlipList } from './Skills'
+import { SlipList } from './Skills'
 import {
   ApiView,
   BUTTON_BASE,
@@ -74,9 +74,6 @@ function RemembersView({
         <ConsentCard elderId={summary.elder_id} elderName={elderName} consent={summary.consent} onChanged={onChanged} />
         <Card title="Usual slips" icon="compass">
           <SlipList slips={summary.slips} />
-        </Card>
-        <Card title="Skills" icon="chart">
-          <SkillBars skills={summary.skills} compact />
         </Card>
       </div>
       <SessionsCard elderId={summary.elder_id} sessions={summary.sessions ?? []} onChanged={onChanged} />

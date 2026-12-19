@@ -135,3 +135,28 @@ def test_health_reports_flag_changes(
     health, _ = _health(client)
     assert health.flags["FEATURE_APPROVAL"] is False
     assert health.flags["FEATURE_STOP_SWITCH"] is True
+
+
+def test_health_never_shows_model_ids(client: TestClient, monkeypatch: pytest.MonkeyPatch, reload_settings) -> None:
+    """The browser sees "main model" / "backup model N", never a vendor/model id (HEALTH keeps it)."""
+    from app.health import HEALTH, public_rung
+
+    monkeypatch.setenv("SAHAY_FAKE_ALL", "0")
+    for name, value in FAKE_SECRETS.items():
+        monkeypatch.setenv(name, value)
+    settings = reload_settings()
+    first, second = settings.groq_models[0], settings.groq_models[1]
+    assert public_rung("groq", first, settings) == "main model"
+    assert public_rung("groq", second, settings) == "backup model 1"
+    assert public_rung("hindsight", "cache", settings) == "cache"
+    assert public_rung("groq", "vendor/some-model", settings) == "model"
+
+    HEALTH.reset()
+    HEALTH.report("groq", "fallback", rung=second)
+    try:
+        body, text = _health(client)
+        assert body.services["groq"].rung == "backup model 1"
+        for model in settings.groq_models:
+            assert model not in text
+    finally:
+        HEALTH.reset()

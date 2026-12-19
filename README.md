@@ -8,8 +8,51 @@ Why it matters: seniors in India reported ₹4,005 crore of fraud losses in 2025
 
 Everything about Amma, Nanna and their family is **fictional or simulated**. "DemoBank" is a made-up bank. No real bank names, logos, PINs or personal data.
 
+## Try it
+- **Live demo:** https://hackwithhyd4-o.vercel.app (tap Amma's face). Presenters: add `?director=1` or press **D** for the Demo Director.
+- **Backend:** https://hackwithhyd4-o.onrender.com/api/health (free tier: it sleeps when idle, so open this a minute before a demo).
+- **Demo video:** _add the link_ · **Articles and posts:** _add each member's links_
+
+The site has one page per audience, so a grandparent never sees judge tools:
+
+| Page | For | Address | What is on it |
+|---|---|---|---|
+| Grandparent view | Amma, Nanna | `#/` then `#/phone` | Only the phone and Sahay's dock, sized to the window, with small names under every icon in her language. A press-and-hold button in the corner leads to the family page. |
+| Family page | her family | `#/family` | Safety alerts, progress, practice, people and consent, "Teach Sahay", recording a familiar voice, Sahay's Promises |
+| Demo | judges | `#/demo` | The phone at real size plus the judge column: what she said and how it was understood, the memory recalled and retained, why a STOP fired, the screen as Sahay reads it |
+| Memory | judges | `#/dashboard` | The Notebook (Day 1 → Day 21), skill levels, memory ON vs OFF |
+| Compare | judges | `#/compare` | The same request for Amma and Nanna, planned from two different memories |
+
+## Who pays, and why memory is the product
+**The problem is paid for today in fraud and in family time.** Seniors in India lost ₹4,005 crore to fraud in 2025 (source above), and every new smartphone user leans on a grandchild for each step, often over a phone call from another city.
+
+**Who would pay** (proposed, to test in a pilot):
+- **Families:** a grandchild sets Sahay up on Amma's phone and gets the family page: alerts, progress and an Approve/Decline button for large payments to someone new.
+- **Banks and payment apps:** every stopped scam is a loss and a dispute avoided, and every step she learns is a support call saved. Sahay can sit inside a bank's app as an "assisted mode" for older customers.
+- **Telecom and senior-care providers:** guided onboarding for first-time smartphone users, in their own language.
+
+**Why it only works with memory.** Without memory every session is Day 1: the same long help on every step, no warning before her usual slip, no idea who "chinna" is, no scam history. With Hindsight memory, help fades step by step as she learns, Sahay warns her just before the slip she keeps making, and a STOP can say "second fake-police message this month". The chart below is that difference in numbers.
+
+## Results so far (simulated)
+From `data/metrics/chart.json`: the real engine replayed with the fictional Amma persona, memory ON vs OFF (seed 7). Values are averages over her last 7 sessions (days 12–20) unless noted.
+
+| Measure | Memory ON | Memory OFF |
+|---|---|---|
+| Steps where Sahay had to speak a direction | 37% | 100% |
+| Steps done right first time, without help | 89% | 47% |
+| Help needed on the first session after days away (day 19) | 25% | 100% |
+| Usual-slip steps passed without slipping | 100% | 100% |
+| Calls per session (voice lines + speech/intent + memory) | 10.6 | 11.4 |
+
+These are **simulated**: the persona's slip rates and speeds were chosen by construction to tell the story. A real pilot line appears on the chart once `data/metrics/pilot.json` exists.
+
+**Path to real use:** a small consenting pilot (for example 10 elders for two weeks, with their families), measuring the same five numbers from real sessions; Telugu first, with the same small-names dictionary (`frontend/src/i18n.tsx`) for other languages.
+
+## How we built it
+Built by the team in a **Band AI Desktop** room (task board, human-in-the-loop approvals and audit trail: _add screenshots_), with **Hindsight Cloud** as the memory layer. Every spoken Telugu line was checked by a native speaker before it was recorded.
+
 ## The 90-second demo
-Full script, beat by beat: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Open `http://localhost:5173/?director=1` to jump to any beat.
+Full script, beat by beat: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Open the site with `?director=1` (or press **D**) to jump to any beat; phone beats open the Demo page (`#/demo`).
 
 | # | Beat | What you see |
 |---|---|---|
@@ -19,9 +62,9 @@ Full script, beat by beat: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Open `htt
 | 4 | Notebook | Sahay's beliefs about Amma, Day 1 → Day 12, with the changed lines highlighted |
 | 5 | Memory OFF | Same request with memory off: long generic help again, no chips, **0 Hindsight calls** |
 | 6 | Amma vs Nanna | Director → Reset, then the split screen: same request, two memories, two different plans |
-| 7 | Scam STOP | A fake "CBI officer" SMS → full red STOP with rule chips and her own history; one Telegram alert to the family, no Approve button |
-| 8 | Close | Family dashboard + the memory ON vs OFF chart (labelled "simulated") |
+| 7 | Scam STOP | A fake "CBI officer" SMS → full red STOP; the judge column shows the rule chips and her own history; one Telegram alert to the family, no Approve button |
 | 7b | Family approval (longer video) | ₹15,000 to a new payee → the family gets Approve / Decline on Telegram; Pay stays inert until approved |
+| 8 | Close | The memory ON vs OFF chart (labelled "simulated") and the family page |
 
 ## How Hindsight memory is used
 | Hindsight feature | What Sahay does with it |
@@ -116,18 +159,18 @@ Set in `.env`; the frontend reads them from `/api/health`. A broken feature is s
 `SAHAY_FAKE_ALL` (0) · `ALLOW_DEMO_BANK_WRITES` (0, only for `--build-banks`) · `FEATURE_COMMUNITY` (1) · `FEATURE_SOFT_LOCK_L0` (0) · `FEATURE_UNSEEN_APP` (0, not built yet) · `FEATURE_APPROVAL`, `FEATURE_PRACTICE`, `FEATURE_PROMISES`, `FEATURE_CLIPS`, `FEATURE_NOTEBOOK` (1) · `FEATURE_RUSTY` (0) · `FEATURE_STOP_SWITCH` (0).
 
 ## Limits and open issues (honest list)
-- **No Telugu audio yet.** All 86 lines in `data/voice_lines.csv` wait for a native speaker's check (`NEEDS_NATIVE_CHECK`). Until they are approved and rendered, Sahay shows English subtitles only (keep the subtitles toggle on). Agents never write Telugu.
-- **`--build-banks` has not run against real Hindsight yet.** The demo runs from the cached scoreboards and template Notebook pages; the real mental-model text and the live-bank event dates still need one run with a key.
+- **Telugu audio:** 86 of the 87 lines in `data/voice_lines.csv` are approved by a native speaker and rendered; `confirm_small_talk` still waits for its check (`NEEDS_NATIVE_CHECK`).
+- **Small names under icons** (`frontend/src/i18n.tsx`) are drafts until a native speaker approves each one; the "Small names" toggle on the Demo page turns them off.
+- **Notebook pages are still templates.** The demo banks were filled on 17 Dec (`--build-banks`, see `docs/DECISIONS.md`), but the committed pages in `data/notebook/` come from the scoreboard template. Run `replay_simulator.py --build-banks` once more with the key and commit `data/notebook/`, so the Notebook shows Hindsight's own mental-model text instead of "Template snapshot".
 - **Memory Defense** is Enterprise-only on Hindsight Cloud; `privacy.scrub()` does the work either way.
 - **No real pilot numbers** are in the repo yet (`data/metrics/pilot.json`), and the grandchild clip map is empty.
-- **Not yet tried in a real browser end to end:** the frontend is checked by typecheck, build and pure self-checks (there is no frontend test runner on the approved list).
+- **No automated browser tests:** the frontend is checked by typecheck, build, the pure self-checks and manual runs of the deployed site.
 - "Forget this" deletes the memory but leaves the in-process counts until Director → Reset.
 
 ## Where things are
 | Path | What |
 |---|---|
-| [AGENTS.md](AGENTS.md) | rules for every AI coding agent (invariants, stack, sessions) |
-| [BUILD_GUIDE.md](BUILD_GUIDE.md) | the build order |
+| [AGENTS.md](AGENTS.md) | project rules: the 10 invariants, the stack, UX rules |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | data shapes, element ids, API, memory and safety design (source of truth) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | internal modules, the path of one tap, where each invariant is enforced |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | the 90-second demo, beat by beat (spec for the golden test) |

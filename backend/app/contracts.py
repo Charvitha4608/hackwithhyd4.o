@@ -410,6 +410,10 @@ class PlannedStep(Model):
     hint_level: int = Field(ge=0, le=3)
     #: effective mastery (p_known x recall) from the skill scoreboard
     effective: float | None = Field(default=None, ge=0, le=1)
+    #: one short English line naming the record behind this level ("slipped here 5 times, last
+    #: seen 7 days ago"). Built from the deterministic scoreboard, never by an LLM; None when
+    #: memory is OFF or the step has no history. Display only: nothing reads it back.
+    why: str | None = Field(default=None, max_length=120)
 
 
 class SessionStartResponse(GuidanceResponse):

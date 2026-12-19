@@ -13,7 +13,7 @@ import { useAudioPlayer } from './useAudioPlayer'
 import { BUTTON_SECONDARY, Card, ErrorState, LoadingState, useApiData } from './shared'
 
 export interface PromiseDef {
-  /** voice line id, or null when there is no recorded line (promise 4) */
+  /** voice line id, or null when there is no recorded line */
   lineId: string | null
   icon: IconName
   title: string
@@ -27,28 +27,28 @@ export const PROMISES: readonly PromiseDef[] = [
     icon: 'lock',
     title: 'Never asks for your PIN, OTP or money',
     body: 'Secret numbers are never asked for, stored or sent. On the PIN screen Sahay covers its eyes.',
-    enforcedBy: 'privacy.scrub() on every memory write; the PIN screen sends no taps',
+    enforcedBy: 'a privacy filter on every memory write; the PIN screen sends nothing',
   },
   {
     lineId: 'promise_no_pay',
     icon: 'hand',
     title: 'Never presses Pay for you',
     body: 'Sahay points and explains. She always presses Pay herself.',
-    enforcedBy: 'the guidance engine never targets an action on your behalf',
+    enforcedBy: 'Sahay only points; it has no way to tap for her',
   },
   {
     lineId: 'promise_tell_family',
     icon: 'home',
     title: 'Tells family only what you agree to',
     body: 'Family alerts are sent only with her consent, and never include the scam message.',
-    enforcedBy: 'consent check before every Telegram alert',
+    enforcedBy: 'a consent check before every family alert',
   },
   {
-    lineId: null,
+    lineId: 'promise_adult_register',
     icon: 'speech',
     title: 'Speaks to you as an adult',
     body: 'Colours, shapes and positions; praise for what you did; blames the design, never says "wrong".',
-    enforcedBy: 'reviewed voice-line templates (no free-form AI speech)',
+    enforcedBy: 'only reviewed, pre-recorded lines are spoken',
   },
 ]
 

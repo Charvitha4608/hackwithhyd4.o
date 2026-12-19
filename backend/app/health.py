@@ -74,5 +74,28 @@ class HealthBoard:
             self._latest.clear()
 
 
+def public_rung(name: str, rung: str | None, settings: Settings) -> str | None:
+    """The rung as the browser may see it: model ids become "main model" / "backup model N".
+
+    The status bar names each service by what it does; vendor and model ids stay server-side
+    (logs and HEALTH keep the real id for tests and debugging)."""
+    if rung is None:
+        return None
+    if name == "groq" and rung in settings.groq_models:
+        index = settings.groq_models.index(rung)
+        return "main model" if index == 0 else f"backup model {index}"
+    if "/" in rung:
+        return "model"
+    return rung
+
+
+def public_snapshot(settings: Settings) -> dict[str, ServiceStatus]:
+    """HEALTH.snapshot() with public rung names, for GET /api/health."""
+    return {
+        name: status.model_copy(update={"rung": public_rung(name, status.rung, settings)})
+        for name, status in HEALTH.snapshot(settings).items()
+    }
+
+
 #: the process-wide board
 HEALTH = HealthBoard()

@@ -1,5 +1,6 @@
 /**
- * Judge toggles: Memory ON/OFF, the Day switch, Amma/Nanna, subtitles and "blur all text".
+ * Judge toggles: Memory ON/OFF, the Day switch, Amma/Nanna, subtitles, small names under icons
+ * and "blur all text".
  *
  * Why one request per change: POST /demo/state switches bank ids, SimClock and scoreboard
  * together on the backend (CONTRACTS section 7), so the frontend never holds half a state. The
@@ -54,6 +55,9 @@ export interface TogglesProps {
   /** the language she speaks; frontend-only, so it never waits on /demo/state */
   language: Language
   onLanguage: (language: Language) => void
+  /** small names under the phone's icons and the dock, in her language (src/i18n.tsx) */
+  smallNames?: boolean
+  onToggleSmallNames?: () => void
   /** disable the controls while a /demo/state request is in flight */
   busy?: boolean
   elders?: readonly ElderChoice[]
@@ -80,6 +84,8 @@ export function Toggles({
   onToggleBlur,
   language,
   onLanguage,
+  smallNames,
+  onToggleSmallNames,
   busy = false,
   elders = DEFAULT_ELDERS,
 }: TogglesProps) {
@@ -196,7 +202,12 @@ export function Toggles({
       </div>
 
       {/* Display toggles */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        {onToggleSmallNames ? (
+          <button type="button" aria-pressed={!!smallNames} onClick={onToggleSmallNames} className={`${segment(!!smallNames)} rounded-xl ring-2 ring-slate-300`}>
+            <Icon name="tag" size={20} /> Small names
+          </button>
+        ) : null}
         <button type="button" aria-pressed={subtitles} onClick={onToggleSubtitles} className={`${segment(subtitles)} rounded-xl ring-2 ring-slate-300`}>
           <Icon name="speech" size={20} /> Subtitles
         </button>

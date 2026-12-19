@@ -9,7 +9,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { isDirectorMode } from '../config'
 import { Icon } from '../dashboard/icons'
-import { BUTTON_PRIMARY, BUTTON_SECONDARY, FOCUS_RING } from '../dashboard/shared'
+import { BUTTON_BASE, BUTTON_PRIMARY, FOCUS_RING } from '../dashboard/shared'
 
 export type DirectorBeat = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '7b'
 
@@ -21,9 +21,18 @@ export const DIRECTOR_BEATS: readonly { beat: DirectorBeat; label: string }[] = 
   { beat: '5', label: 'Memory OFF' },
   { beat: '6', label: 'Amma vs Nanna' },
   { beat: '7', label: 'Scam STOP' },
-  { beat: '8', label: 'Close' },
   { beat: '7b', label: 'Family approval' },
+  { beat: '8', label: 'Close' },
 ]
+
+/**
+ * The Director's own button looks. Each is BUTTON_BASE plus ONE background and ONE text colour:
+ * stacking a dark background on BUTTON_SECONDARY (which already sets bg-white text-slate-800)
+ * left two buttons as blank white boxes, because Tailwind picks between clashing utilities by
+ * stylesheet order, not by class order.
+ */
+const DIRECTOR_AMBER = `${BUTTON_BASE} bg-amber-600 text-white hover:bg-amber-700`
+const DIRECTOR_DARK = `${BUTTON_BASE} bg-slate-800 text-white ring-2 ring-slate-600 hover:bg-slate-700`
 
 /** Lines from docs/DEMO_SCRIPT.md, in English (the fakes and the alias matcher understand them). */
 export const PRETEND_PHRASES: readonly string[] = [
@@ -60,6 +69,7 @@ export interface DirectorBusy {
   sms?: boolean
   reset?: boolean
   pretend?: boolean
+  warmup?: boolean
 }
 
 export interface DemoDirectorProps {
@@ -68,6 +78,12 @@ export interface DemoDirectorProps {
   onScamSms: (threadId: 'cbi' | 'bank_otp') => void
   onReset: () => void
   onPretend: (text: string) => void
+  /**
+   * Ping every service before presenting. The deployed backend sleeps on Render's free tier and
+   * takes about a minute to wake, so the narrator presses this before the slot rather than
+   * discovering a cold start on stage.
+   */
+  onWarmUp?: () => void
   busy?: DirectorBusy
   /** override visibility; omit to use ?director=1 / the D key */
   visible?: boolean
@@ -82,6 +98,7 @@ export function DemoDirector({
   onScamSms,
   onReset,
   onPretend,
+  onWarmUp,
   busy = {},
   visible,
   onClose,
@@ -144,15 +161,20 @@ export function DemoDirector({
       </section>
 
       <section aria-label="Messages and reset" className="flex flex-col gap-2">
-        <button type="button" disabled={busy.sms} onClick={() => onScamSms('cbi')} className={`${BUTTON_PRIMARY} bg-amber-600 hover:bg-amber-700`}>
+        <button type="button" disabled={busy.sms} onClick={() => onScamSms('cbi')} className={DIRECTOR_AMBER}>
           <Icon name="bell" /> Trigger scam SMS
         </button>
-        <button type="button" disabled={busy.sms} onClick={() => onScamSms('bank_otp')} className={`${BUTTON_SECONDARY} bg-slate-800 text-white ring-slate-600 hover:bg-slate-700`}>
+        <button type="button" disabled={busy.sms} onClick={() => onScamSms('bank_otp')} className={DIRECTOR_DARK}>
           <Icon name="lock" /> Deliver legit OTP SMS
         </button>
-        <button type="button" disabled={busy.reset} onClick={onReset} className={`${BUTTON_SECONDARY} bg-slate-800 text-white ring-slate-600 hover:bg-slate-700`}>
+        <button type="button" disabled={busy.reset} onClick={onReset} className={DIRECTOR_DARK}>
           <Icon name="refresh" /> {busy.reset ? 'Resetting…' : 'Reset demo'}
         </button>
+        {onWarmUp ? (
+          <button type="button" disabled={busy.warmup} onClick={onWarmUp} className={DIRECTOR_DARK}>
+            <Icon name="bolt" /> {busy.warmup ? 'Warming up…' : 'Warm up services'}
+          </button>
+        ) : null}
       </section>
 
       <section aria-label="Pretend she said">

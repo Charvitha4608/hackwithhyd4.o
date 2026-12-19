@@ -13,7 +13,7 @@
     {
       "name": "nanna-usual-slips",
       "title_en": "Nanna's usual slips",
-      "content": "- Taps wrong_amount at step enter_amount: 3 times, last on Tue 1 Dec. Sahay now warns before this step.",
+      "content": "- Taps wrong_amount at the Enter amount (send money) step: 3 times, last on Tue 1 Dec. Sahay now warns before this step.",
       "based_on": [
         "scoreboard (simulated template)"
       ]

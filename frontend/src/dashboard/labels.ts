@@ -42,16 +42,18 @@ export interface LevelMeta {
   level: 0 | 1 | 2 | 3
   short: string
   long: string
+  /** the level in plain words, for the family page (no L-codes) */
+  plain: string
   /** Tailwind background class for the filled bar segment (one calm hue, light -> dark). */
   fill: string
 }
 
 /** CONTRACTS section 10.4: L0 full guidance ... L3 silent. One hue, light to dark (magnitude). */
 export const LEVELS: readonly LevelMeta[] = [
-  { level: 0, short: 'L0', long: 'Full guidance (finger + full sentence)', fill: 'bg-sky-300' },
-  { level: 1, short: 'L1', long: 'Short hint after 3 s', fill: 'bg-sky-500' },
-  { level: 2, short: 'L2', long: '"You know this one", hint only after a pause', fill: 'bg-sky-700' },
-  { level: 3, short: 'L3', long: 'Does it alone (silent, cheer at the end)', fill: 'bg-sky-900' },
+  { level: 0, short: 'L0', long: 'Full guidance (finger + full sentence)', plain: 'Needs full help', fill: 'bg-sky-300' },
+  { level: 1, short: 'L1', long: 'Short hint after 3 s', plain: 'Needs a short hint', fill: 'bg-sky-500' },
+  { level: 2, short: 'L2', long: '"You know this one", hint only after a pause', plain: 'Almost on her own', fill: 'bg-sky-700' },
+  { level: 3, short: 'L3', long: 'Does it alone (silent, cheer at the end)', plain: 'Does it alone', fill: 'bg-sky-900' },
 ]
 
 export function levelMeta(level: number): LevelMeta {

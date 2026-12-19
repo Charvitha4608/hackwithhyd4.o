@@ -30,6 +30,38 @@ export function summarise(d: DashboardResponse): { alone: number; total: number;
   }
 }
 
+/** Days between two ISO instants, or null if either is missing. */
+function daysBetween(from: string | null | undefined, to: string | null | undefined): number | null {
+  if (!from || !to) return null
+  const a = Date.parse(from)
+  const b = Date.parse(to)
+  if (Number.isNaN(a) || Number.isNaN(b)) return null
+  return Math.floor((b - a) / 86_400_000)
+}
+
+/**
+ * The one line a family member opens this page for: is she safe?
+ * Scams stopped in the last week, and when the last alert of any kind was.
+ */
+export function safetyLine(d: DashboardResponse): string {
+  const recentStops = d.alerts.filter((a) => {
+    if (a.kind !== 'stop') return false
+    const days = daysBetween(a.at, d.sim_now)
+    return days != null && days <= 7
+  }).length
+  const last = d.alerts.reduce<string | null>((acc, a) => (acc && acc >= a.at ? acc : a.at), null)
+  const lastDays = daysBetween(last, d.sim_now)
+  const lastText =
+    lastDays == null
+      ? 'no alerts yet'
+      : lastDays <= 0
+        ? 'last alert: today'
+        : lastDays === 1
+          ? 'last alert: yesterday'
+          : `last alert: ${lastDays} days ago`
+  return `${recentStops === 0 ? 'No scams' : `${recentStops} scam${recentStops === 1 ? '' : 's'} stopped`} this week · ${lastText}`
+}
+
 export function Overview({ elderId, elderName, day, memory }: OverviewProps) {
   const state = useApiData(() => api.dashboard(elderId), [elderId, day, memory])
   const name = elderName ?? elderId
@@ -39,14 +71,19 @@ export function Overview({ elderId, elderName, day, memory }: OverviewProps) {
         const s = summarise(d)
         return (
           <div className="flex flex-col gap-6">
+            {/* Safety first: a family member opens this page to ask "is she safe?", then "is she
+                getting better?". The page header already carries the demo badge, so the date line
+                no longer repeats "simulated". */}
             <section className="rounded-2xl bg-sky-900 p-6 text-white shadow-sm">
-              <p className="text-base font-semibold uppercase tracking-wide text-sky-200">
-                Today (simulated{day != null ? `, Day ${day}` : ''})
-              </p>
-              <p className="text-3xl font-extrabold">{formatSimDateLong(d.sim_now)}</p>
+              <p className="text-base font-semibold uppercase tracking-wide text-sky-200">Safety</p>
+              <p className="text-3xl font-extrabold">{safetyLine(d)}</p>
               <p className="mt-2 text-xl text-sky-100">
                 {name} does {s.alone} of {s.total} steps alone
-                {s.stops > 0 ? ` · ${s.stops} scam${s.stops === 1 ? '' : 's'} stopped` : ''}.
+                {s.stops > 0 ? ` · ${s.stops} scam${s.stops === 1 ? '' : 's'} stopped in all` : ''}.
+              </p>
+              <p className="mt-1 text-base text-sky-300">
+                {formatSimDateLong(d.sim_now)}
+                {day != null ? ` · day ${day}` : ''}
               </p>
             </section>
             <div className="grid gap-6 lg:grid-cols-2">

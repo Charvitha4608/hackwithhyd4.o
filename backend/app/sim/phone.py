@@ -511,7 +511,7 @@ def _render_elements(loc: Location, ctx: Context, *, inbox: tuple[str, ...], bal
             _el("home.app.messages", "messages", (56, 300, 180, 424), icon="envelope", colour="yellow"),
             _el("home.app.bank", "DemoBank", (211, 300, 335, 424), icon="rupee_coin", colour="blue"),
             _el("home.app.phone", "phone", (56, 488, 180, 612), icon="handset", colour="green"),
-            _el("home.app.chat", "chat", (211, 488, 335, 612), icon="chat_bubble", colour="green"),
+            _el("home.app.chat", "chat", (211, 488, 335, 612), icon="chat_bubble", colour="purple"),
         ]
     elif s == "phone.keypad":
         keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "star", "0", "hash"]

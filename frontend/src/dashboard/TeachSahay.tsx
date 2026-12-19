@@ -48,8 +48,10 @@ export function TeachSahay({ elderId, elderName }: TeachSahayProps) {
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <Card title={`Add something Sahay should know about ${name}`} icon="pen">
         <form onSubmit={submit} className="flex flex-col gap-4">
+          {/* Telugu is welcome: the field and the privacy filter both keep it as typed, and
+              "write it in English" shut out half of the family. */}
           <label htmlFor="teach-text" className="text-lg text-slate-700">
-            People, nicknames, routines. Write it in plain English.
+            People, nicknames, routines. Write it in simple words, in Telugu or English.
           </label>
           <textarea
             id="teach-text"
@@ -58,6 +60,7 @@ export function TeachSahay({ elderId, elderName }: TeachSahayProps) {
             rows={4}
             maxLength={MAX_LEN}
             placeholder="e.g. Dr. Rao is her doctor."
+            lang="te"
             className={`w-full rounded-xl border-2 border-slate-300 p-4 text-xl ${FOCUS_RING}`}
           />
           <div className="flex flex-wrap items-center gap-3">

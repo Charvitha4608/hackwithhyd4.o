@@ -193,9 +193,14 @@ def _slips(sb: Scoreboard, who: str) -> list[str]:
             continue
         kc, _, element = key.partition("|")
         info = cat.get((kc, element))
-        step = info.step_id if info else (kcs[kc].step_id if kc in kcs else kc)
+        kc_info = kcs.get(kc)
+        # Plain words, not the slug: this page is read by families and judges, so a step is named
+        # the way the Skills list names it ("Find star (video call)"), never "find_star".
+        step_id = info.step_id if info else (kc_info.step_id if kc_info else kc)
+        task_id = info.task_id if info else (kc_info.task_id if kc_info else "")
+        step = _step_name(step_id, task_id) if task_id else step_id.replace("_", " ").capitalize()
         out.append(
-            f"- Taps {slip_label(kc, element)} at step {step}: {_times(stat.count)}, "
+            f"- Taps {slip_label(kc, element)} at the {step} step: {_times(stat.count)}, "
             f"last on {_date_text(stat.last_seen)}. Sahay now warns before this step."
         )
     for group, stat in sorted(sb.stops.items()):

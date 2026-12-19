@@ -390,12 +390,15 @@ export function PlayMoneyIcon(p: IconProps) {
  * Deliberately abstract so it cannot be mistaken for any real bank (invariant 10).
  */
 export function DemoBankLogo({ size = 40, ...rest }: IconProps) {
+  // A bank building (made up, no real bank's mark). The old bar chart read as "signal" or "stats".
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false" {...rest}>
       <circle cx="20" cy="20" r="19" fill="#e0f2fe" />
-      <rect x="9" y="22" width="6" height="9" rx="3" fill="#38bdf8" />
-      <rect x="17" y="16" width="6" height="15" rx="3" fill="#0ea5e9" />
-      <rect x="25" y="10" width="6" height="21" rx="3" fill="#0369a1" />
+      <path d="M9 17 20 10l11 7z" fill="#0369a1" />
+      <rect x="11" y="18.5" width="3" height="9" rx="1" fill="#0ea5e9" />
+      <rect x="18.5" y="18.5" width="3" height="9" rx="1" fill="#0ea5e9" />
+      <rect x="26" y="18.5" width="3" height="9" rx="1" fill="#0ea5e9" />
+      <rect x="9" y="28.5" width="22" height="3" rx="1.5" fill="#0369a1" />
     </svg>
   )
 }

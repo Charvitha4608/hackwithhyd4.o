@@ -420,6 +420,16 @@ export class SessionController {
     this.ui.getState().patch({ learned: null })
   }
 
+  /**
+   * Re-read the screen for the judge panel. Call it when a page that renders the phone mounts:
+   * the startup read in install() happens before any phone is on the page (the face picker has
+   * none), so it falls back to "home.main, no elements", and because the screen never *changes*
+   * on the way from the picker to the phone, nothing would refresh it until she opened an app.
+   */
+  syncScreen(): void {
+    void this.refreshSnapshot()
+  }
+
   // =========================================================================
   // phone hooks
   // =========================================================================

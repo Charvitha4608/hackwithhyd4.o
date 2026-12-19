@@ -10,6 +10,10 @@
  *
  * bank.pin is FLAG_SECURE-style: the keys carry NO data-sid, the typed digits live only in this
  * component's local state and are wiped on unmount, and the store never sees them.
+ *
+ * Small names (src/i18n.tsx) sit under the main buttons. The shapes stay as they are because the
+ * recorded voice lines name them: "the big blue button with the arrow", "the little house at the
+ * top left", "the shield at the bottom".
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
@@ -20,12 +24,14 @@ import {
   HandIcon,
   HouseIcon,
   LockIcon,
+  PlusIcon,
   RupeeCoinIcon,
   RupeeIcon,
   ShieldIcon,
   TickIcon,
   ToggleIcon,
 } from '../../icons'
+import { PersonCaption, SmallName } from '../../i18n'
 import { usePhoneStore } from '../../store'
 import { CONTACT_IDS, NEW_PAYEE } from '../catalogue'
 import { BANK_HEADER_PX, BANK_ICON_BTN_PX } from '../sizes'
@@ -34,7 +40,8 @@ import { Digits, Info, PersonPhoto, ScreenRoot, Tap, groupIndian } from '../Tap'
 /** bank.btn.home and bank.review.cancel are finger targets: 72x72 (sizes.ts, AGENTS 7). */
 const ICON_BTN = { width: BANK_ICON_BTN_PX, height: BANK_ICON_BTN_PX } as const
 
-/** The DemoBank top bar: house (in-app home base) top-left, the made-up logo in the middle. */
+/** The DemoBank top bar: house (in-app home base, "first page") top-left, the made-up logo and
+ * the app's name in the middle. */
 function BankHeader({ withHome = true, right }: { withHome?: boolean; right?: ReactNode }) {
   return (
     <div className="flex items-center justify-between px-4" style={{ height: BANK_HEADER_PX }}>
@@ -44,15 +51,19 @@ function BankHeader({ withHome = true, right }: { withHome?: boolean; right?: Re
           label="bank home"
           icon="house"
           colour="blue"
-          className="flex items-center justify-center rounded-2xl bg-white text-blue-700 shadow-sm"
+          className="relative flex items-center justify-center rounded-2xl bg-white text-blue-700 shadow-sm"
           style={ICON_BTN}
         >
           <HouseIcon size={38} />
+          <SmallName k="bank.home" size="sm" />
         </Tap>
       ) : (
         <span style={{ width: BANK_ICON_BTN_PX }} />
       )}
-      <DemoBankLogo size={44} />
+      <span className="flex flex-col items-center gap-0.5">
+        <DemoBankLogo size={40} />
+        <SmallName k="bank.name" place="inline" size="sm" />
+      </span>
       {right ?? <span style={{ width: BANK_ICON_BTN_PX }} />}
     </div>
   )
@@ -70,7 +81,7 @@ export function BankHome() {
         label="balance"
         icon="rupee_coin"
         value={String(balance)}
-        className="mx-6 mt-4 flex h-[96px] items-center gap-4 rounded-3xl bg-white px-6 shadow-sm"
+        className="mx-6 mt-7 flex h-[96px] items-center gap-4 rounded-3xl bg-white px-6 shadow-sm"
       >
         <RupeeCoinIcon size={48} className="text-amber-500" />
         <Digits className="text-4xl font-semibold text-slate-800">{groupIndian(balance)}</Digits>
@@ -81,20 +92,22 @@ export function BankHome() {
           label="send money"
           icon="arrow_up_right"
           colour="blue"
-          className="flex h-[168px] w-[168px] items-center justify-center rounded-[44px] bg-blue-600 text-white shadow-lg"
+          className="relative flex h-[168px] w-[168px] items-center justify-center rounded-[44px] bg-blue-600 text-white shadow-lg"
         >
           <ArrowUpRightIcon size={96} strokeWidth={2.6} />
+          <SmallName k="bank.send" className="text-[17px]" />
         </Tap>
       </div>
-      <div className="absolute inset-x-0 bottom-10 flex justify-center">
+      <div className="absolute inset-x-0 bottom-14 flex justify-center">
         <Tap
           sid="bank.btn.safety"
           label="safety"
           icon="shield"
           colour="blue"
-          className="flex h-[84px] w-[84px] items-center justify-center rounded-full bg-white text-blue-700 shadow-md"
+          className="relative flex h-[96px] w-[96px] items-center justify-center rounded-full bg-white text-blue-700 shadow-md ring-2 ring-blue-100"
         >
-          <ShieldIcon size={48} />
+          <ShieldIcon size={54} />
+          <SmallName k="bank.safety" />
         </Tap>
       </div>
     </ScreenRoot>
@@ -105,14 +118,20 @@ export function BankPayees() {
   return (
     <ScreenRoot id="bank.payees" className={BANK_BG}>
       <BankHeader />
-      <div className="mx-auto mt-6 grid w-[320px] grid-cols-2 justify-items-center gap-y-7">
+      <div className="mx-auto mt-6 grid w-[320px] grid-cols-2 justify-items-center gap-y-14">
         {CONTACT_IDS.map((c) => (
-          <Tap key={c} sid={`bank.payee.${c}`} role="photo" label={c} className="rounded-full shadow-md">
+          <Tap key={c} sid={`bank.payee.${c}`} role="photo" label={c} className="relative rounded-full shadow-md">
             <PersonPhoto id={c} size={120} />
+            <PersonCaption id={c} />
           </Tap>
         ))}
-        <Tap sid="bank.payee.new" role="photo" label="new" icon="person" colour="grey" className="rounded-full shadow-md">
+        <Tap sid="bank.payee.new" role="photo" label="new" icon="person" colour="grey" className="relative rounded-full shadow-md">
           <PersonPhoto id={NEW_PAYEE} size={120} />
+          {/* a "+" so the silhouette reads as "someone new", not an empty profile */}
+          <span className="absolute right-0 bottom-0 flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white ring-4 ring-white" aria-hidden="true">
+            <PlusIcon size={22} strokeWidth={3} />
+          </span>
+          <SmallName k="bank.new_payee" />
         </Tap>
       </div>
     </ScreenRoot>
@@ -160,9 +179,10 @@ export function BankAmount() {
               label="next"
               icon="tick"
               colour="green"
-              className="flex h-[72px] items-center justify-center rounded-2xl bg-green-600 text-white shadow"
+              className="relative flex h-[72px] items-center justify-center rounded-2xl bg-green-600 text-white shadow"
             >
               <TickIcon size={44} strokeWidth={3} />
+              <SmallName k="bank.next" size="sm" />
             </Tap>
           ) : k === 'del' ? (
             <Tap
@@ -207,10 +227,11 @@ export function BankReview() {
             label="cancel"
             icon="cross"
             colour="grey"
-            className="flex items-center justify-center rounded-full bg-slate-200 text-slate-600"
+            className="relative flex items-center justify-center rounded-full bg-slate-200 text-slate-600"
             style={ICON_BTN}
           >
             <CrossIcon size={36} strokeWidth={2.6} />
+            <SmallName k="bank.cancel" size="sm" />
           </Tap>
         }
       />
@@ -245,6 +266,7 @@ export function BankReview() {
         >
           {payDisabled ? <LockIcon size={40} /> : <TickIcon size={52} strokeWidth={3} />}
           <RupeeIcon size={34} />
+          <SmallName k="bank.pay" tone="light" place="inline" className="text-[19px]" />
         </Tap>
       </div>
     </ScreenRoot>
@@ -346,9 +368,10 @@ export function BankSuccess() {
           label="done"
           icon="tick"
           colour="green"
-          className="flex h-[96px] w-[96px] items-center justify-center rounded-full bg-white text-green-700 shadow-md"
+          className="relative flex h-[96px] w-[96px] items-center justify-center rounded-full bg-white text-green-700 shadow-md"
         >
           <TickIcon size={56} strokeWidth={3} />
+          <SmallName k="bank.done" />
         </Tap>
       </div>
     </ScreenRoot>
@@ -370,12 +393,13 @@ function BankSafety({ on }: { on: boolean }) {
           icon="toggle"
           colour={on ? 'green' : 'grey'}
           aria-pressed={on}
-          className={`flex h-[180px] w-[180px] flex-col items-center justify-center gap-2 rounded-full shadow-lg ${
+          className={`relative flex h-[180px] w-[180px] flex-col items-center justify-center gap-2 rounded-full shadow-lg ${
             on ? 'bg-green-600 text-white' : 'bg-white text-slate-500 ring-8 ring-slate-200'
           }`}
         >
           {on ? <TickIcon size={72} strokeWidth={3} /> : <HandIcon size={72} />}
           <ToggleIcon on={on} size={56} />
+          <SmallName k="bank.stop_switch" className="mt-4" />
         </Tap>
       </div>
     </ScreenRoot>

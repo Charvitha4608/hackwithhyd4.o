@@ -1,24 +1,32 @@
 /**
- * Sahay app shell (first version; the integration phase extends it).
+ * Sahay app shell. Three audiences, three kinds of page:
  *
- * Hash routes: "#/" who is using? (face picker; the tap unlocks audio) · "#/phone" the simulated
- * phone with Sahay's overlay, dock and the judge column · "#/dashboard[/<tab>]" the family
- * dashboard · "#/compare" Amma vs Nanna. The Demo Director (?director=1 or D) floats on top.
- * Everything the phone does goes through the session controller (src/session).
+ * Grandparent: "#/" who is using? (face picker; the tap unlocks audio) · "#/phone" ONLY the
+ *   simulated phone and Sahay's dock, sized to the window. No nav bar, no status bar, no judge
+ *   tools. A press-and-hold "family" button in the corner leads to the family page.
+ * Family: "#/family[/<tab>]" the family tabs (safety, progress, people, teach, voice, promises).
+ * Demo (judges, presenters): "#/demo" phone + dock + judge column · "#/dashboard[/<tab>]" what
+ *   memory has learned (Notebook, Skills detail, Chart) · "#/compare" Amma vs Nanna. These get
+ *   the top nav and the service status bar.
+ *
+ * The Demo Director (?director=1 or D) floats on top of every page. Everything the phone does
+ * goes through the session controller (src/session).
  */
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
 import { unlockAudio } from './audio/audio'
 import type { HealthResponse, Slug } from './contracts'
-import { DashboardApp, type DashboardTabId } from './dashboard'
+import { ChipRow, DashboardApp, audienceOf, type DashboardTabId } from './dashboard'
 import { Icon } from './dashboard/icons'
 import { Badge, FOCUS_RING, errorMessage } from './dashboard/shared'
 import { DemoDirector, MemoryPanel, ScreenAsSahayReadsIt, SplitCompare, StatusBar, Toggles, type DirectorBeat, type DirectorBusy } from './judge'
+import { serviceName } from './judge/StatusBar'
 import { LearnedToday, SahayDock, SessionOverlay } from './overlay'
 import { PhoneShell } from './phone/PhoneShell'
 import { PHONE_PAGE_SCALE } from './phone/sizes'
+import { useNarrow } from './phone/useNarrow'
 import { PersonPhoto } from './phone/Tap'
-import { beatPlan, hashFor, parseHash, type Route, type RouteState } from './session/director'
+import { DEMO_ROUTES, beatPlan, hashFor, parseHash, type Route, type RouteState } from './session/director'
 import { useAttachedController, useSahay } from './session/hooks'
 import { memoryOffline } from './session/match'
 import { phoneStore, usePhoneStore } from './store'
@@ -53,7 +61,7 @@ const ELDERS: readonly { id: Slug; name: string }[] = [
 const CLIP_VOICE: Record<string, string> = { amma: 'Arjun', nanna: 'Ravi' }
 
 // ---------------------------------------------------------------------------
-// top nav (for judges)
+// top nav (demo pages only: judges and presenters)
 // ---------------------------------------------------------------------------
 
 function TopNav({ route }: { route: Route }) {
@@ -72,9 +80,11 @@ function TopNav({ route }: { route: Route }) {
   return (
     <nav className="flex flex-wrap items-center gap-2" aria-label="Sahay pages">
       <span className="mr-3 text-2xl font-black tracking-tight text-sky-800">Sahay</span>
-      {link('phone', 'Phone', 'speech')}
-      {link('dashboard', 'Dashboard', 'chart')}
+      {link('demo', 'Demo', 'compass')}
+      {link('dashboard', 'Memory', 'book')}
       {link('compare', 'Compare', 'users')}
+      {link('phone', 'Grandparent view', 'user')}
+      {link('family', 'Family page', 'home')}
       {link('picker', 'Who is using?', 'user')}
     </nav>
   )
@@ -121,8 +131,29 @@ function FacePicker() {
 }
 
 // ---------------------------------------------------------------------------
-// "#/phone": phone + dock + judge column
+// "#/demo": phone + dock + judge column (judges and presenters)
 // ---------------------------------------------------------------------------
+
+/**
+ * One step of how her words were understood, without vendor or model names:
+ * "stt:sarvam" -> "speech", "intent:<model id>:429" -> "model (429)", "intent:keyword" ->
+ * "keyword match". Service keys map to what the service does (judge/StatusBar.tsx).
+ */
+function publicPathStep(step: string): string {
+  const [kind, ...rest] = step.split(':')
+  const code = rest.length > 1 ? rest[rest.length - 1] : null
+  const what = rest.length > 1 ? rest.slice(0, -1).join(':') : rest[0] ?? ''
+  const isModel = what.includes('/') || /gpt|llama|qwen|whisper|saaras/i.test(what)
+  let name: string
+  if (kind === 'stt') {
+    name = what === 'sarvam' ? serviceName('sarvam') : what === 'whisper' ? serviceName('whisper') : what === 'text' ? 'typed' : what === 'fake' ? 'stand-in' : isModel ? 'speech model' : what
+  } else if (kind === 'intent') {
+    name = isModel ? 'understanding model' : what === 'keyword' ? 'keyword match' : what === 'fake' ? 'stand-in' : what
+  } else {
+    name = isModel ? 'model' : step
+  }
+  return code ? `${name} (${code})` : name
+}
 
 function SessionStrip() {
   const c = useAttachedController()
@@ -186,7 +217,7 @@ function SessionStrip() {
           <span className="font-semibold">{lastIntent.transcript ?? '—'}</span> → {lastIntent.intent}
           {lastIntent.contact_id ? ` · ${lastIntent.contact_id}` : ''}
           {lastIntent.amount != null ? ` · ₹${lastIntent.amount}` : ''}{' '}
-          <span className="text-slate-400">({lastIntent.path_used.join(' → ')})</span>
+          <span className="text-slate-400">({lastIntent.path_used.map(publicPathStep).join(' → ')})</span>
         </p>
       ) : null}
       {error ? (
@@ -198,7 +229,20 @@ function SessionStrip() {
   )
 }
 
-function PhonePage() {
+/** The STOP's "Why?" chips with their English text (they are no longer drawn on the phone). */
+function StopWhy() {
+  const stop = useSahay((s) => s.stop)
+  if (!stop || !stop.chips.length) return null
+  return (
+    <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-red-200" aria-label="Why Sahay stopped this">
+      <h2 className="mb-2 text-lg font-bold text-slate-800">Why Sahay said STOP</h2>
+      <ChipRow chips={stop.chips} />
+    </section>
+  )
+}
+
+/** "#/demo": the phone at real size, Sahay's dock and the judge column. */
+function DemoPage() {
   const c = useAttachedController()
   const demo = useSahay((s) => s.demo)
   const trace = useSahay((s) => s.trace)
@@ -209,17 +253,27 @@ function PhonePage() {
   const subtitles = usePhoneStore((s) => s.subtitles)
   const blur = usePhoneStore((s) => s.blurText)
   const language = usePhoneStore((s) => s.language)
+  const smallNames = usePhoneStore((s) => s.smallNames)
+  const narrow = useNarrow()
   const [busy, setBusy] = useState(false)
+
+  // The phone frame only exists once this page is mounted, so re-read the screen here. Without
+  // this, "Screen as Sahay reads it" stays empty on home.main: the startup read ran on the face
+  // picker (no phone on the page) and no screen *change* happens on the way here.
+  useEffect(() => {
+    c.syncScreen()
+  }, [c])
 
   return (
     <main className="flex flex-wrap items-start gap-6 p-4 xl:flex-nowrap">
-      <div className="flex shrink-0 items-start gap-4">
-        {/* Real size (scale 1): a scaled-down phone would shrink the 72 / 48 px targets on screen.
-            On a short window the page scrolls instead. */}
-        <div className="w-[440px]">
-          <PhoneShell overlay={<SessionOverlay />} scale={PHONE_PAGE_SCALE} />
+      <div className={`flex gap-4 ${narrow ? 'w-full flex-col items-center' : 'shrink-0 items-start'}`}>
+        {/* Real size (scale 1) on a normal window: a scaled-down phone would shrink the 72 / 48 px
+            targets on screen, and the page scrolls instead. On a judge's own phone the frame would
+            overflow the viewport, so there it fits the width and the dock moves underneath. */}
+        <div className={narrow ? 'w-full max-w-[440px]' : 'w-[440px]'}>
+          <PhoneShell overlay={<SessionOverlay />} scale={narrow ? undefined : PHONE_PAGE_SCALE} />
         </div>
-        <SahayDock />
+        <SahayDock direction={narrow ? 'row' : 'column'} />
       </div>
       <aside className="flex min-w-[340px] flex-1 flex-col gap-4" aria-label="Judge tools">
         <SessionStrip />
@@ -237,7 +291,10 @@ function PhonePage() {
           blur={blur}
           onToggleSubtitles={() => phoneStore.getState().setSubtitles(!subtitles)}
           onToggleBlur={() => phoneStore.getState().setBlurText(!blur)}
+          smallNames={smallNames}
+          onToggleSmallNames={() => phoneStore.getState().setSmallNames(!smallNames)}
         />
+        <StopWhy />
         <LearnedToday />
         <MemoryPanel
           trace={trace}
@@ -249,6 +306,85 @@ function PhonePage() {
         <ScreenAsSahayReadsIt snapshot={snapshot} targetId={target} />
       </aside>
     </main>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// "#/phone": the grandparent's page (only the phone and the dock)
+// ---------------------------------------------------------------------------
+
+/** Hold time for the family button, so a stray tap never leaves her phone. */
+const FAMILY_HOLD_MS = 1500
+
+/**
+ * A small grey "family" button in the corner. A family member presses and HOLDS it to reach the
+ * family page; a tap does nothing, so she can't wander off the phone by accident.
+ */
+function FamilyCorner() {
+  const [holding, setHolding] = useState(false)
+  useEffect(() => {
+    if (!holding) return
+    const t = window.setTimeout(() => go('family'), FAMILY_HOLD_MS)
+    return () => window.clearTimeout(t)
+  }, [holding])
+  const stop = () => setHolding(false)
+  return (
+    <button
+      type="button"
+      aria-label="Family page (press and hold)"
+      title="Family: press and hold"
+      onPointerDown={() => setHolding(true)}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') setHolding(true)
+      }}
+      onKeyUp={stop}
+      className={`fixed right-3 top-3 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-white/70 text-slate-400 ring-1 ring-slate-200 transition-colors ${
+        holding ? 'bg-slate-200 text-slate-700' : ''
+      } ${FOCUS_RING}`}
+    >
+      <Icon name="lock" size={20} />
+    </button>
+  )
+}
+
+function GrandparentPage() {
+  const narrow = useNarrow()
+  return (
+    <main
+      className={`flex h-screen items-center justify-center overflow-hidden p-3 ${
+        narrow ? 'flex-col gap-3' : 'gap-5'
+      }`}
+    >
+      {/* The phone fits the window height (never below 70% size) so every button is on screen
+          without scrolling; the dock beside it stays at full size. On a narrow window the dock
+          moves underneath, so neither is cut off. */}
+      <div className={`min-h-0 min-w-0 max-w-[440px] flex-1 ${narrow ? 'w-full' : 'h-full'}`}>
+        <PhoneShell overlay={<SessionOverlay />} minScale={narrow ? 0.4 : 0.7} />
+      </div>
+      <SahayDock direction={narrow ? 'row' : 'column'} />
+      <FamilyCorner />
+    </main>
+  )
+}
+
+/** The family page's own small header: no judge tools, a way back to her phone. */
+function FamilyHeader() {
+  return (
+    <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white/80 px-4 py-3">
+      <span className="mr-3 text-2xl font-black tracking-tight text-sky-800">Sahay</span>
+      <a
+        href={hashFor('phone')}
+        className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-lg font-semibold text-slate-700 hover:bg-slate-100 ${FOCUS_RING}`}
+      >
+        <Icon name="user" size={20} /> Back to her phone
+      </a>
+      <a href={hashFor('demo')} className={`ml-auto rounded-lg px-2 py-1 text-sm text-slate-400 hover:text-slate-600 ${FOCUS_RING}`}>
+        Demo view
+      </a>
+    </header>
   )
 }
 
@@ -272,6 +408,11 @@ export default function App() {
     void c.loadDemo()
   }, [c])
 
+  const isDemoRoute = DEMO_ROUTES.includes(route.route)
+  /** "#/dashboard" shows the memory insight tabs, "#/family" the family tabs. An old link such as
+   * "#/dashboard/alerts" opens the family page on that tab. */
+  const dashAudience = route.route === 'family' || audienceOf(route.tab) === 'family' ? 'family' : 'insights'
+
   const onHealth = useCallback((h: HealthResponse) => c.ui.getState().patch({ flags: h.flags }), [c])
 
   /**
@@ -290,11 +431,17 @@ export default function App() {
       msg = `reset: ${errorMessage(err)}`
     }
     const phone = phoneStore.getState()
-    const keep = { subtitles: phone.subtitles, blur: phone.blurText, language: phone.language }
+    const keep = {
+      subtitles: phone.subtitles,
+      blur: phone.blurText,
+      language: phone.language,
+      smallNames: phone.smallNames,
+    }
     phone.resetAll()
     phoneStore.getState().setSubtitles(keep.subtitles)
     phoneStore.getState().setBlurText(keep.blur)
     phoneStore.getState().setLanguage(keep.language)
+    phoneStore.getState().setSmallNames(keep.smallNames)
     await c.loadDemo()
     setResetSeq((n) => n + 1)
     return msg
@@ -348,10 +495,36 @@ export default function App() {
     }
   }, [])
 
+  /**
+   * Ping the backend and report each service in one line. On Render's free tier the first call
+   * after an idle spell wakes the instance and can take about a minute, so the narrator presses
+   * this before the slot instead of meeting a cold start on stage.
+   */
+  const warmUp = useCallback(async () => {
+    setBusy({ warmup: true })
+    const t0 = Date.now()
+    try {
+      const h = await api.health()
+      c.ui.getState().patch({ flags: h.flags })
+      const services = Object.entries(h.services)
+      const ok = services.filter(([, v]) => v.state === 'ok').length
+      const notOk = services
+        .filter(([, v]) => v.state !== 'ok')
+        .map(([k, v]) => `${serviceName(k)} ${v.state}`)
+      const secs = ((Date.now() - t0) / 1000).toFixed(1)
+      setStatus(
+        `warm up (${secs}s): ${ok}/${services.length} ready` + (notOk.length ? ` · ${notOk.join(', ')}` : ' · all green'),
+      )
+    } catch (err) {
+      setStatus(`warm up: ${errorMessage(err)}`)
+    }
+    setBusy({})
+  }, [c])
+
   const pretend = useCallback(
     async (text: string) => {
       setBusy({ pretend: true })
-      go('phone')
+      go('demo')
       await c.pretend(text)
       setBusy({})
     },
@@ -360,23 +533,35 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-col gap-3 border-b border-slate-200 bg-white/80 px-4 py-3">
-        <TopNav route={route.route} />
-        <StatusBar onHealth={onHealth} memoryOffline={memoryOffline(trace, demo)} />
-      </header>
+      {isDemoRoute ? (
+        <header className="flex flex-col gap-3 border-b border-slate-200 bg-white/80 px-4 py-3">
+          <TopNav route={route.route} />
+          <StatusBar onHealth={onHealth} memoryOffline={memoryOffline(trace, demo)} />
+        </header>
+      ) : null}
+      {route.route === 'family' ? <FamilyHeader /> : null}
+      {/* Grandparent and family pages show no status bar, but the app still needs the feature
+          flags it reports, so it keeps polling out of sight. */}
+      {isDemoRoute ? null : (
+        <div hidden>
+          <StatusBar onHealth={onHealth} memoryOffline={false} />
+        </div>
+      )}
 
       {route.route === 'picker' ? <FacePicker /> : null}
-      {route.route === 'phone' ? <PhonePage /> : null}
-      {route.route === 'dashboard' ? (
+      {route.route === 'phone' ? <GrandparentPage /> : null}
+      {route.route === 'demo' ? <DemoPage /> : null}
+      {route.route === 'dashboard' || route.route === 'family' ? (
         <main className="p-4">
           <DashboardApp
-            key={`${demo?.elder_id ?? 'amma'}-${route.seq}-${resetSeq}`}
+            key={`${route.route}-${demo?.elder_id ?? 'amma'}-${route.seq}-${resetSeq}`}
+            audience={dashAudience}
             elderId={demo?.elder_id ?? 'amma'}
             day={demo?.day ?? 1}
             memory={demo?.memory ?? 'on'}
             flags={flags ?? undefined}
-            initialTab={(route.tab as DashboardTabId | null) ?? undefined}
-            onTabChange={(t) => window.history.replaceState(null, '', hashFor('dashboard', t))}
+            initialTab={audienceOf(route.tab) === dashAudience ? (route.tab as DashboardTabId) : undefined}
+            onTabChange={(t) => window.history.replaceState(null, '', hashFor(route.route, t))}
           />
         </main>
       ) : null}
@@ -391,6 +576,7 @@ export default function App() {
         onScamSms={(t) => void scamSms(t)}
         onReset={() => void reset()}
         onPretend={(t) => void pretend(t)}
+        onWarmUp={() => void warmUp()}
         busy={busy}
         status={status}
         currentBeat={beat}

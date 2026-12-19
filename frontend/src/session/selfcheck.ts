@@ -314,10 +314,14 @@ export function runSessionSelfCheck(): string[] {
   ok(safetyScreenFor('bank.safety', false) === 'bank.safety' && safetyScreenFor('bank.home', true) === 'bank.home', 'other screens unchanged')
 
   // --- routes and Director beats ---------------------------------------------------
-  for (const r of ['picker', 'phone', 'dashboard', 'compare'] as const) {
+  for (const r of ['picker', 'phone', 'family', 'demo', 'dashboard', 'compare'] as const) {
     ok(parseHash(hashFor(r)).route === r, `route ${r} round-trips`)
   }
   ok(parseHash('#/dashboard/notebook').tab === 'notebook', 'dashboard tab parsed')
+  ok(parseHash(hashFor('family', 'alerts')).tab === 'alerts', 'family tab round-trips')
+  for (const b of ['2', '3', '5', '7', '7b']) {
+    ok(beatPlan(b).route === 'demo', `beat ${b} opens the demo page (phone + judge column), not the grandparent page`)
+  }
   ok(parseHash('#/nonsense').route === 'picker', 'unknown hash -> picker')
   const b7 = beatPlan('7')
   ok(b7.sms === 'cbi' && b7.open === 'messages.inbox' && b7.demo?.day === 12 && b7.demo?.memory === 'on', 'beat 7 = Day 12 + scam SMS + inbox')

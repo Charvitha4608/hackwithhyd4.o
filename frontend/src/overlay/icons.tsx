@@ -43,37 +43,40 @@ export function PointingHand({ size = 72 }: { size?: number }) {
   )
 }
 
-/** Two curved arrows: say it again. */
+/** A speaker with a curved "again" arrow: say it again. (Two circling arrows read as "refresh".) */
 export function RepeatIcon(p: P) {
   return (
     <Svg {...p}>
-      <path d="M4 11a8 8 0 0 1 13.7-5.6L20 7.7" />
-      <path d="M20 3v4.7h-4.7" />
-      <path d="M20 13a8 8 0 0 1-13.7 5.6L4 16.3" />
-      <path d="M4 21v-4.7h4.7" />
+      <path d="M3 10v4h3l4 3.5v-11L6 10H3z" />
+      <path d="M14.5 7.5a6 6 0 1 1-.8 9" />
+      <path d="M14.5 3.8v3.9h3.9" />
     </Svg>
   )
 }
 
-/** Three spaced dots on a line: say it in smaller pieces with pauses. */
+/** A tortoise: say it slowly, in small pieces. (A row of dots read as nothing.) */
 export function SlowerIcon(p: P) {
   return (
     <Svg {...p}>
-      <circle cx="4" cy="12" r="2" fill="currentColor" />
-      <circle cx="12" cy="12" r="2" fill="currentColor" />
-      <circle cx="20" cy="12" r="2" fill="currentColor" />
-      <path d="M2 18h20" strokeDasharray="2 4" />
+      <path d="M2.5 15.5a7.5 7 0 0 1 15 0z" fill="currentColor" fillOpacity="0.2" />
+      <path d="M2 15.5h16.5" />
+      <path d="M6.5 10.5l1.5 5M13.5 10.5l-1.5 5M4.2 12.5h11.6" />
+      <path d="M17.3 13.6l1.2-.7" />
+      <circle cx="20.4" cy="12.2" r="2.1" />
+      <path d="M5 15.5v3M15 15.5v3" />
     </Svg>
   )
 }
 
-/** Eye with a pointing arrow: show me where. */
+/** The same pointing finger Sahay draws on the phone, as an outline: show me where. */
 export function ShowMeIcon(p: P) {
   return (
     <Svg {...p}>
-      <path d="M2 11s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 11 2 11z" />
-      <circle cx="12" cy="11" r="2.6" />
-      <path d="M12 19v3M9.5 20.5 12 23l2.5-2.5" />
+      <path d="M22 14a8 8 0 0 1-8 8" />
+      <path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+      <path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" />
+      <path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10" />
+      <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
     </Svg>
   )
 }

@@ -1,6 +1,6 @@
 /** Family dashboard: public surface. Import from 'src/dashboard', not from the individual files. */
-export { DashboardApp, ChartTab, DASHBOARD_TABS, visibleTabs } from './DashboardApp'
-export type { DashboardAppProps, DashboardTabId } from './DashboardApp'
+export { DashboardApp, ChartTab, DASHBOARD_TABS, visibleTabs, audienceOf } from './DashboardApp'
+export type { DashboardAppProps, DashboardTabId, DashboardAudience } from './DashboardApp'
 export { Overview, summarise } from './Overview'
 export type { OverviewProps } from './Overview'
 export { Notebook, NotebookView } from './Notebook'

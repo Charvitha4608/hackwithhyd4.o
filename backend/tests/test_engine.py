@@ -626,3 +626,33 @@ def test_engine_modules_are_pure() -> None:
         assert "datetime.now" not in src and "date.today" not in src and "open(" not in src, info.name
         seen += 1
     assert seen >= 6
+
+# -- plan "why" (Compare page) ------------------------------------------------------------------
+
+
+def test_plan_why_names_the_record_behind_each_level() -> None:
+    """The Compare page's one-line reason. Deterministic, from the scoreboard only (invariant 1)."""
+    now = CLOCK.at_day(12)
+    sb = day12_scoreboard()
+    # find_star carries the 5 Recents slips of the demo story
+    assert steps.plan_why(sb, "find_star", now) == "slipped here 5x"
+    # a kc she has never met has no record at all
+    assert steps.plan_why(sb, "bank_find_send", now) is None
+    # a clean kc says so: that contrast is the whole point of the Compare page
+    assert steps.plan_why(sb, "open_phone_app", now) == "no slips here"
+    # a gap of two days or more is named; one day is not ("1 days ago" reads badly)
+    assert "last seen 8 days ago" in str(steps.plan_why(sb, "find_star", CLOCK.at_day(19)))
+
+
+def test_plan_why_is_empty_with_memory_off() -> None:
+    """Memory OFF must look like a brand-new elder here too, or the Compare page would leak."""
+    d = Driver("video_call", day=12, memory="off", scoreboard=day12_scoreboard(),
+               chipbook=ChipBook(own=day12_chips().own, community=newcomer_chips().community))
+    assert all(p.why is None for p in d.plan)
+
+
+def test_plan_why_is_on_every_planned_step_with_memory_on() -> None:
+    d = Driver("video_call", day=12, memory="on", scoreboard=day12_scoreboard(), chipbook=day12_chips())
+    whys = {p.step_id: p.why for p in d.plan}
+    assert whys["find_star"] is not None and "slipped here 5x" in whys["find_star"]
+    assert all(w is None or len(w) <= 120 for w in whys.values())

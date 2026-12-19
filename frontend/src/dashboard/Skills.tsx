@@ -35,8 +35,14 @@ export function SkillBar({ row, compact = false }: { row: SkillRow; compact?: bo
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className={`${compact ? 'text-lg' : 'text-xl'} font-semibold text-slate-900`}>{kcLabel(row.kc)}</span>
         <span className="text-base text-slate-600">
-          <span className="font-bold text-slate-900">{meta.short}</span>
-          {compact ? null : <> · {meta.long}</>}
+          {/* compact = the family pages: plain words, no L-codes */}
+          {compact ? (
+            <span className="font-semibold text-slate-800">{meta.plain}</span>
+          ) : (
+            <>
+              <span className="font-bold text-slate-900">{meta.short}</span> · {meta.long}
+            </>
+          )}
         </span>
       </div>
       <div

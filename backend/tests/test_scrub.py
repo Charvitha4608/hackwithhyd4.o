@@ -195,3 +195,13 @@ async def test_pin_through_retain_fact_never_reaches_memory() -> None:
     stored = _everything_stored(mem)
     assert "4321" not in stored and "9876543210" not in stored
     assert out.to_response().line == out.line
+
+def test_scrub_keeps_telugu_and_still_removes_secrets() -> None:
+    """Teach Sahay accepts Telugu (families write in their own script), so the filter must keep
+    the script intact while still taking out PINs, OTPs and phone numbers."""
+    from app.privacy.scrub import scrub
+
+    telugu = "\u0c1a\u0c3f\u0c28\u0c4d\u0c28"  # "chinna" in Telugu script
+    out = scrub(f"{telugu} number 9876543210, pin 1234")
+    assert telugu in out, "Telugu text must survive the scrubber"
+    assert "9876543210" not in out and "1234" not in out

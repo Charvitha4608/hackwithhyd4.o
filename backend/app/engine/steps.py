@@ -246,6 +246,41 @@ def read_amount(screen: ScreenSnapshot | None) -> int | None:
 # ---------------------------------------------------------------------------
 
 
+def plan_why(scoreboard: Scoreboard, kc: str, now: datetime) -> str | None:
+    """One short English line naming the record behind a step's help level.
+
+    PURE (``now`` is passed in) and derived only from the deterministic skill scoreboard, so it
+    can never disagree with the level beside it and no LLM is involved (invariant 1). ``None``
+    means "no record", which is what memory OFF always looks like, because the caller has already
+    replaced the scoreboard with a fresh one.
+
+    Display only: the Compare page puts it under a row where Amma and Nanna differ, so a judge
+    can read *why* the same request produced two different plans.
+    """
+    st = scoreboard.kc(kc)
+    # Slips are counted per (kc, element), so "5 Recents slips" sums the elements of this kc.
+    slips = sum(stat.count for key, stat in scoreboard.slips.items() if key.partition("|")[0] == kc)
+    if st.last_seen is None and not slips and not st.successes:
+        return None
+    bits: list[str] = []
+    if slips:
+        bits.append(f"slipped here {slips}x")
+    else:
+        # The contrast the Compare page is for: "Amma slipped here 5x" against "no slips here".
+        bits.append("no slips here")
+    if st.unprompted:
+        bits.append(f"did it alone {st.unprompted}x")
+    elif st.successes:
+        bits.append(f"needed help {st.successes}x")
+    if st.last_seen is not None:
+        days = max(0, (now - st.last_seen).days)
+        if days >= 2:
+            bits.append(f"last seen {days} days ago")
+    if not bits:
+        return None
+    return ", ".join(bits)[:120]
+
+
 def start_session(
     task: TaskMap,
     *,
@@ -284,7 +319,15 @@ def start_session(
         eff = round(max(0.0, min(1.0, eff)), 4)
         levels.append(level)
         effs.append(eff)
-        plan.append(PlannedStep(step_id=step.step_id, kc=step.kc, hint_level=level, effective=eff))
+        plan.append(
+            PlannedStep(
+                step_id=step.step_id,
+                kc=step.kc,
+                hint_level=level,
+                effective=eff,
+                why=plan_why(scoreboard, step.kc, now),
+            )
+        )
 
     state = SessionState(
         session_id=session_id,

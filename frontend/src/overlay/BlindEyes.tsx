@@ -3,6 +3,7 @@
  * No finger, no spotlight, pointer events pass through to the PIN pad.
  */
 import { EyeClosedIcon, LockIcon } from '../icons'
+import { SmallName } from '../i18n'
 import { STATUS_BAR_PX } from '../phone/PhoneShell'
 
 export function BlindEyes() {
@@ -15,6 +16,7 @@ export function BlindEyes() {
       >
         <EyeClosedIcon size={44} />
         <LockIcon size={30} />
+        <SmallName k="pin.blind" tone="light" place="inline" />
       </div>
     </div>
   )

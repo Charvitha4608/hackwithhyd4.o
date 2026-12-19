@@ -34,8 +34,17 @@ export type IconName =
   | 'speech'
   | 'coin'
   | 'refresh'
+  | 'steps'
+  | 'tag'
+  | 'bolt'
 
 const PATHS: Record<IconName, string[]> = {
+  // a lightning bolt: wake the sleeping services before presenting
+  bolt: ['M13 2 4 14h6l-1 8 9-12h-6z'],
+  // a staircase: a skill climbing from full guidance to doing it alone
+  steps: ['M3 20h5v-5h5v-5h5V5h3', 'M3 20h18'],
+  // a name tag: the small names under icons
+  tag: ['M3 12V4h8l10 10-8 8z', 'M7.5 8.5h.01'],
   user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21a8 8 0 0 1 16 0'],
   users: [
     'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',

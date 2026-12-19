@@ -9,7 +9,7 @@
  * Nothing runs on mount: every run spends recall quota and opens two sessions, so the presenter
  * presses "Run compare" (Beat 6 defaults: Day 12, memory ON, video call chinna).
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type { Guidance, MemoryMode, SessionStartResponse, Slug, TaskId } from '../contracts'
 import { ChipRow } from '../dashboard/ChipRow'
@@ -195,8 +195,15 @@ function PlanView({ res, differing }: { res: SessionStartResponse; differing: Se
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <Badge tone={trace.source === 'hindsight' ? 'green' : trace.source === 'cache' ? 'amber' : 'slate'}>
-          {trace.source === 'cache' ? 'memory offline (cached)' : `memory: ${trace.source}`}
+        <Badge
+          tone={trace.source === 'hindsight' ? 'green' : trace.source === 'cache' ? 'amber' : 'slate'}
+          title={
+            trace.source === 'cache'
+              ? 'Hindsight was not reached in time, so her saved snapshot answered. The plan below is still built from her memory.'
+              : undefined
+          }
+        >
+          {trace.source === 'cache' ? 'memory from saved snapshot' : `memory: ${trace.source}`}
         </Badge>
         <Badge>Hindsight calls: {trace.hindsight_calls ?? 0}</Badge>
         <Badge>recalled: {trace.recalled?.length ?? 0}</Badge>
@@ -215,16 +222,27 @@ function PlanView({ res, differing }: { res: SessionStartResponse; differing: Se
             const meta = levelMeta(p.hint_level)
             const changed = differing.has(p.step_id)
             return (
-              <tr key={p.step_id} className={`border-b border-slate-100 ${changed ? 'bg-sky-50' : ''}`}>
-                <th scope="row" className={`py-2 pr-2 ${changed ? 'font-bold' : 'font-normal'}`}>
-                  {kcLabel(p.kc)}
-                </th>
-                <td className="py-2 pr-2">
-                  <span className={`mr-2 inline-block h-3 w-8 rounded ${meta.fill}`} aria-hidden="true" />
-                  <span className="font-bold">{meta.short}</span>
-                </td>
-                <td className="py-2 text-right tabular-nums">{p.effective != null ? `${Math.round(p.effective * 100)}%` : '–'}</td>
-              </tr>
+              <Fragment key={p.step_id}>
+                <tr className={`${changed ? 'bg-sky-50' : 'border-b border-slate-100'}`}>
+                  <th scope="row" className={`py-2 pr-2 ${changed ? 'font-bold' : 'font-normal'}`}>
+                    {kcLabel(p.kc)}
+                  </th>
+                  <td className="py-2 pr-2">
+                    <span className={`mr-2 inline-block h-3 w-8 rounded ${meta.fill}`} aria-hidden="true" />
+                    <span className="font-bold">{meta.short}</span>
+                  </td>
+                  <td className="py-2 text-right tabular-nums">{p.effective != null ? `${Math.round(p.effective * 100)}%` : '–'}</td>
+                </tr>
+                {/* The before/after the judging criteria ask for: on a row where the two elders
+                    differ, the record that produced this level, straight from the scoreboard. */}
+                {changed ? (
+                  <tr className="border-b border-slate-100 bg-sky-50">
+                    <td colSpan={3} className="pb-2 pl-1 text-base text-sky-900">
+                      {p.why ? `because: ${p.why}` : 'because: no record of this step yet'}
+                    </td>
+                  </tr>
+                ) : null}
+              </Fragment>
             )
           })}
         </tbody>

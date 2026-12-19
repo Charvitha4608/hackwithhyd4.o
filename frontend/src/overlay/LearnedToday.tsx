@@ -13,10 +13,24 @@ export function LearnedToday() {
   if (!learned) return null
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sahay-fade-in" aria-label="What Sahay learned today">
-      <header className="mb-2 flex items-center gap-2">
-        <Icon name="book" />
-        <h2 className="text-lg font-bold text-slate-800">What Sahay learned today</h2>
-        <span className="ml-auto flex items-center gap-2">
+      {/* Title and close on one line, the saved / not-saved badge on its own line under it: a long
+          "not saved: memory offline ..." badge used to squeeze the title to one word per line. */}
+      <header className="mb-2 flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <span className="shrink-0">
+            <Icon name="book" />
+          </span>
+          <h2 className="text-lg font-bold text-slate-800">What Sahay learned today</h2>
+          <button
+            type="button"
+            onClick={() => c.dismissLearned()}
+            aria-label="Close"
+            className={`ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 ${FOCUS_RING}`}
+          >
+            <Icon name="cross" size={18} />
+          </button>
+        </div>
+        <div>
           {learned.written ? (
             <Badge tone="green" title="Retained to the live scratch bank">
               saved to {learned.bank_id ?? 'live bank'}
@@ -26,15 +40,7 @@ export function LearnedToday() {
               not saved{learned.reason_not_written ? `: ${learned.reason_not_written}` : ''}
             </Badge>
           )}
-          <button
-            type="button"
-            onClick={() => c.dismissLearned()}
-            aria-label="Close"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 ${FOCUS_RING}`}
-          >
-            <Icon name="cross" size={18} />
-          </button>
-        </span>
+        </div>
       </header>
       {learned.learned_today.length ? (
         <ul className="flex flex-col gap-1.5 text-base text-slate-700">

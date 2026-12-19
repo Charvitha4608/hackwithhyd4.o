@@ -3,32 +3,40 @@
  *
  * The tab bar puts the clock (Recents) RIGHT next to the star (Favourites) on purpose: that is
  * the slip the demo is built on (Day 1 she taps the clock; Day 12 memory warns her first).
- * They still keep an 8 px gap and >= 72 px targets (AGENTS.md UX rules).
+ * They still keep an 8 px gap and >= 72 px targets (AGENTS.md UX rules). Each tab now carries a
+ * small name in her language ("Family", "Recent calls", "Numbers"); the star and clock stay side
+ * by side so the Day 1 -> Day 12 story is unchanged.
  */
 import { CallDirectionIcon, ClockIcon, HandsetIcon, KeypadIcon, StarIcon, VideoCameraIcon } from '../../icons'
+import { PersonCaption, SmallName, personName, useSmallNames } from '../../i18n'
 import { usePhoneStore } from '../../store'
 import { CONTACT_IDS } from '../catalogue'
 import { Digits, Info, PersonPhoto, ScreenRoot, Tap } from '../Tap'
 
 type Tab = 'favourites' | 'recents' | 'keypad'
 
-/** Bottom tab bar, left -> right: star, clock, dial pad. 88 px tall, above the system bar. */
+/** Bottom tab bar, left -> right: star, clock, dial pad. 96 px tall, above the system bar. */
 function TabBar({ active }: { active: Tab }) {
+  const { on } = useSmallNames()
   const tab = (t: Tab) =>
-    `flex h-[72px] w-[76px] items-center justify-center rounded-2xl ${
+    `flex h-[80px] w-[100px] flex-col items-center justify-center gap-1 rounded-2xl ${
       active === t ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
     }`
+  const icon = on ? 36 : 44
   return (
-    <div className="absolute inset-x-0 bottom-0 flex h-[88px] items-center gap-2 border-t border-slate-200 bg-white px-5">
+    <div className="absolute inset-x-0 bottom-0 flex h-[96px] items-center gap-2 border-t border-slate-200 bg-white px-4">
       <Tap sid="phone.tab.favourites" role="tab" label="star" icon="star" colour={active === 'favourites' ? 'blue' : 'grey'} className={tab('favourites')}>
-        <StarIcon size={44} />
+        <StarIcon size={icon} />
+        <SmallName k="phone.favourites" place="inline" size="sm" />
       </Tap>
       <Tap sid="phone.tab.recents" role="tab" label="clock" icon="clock" colour={active === 'recents' ? 'blue' : 'grey'} className={tab('recents')}>
-        <ClockIcon size={44} strokeWidth={2.4} />
+        <ClockIcon size={icon} strokeWidth={2.4} />
+        <SmallName k="phone.recents" place="inline" size="sm" />
       </Tap>
       <span className="flex-1" />
       <Tap sid="phone.tab.keypad" role="tab" label="keypad" icon="keypad" colour={active === 'keypad' ? 'blue' : 'grey'} className={tab('keypad')}>
-        <KeypadIcon size={40} />
+        <KeypadIcon size={on ? 34 : 40} />
+        <SmallName k="phone.keypad" place="inline" size="sm" />
       </Tap>
     </div>
   )
@@ -87,6 +95,7 @@ const RECENTS: { contact: (typeof CONTACT_IDS)[number]; outgoing: boolean }[] = 
 ]
 
 export function PhoneRecents() {
+  const { on, lang } = useSmallNames()
   return (
     <ScreenRoot id="phone.recents" className="bg-white">
       <div className="flex items-center justify-center py-4 text-slate-400">
@@ -104,6 +113,7 @@ export function PhoneRecents() {
           >
             <PersonPhoto id={contact} size={64} />
             <CallDirectionIcon outgoing={outgoing} size={30} className={outgoing ? 'text-green-600' : 'text-blue-600'} />
+            {on ? <SmallName text={personName(contact, lang)} place="inline" /> : null}
             <span className="flex-1" />
             <HandsetIcon size={32} className="text-green-600" />
           </Tap>
@@ -120,10 +130,11 @@ export function PhoneFavourites() {
       <div className="flex items-center justify-center py-4 text-amber-400">
         <StarIcon size={40} />
       </div>
-      <div className="mx-auto grid w-[330px] grid-cols-2 justify-items-center gap-y-8">
+      <div className="mx-auto grid w-[330px] grid-cols-2 justify-items-center gap-y-12">
         {CONTACT_IDS.map((c) => (
-          <Tap key={c} sid={`phone.fav.${c}`} role="photo" label={c} className="rounded-full shadow-md">
+          <Tap key={c} sid={`phone.fav.${c}`} role="photo" label={c} className="relative rounded-full shadow-md">
             <PersonPhoto id={c} size={140} />
+            <PersonCaption id={c} />
           </Tap>
         ))}
       </div>
@@ -148,18 +159,20 @@ export function PhoneContact() {
           label="voice call"
           icon="handset"
           colour="green"
-          className="flex h-[96px] w-[96px] items-center justify-center rounded-full bg-green-600 text-white shadow-md"
+          className="relative flex h-[96px] w-[96px] items-center justify-center rounded-full bg-green-600 text-white shadow-md"
         >
           <HandsetIcon size={48} />
+          <SmallName k="phone.voice" />
         </Tap>
         <Tap
           sid="phone.contact.btn.video"
           label="video call"
           icon="video_camera"
           colour="green"
-          className="flex h-[96px] w-[96px] items-center justify-center rounded-full bg-green-600 text-white shadow-md"
+          className="relative flex h-[96px] w-[96px] items-center justify-center rounded-full bg-green-600 text-white shadow-md"
         >
           <VideoCameraIcon size={50} />
+          <SmallName k="phone.video" />
         </Tap>
       </div>
     </ScreenRoot>

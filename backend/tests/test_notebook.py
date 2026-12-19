@@ -120,9 +120,12 @@ def test_template_trained_scoreboard_and_diff_from_day1() -> None:
     day12 = template_snapshot("amma", _trained_scoreboard(), day=12, clock=clock)
     pages = {m.name: m.content for m in day12.models}
     assert "Sessions so far: video call 11." in pages["how-amma-learns"]
-    assert "Taps the clock icon (Recents) next to the star at step find_star: 5 times, last on Sun 29 Nov." in (
-        pages["amma-usual-slips"]
-    )
+    # Plain step name, never the slug: families and judges read this page (website audit, 19 Dec).
+    assert "find_star" not in pages["amma-usual-slips"]
+    assert (
+        "Taps the clock icon (Recents) next to the star at the Find star (video call) step: "
+        "5 times, last on Sun 29 Nov."
+    ) in pages["amma-usual-slips"]
     assert "fake-police message: once, last on Wed 2 Dec" in pages["amma-usual-slips"]
     assert "alone, no help needed" in pages["what-amma-does-alone"]
     assert "Largest payment Amma completed: ₹2,000." in pages["what-amma-does-alone"]

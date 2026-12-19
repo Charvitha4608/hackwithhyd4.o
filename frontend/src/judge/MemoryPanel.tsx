@@ -44,8 +44,8 @@ function SourceBadge({ trace, off }: { trace: MemoryTrace | null; off: boolean }
   if (!trace) return <Badge>no session yet</Badge>
   if (trace.source === 'cache') {
     return (
-      <Badge tone="amber" title="Hindsight unreachable: using the cached skill scoreboard">
-        <Icon name="clock" size={16} /> memory offline (cached)
+      <Badge tone="amber" title="Hindsight was not reached in time, so her saved snapshot (the cached skill scoreboard behind the Notebook) answered. Guidance still uses her memory.">
+        <Icon name="clock" size={16} /> memory from saved snapshot
       </Badge>
     )
   }

@@ -8,6 +8,7 @@
  */
 import { HandsetDownIcon, HandsetIcon, MicIcon, MicOffIcon, VideoCameraIcon, VideoCameraOffIcon } from '../../icons'
 import { usePhoneStore } from '../../store'
+import { SmallName } from '../../i18n'
 import { Digits, Info, PersonPhoto, ScreenRoot, Tap } from '../Tap'
 
 function CallScreen({ video }: { video: boolean }) {
@@ -53,27 +54,30 @@ function CallScreen({ video }: { video: boolean }) {
           label={muted ? 'unmute' : 'mute'}
           icon="mic"
           colour={muted ? 'white' : 'grey'}
-          className={`flex h-[72px] w-[72px] items-center justify-center rounded-full ${muted ? 'bg-white text-slate-800' : 'bg-white/20 text-white'}`}
+          className={`relative flex h-[72px] w-[72px] items-center justify-center rounded-full ${muted ? 'bg-white text-slate-800' : 'bg-white/20 text-white'}`}
         >
           {muted ? <MicOffIcon size={34} /> : <MicIcon size={34} />}
+          <SmallName k="call.mute" tone="light" size="sm" />
         </Tap>
         <Tap
           sid="call.btn.end"
           label="end call"
           icon="handset_down"
           colour="red"
-          className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-red-600 text-white shadow-lg"
+          className="relative flex h-[88px] w-[88px] items-center justify-center rounded-full bg-red-600 text-white shadow-lg"
         >
           <HandsetDownIcon size={48} />
+          <SmallName k="call.end" tone="light" />
         </Tap>
         <Tap
           sid="call.btn.camera"
           label={cameraOff ? 'camera on' : 'camera off'}
           icon="video_camera"
           colour={cameraOff ? 'white' : 'grey'}
-          className={`flex h-[72px] w-[72px] items-center justify-center rounded-full ${cameraOff ? 'bg-white text-slate-800' : 'bg-white/20 text-white'}`}
+          className={`relative flex h-[72px] w-[72px] items-center justify-center rounded-full ${cameraOff ? 'bg-white text-slate-800' : 'bg-white/20 text-white'}`}
         >
           {cameraOff ? <VideoCameraOffIcon size={34} /> : <VideoCameraIcon size={34} />}
+          <SmallName k="call.camera" tone="light" size="sm" />
         </Tap>
       </div>
     </ScreenRoot>

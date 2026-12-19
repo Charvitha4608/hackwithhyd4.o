@@ -2,11 +2,12 @@
  * Confirm what she asked for: a big photo (or the place she will be taken) + tick / cross.
  * The same card answers Sahay's own offers (practice_ready: the person's photo + coin + digits;
  * stop_switch_offer: a big shield), so there is one yes/no gesture on the phone.
- * No words and never her transcript (AGENTS.md section 7.6). Tick = sahay.confirm.yes (green,
+ * Never her transcript (AGENTS.md section 7.6); only small "No" / "Yes" names in her language. Tick = sahay.confirm.yes (green,
  * right), cross = sahay.confirm.no (grey, left), both 112 px.
  */
 import { ChipRow } from '../dashboard/ChipRow'
 import { CrossIcon, ShieldIcon, TickIcon } from '../icons'
+import { SmallName } from '../i18n'
 import { Digits, PersonPhoto, groupIndian } from '../phone/Tap'
 import { useController, useSahay } from '../session/hooks'
 import { placeIcon } from '../session/match'
@@ -63,18 +64,20 @@ export function ConfirmIntent() {
           data-sid="sahay.confirm.no"
           aria-label="No"
           onClick={() => c.confirmNo()}
-          className="sahay-overlay-btn flex h-[112px] w-[112px] items-center justify-center rounded-full bg-slate-300 text-slate-700 shadow-md"
+          className="sahay-overlay-btn relative flex h-[112px] w-[112px] items-center justify-center rounded-full bg-slate-300 text-slate-700 shadow-md"
         >
           <CrossIcon size={60} strokeWidth={3} />
+          <SmallName k="confirm.no" className="text-[17px]" />
         </button>
         <button
           type="button"
           data-sid="sahay.confirm.yes"
           aria-label="Yes"
           onClick={() => c.confirmYes()}
-          className="sahay-overlay-btn flex h-[112px] w-[112px] items-center justify-center rounded-full bg-emerald-600 text-white shadow-md"
+          className="sahay-overlay-btn relative flex h-[112px] w-[112px] items-center justify-center rounded-full bg-emerald-600 text-white shadow-md"
         >
           <TickIcon size={64} strokeWidth={3} />
+          <SmallName k="confirm.yes" className="text-[17px]" />
         </button>
       </div>
     </div>
