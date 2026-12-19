@@ -1,6 +1,6 @@
 ---
 title: "I gave my agent one job and Hindsight the rest"
-published: false
+published: false   # <-- LAST STEP: change to true, then click Publish
 tags: ai, agents, python, memory
 ---
 

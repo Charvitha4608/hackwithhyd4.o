@@ -1,6 +1,6 @@
 ---
 title: "Hindsight is not a database, and I learned it twice"
-published: false
+published: false   # <-- LAST STEP: change to true, then click Publish
 tags: ai, agents, python, memory
 ---
 

@@ -146,6 +146,10 @@ cd frontend; npm run typecheck; npm run build
 ```
 `backend/tests/test_golden_demo.py` is the **golden test**: it plays every beat of the demo script against the real app with fakes, and checks that the demo banks and the committed data files are never changed. Each of the 10 invariants in [AGENTS.md](AGENTS.md) has its own tests; [docs/ARCHITECTURE.md §10](docs/ARCHITECTURE.md) maps each one to the code and the tests.
 
+![Backend test run: 844 passed, 1 warning in 9.74s](docs/images/pytest-run.png)
+
+*Backend test run on 20 Dec 2026: 844 passed. The one warning is a library deprecation notice (Starlette's test client), not a failing test.*
+
 ## Fallbacks and the status bar
 Every outside service has a ladder, and the judge status bar shows which rung is in use (a dot per service: ok, fallback, down, fake, off):
 - **Intent:** Groq `gpt-oss-120b` → `gpt-oss-20b` → `qwen3.8-27b` → keyword/alias match → picture tiles.
