@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "learned": {
+      "title": "Learned",
+      "type": "boolean"
+    },
+    "line": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Line"
+    },
+    "phrase": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Phrase"
+    },
+    "reason_not_learned": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Not Learned"
+    }
+  },
+  "required": [
+    "learned"
+  ],
+  "title": "VoiceLearnResponse",
+  "type": "object"
+}

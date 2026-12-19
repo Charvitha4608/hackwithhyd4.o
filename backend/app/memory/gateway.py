@@ -58,6 +58,9 @@ NOT_CONFIGURED_REASON = "memory offline (no HINDSIGHT_API_KEY); the scoreboard s
 READ_ONLY_REASON = "demo banks are read-only"
 APPROVED_LINE = "Family approved a new-payee payment."
 DECLINED_LINE = "Family declined a new-payee payment."
+#: rule R7: a family contact, far above what she usually sends them (still no amount, no payee)
+APPROVED_UNUSUAL_LINE = "Family approved a payment much larger than she usually sends that person."
+DECLINED_UNUSUAL_LINE = "Family declined a payment much larger than she usually sends that person."
 
 RecallSource = Literal["hindsight", "cache", "off"]
 
@@ -551,12 +554,44 @@ class MemoryGateway:
         written, calls, reason = await self._write(bank_id, [item], document_id)
         return FactOutcome(written, bank_id if written else None, item.content, calls, reason)
 
-    async def record_approval_outcome(
-        self, elder_id: str, approved: bool, *, now: datetime, memory: MemoryMode = "on"
-    ) -> RetainOutcome:
-        """A de-identified approval line (no amount, no payee) to the live bank, source:family."""
+    async def retain_word(
+        self, elder_id: str, line: str, *, intent: str, contact_id: str, now: datetime, memory: MemoryMode = "on"
+    ) -> FactOutcome:
+        """A word Sahay learned from HER (she picked a picture tile after it did not understand
+        her): one scrubbed English line to ``sahay-<elder>-live`` with ``source:observed``.
+        Her own words only, never attacker text (invariant 3); numbers were removed upstream and
+        ``scrub`` runs again here (invariant 4)."""
         bank_id = live_bank_id(elder_id)
-        line = APPROVED_LINE if approved else DECLINED_LINE
+        clean = scrub(" ".join(line.split()))
+        if memory == "off":
+            return FactOutcome(False, None, clean, 0, MEMORY_OFF_REASON)
+        if not clean:
+            return FactOutcome(False, None, clean, 0, "nothing to retain")
+        item = _scrubbed(
+            RetainItem(
+                content=clean,
+                timestamp=now,
+                context=SESSION_CONTEXT,
+                metadata={"source": "observed", "elder_id": elder_id, "intent": intent, "contact_id": contact_id},
+                tags=(f"elder:{elder_id}", f"task:{intent}", "event:word", "source:observed"),
+                entities=({"text": _display(elder_id), "type": "PERSON"},),
+                observation_scopes=elder_scopes(elder_id, None),
+            )
+        )
+        document_id = f"word-{_short_hash(elder_id, clean, now.isoformat())}"
+        written, calls, reason = await self._write(bank_id, [item], document_id)
+        return FactOutcome(written, bank_id if written else None, item.content, calls, reason)
+
+    async def record_approval_outcome(
+        self, elder_id: str, approved: bool, *, now: datetime, memory: MemoryMode = "on", unusual: bool = False
+    ) -> RetainOutcome:
+        """A de-identified approval line (no amount, no payee) to the live bank, source:family.
+        ``unusual``: the request came from rule R7 (a family contact, unusually large)."""
+        bank_id = live_bank_id(elder_id)
+        if unusual:
+            line = APPROVED_UNUSUAL_LINE if approved else DECLINED_UNUSUAL_LINE
+        else:
+            line = APPROVED_LINE if approved else DECLINED_LINE
         if memory == "off":
             return RetainOutcome(False, bank_id, None, [line], 0, MEMORY_OFF_REASON)
         item = _scrubbed(

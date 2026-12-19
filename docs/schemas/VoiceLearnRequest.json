@@ -1,0 +1,38 @@
+{
+  "additionalProperties": false,
+  "description": "She picked a person's picture tile after Sahay did not understand her (memory ON).",
+  "properties": {
+    "contact_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Contact Id",
+      "type": "string"
+    },
+    "elder_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Elder Id",
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "video_call",
+        "send_money"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "utterance_id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Utterance Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "elder_id",
+    "utterance_id",
+    "intent",
+    "contact_id"
+  ],
+  "title": "VoiceLearnRequest",
+  "type": "object"
+}

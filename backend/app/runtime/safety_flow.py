@@ -43,6 +43,7 @@ from app.safety.templates import (
     alert_text,
     approval_text,
     own_safety_chips,
+    person_amount_chip,
     rule_chips,
     stop_line,
 )
@@ -112,6 +113,9 @@ class SafetyMixin(RuntimeBase):
             # a payment from a thread that already STOPPED is a STOP (one scam = one STOP)
             if thread_id is not None and thread_id in self.stop_threads.get(elder_id, set()):
                 self._flag_payee(elder_id, key)
+        live = self.live_scoreboard(elder_id, day) if memory == "on" else None
+        # R7 reads her history with THIS person; memory OFF = a fresh learner = no history
+        history = live.payee_stat(payee_contact_id) if live is not None and kind == "payment" else None
         result = evaluate(
             SafetyInput(
                 kind=kind,
@@ -121,6 +125,8 @@ class SafetyMixin(RuntimeBase):
                 message_text=_rules_text(message_text, thread_id),
                 usual_max_payment=elder.usual_max_payment,
                 approval_threshold=family.approval_threshold,
+                payee_payment_count=history.count if history else 0,
+                payee_max_paid=history.max_amount if history else 0,
                 trusted_payees=family.trusted_payees,
                 approved_payee_keys=frozenset(self.approved_payees.get(elder_id, ())),
                 stop_flagged_payee_keys=frozenset(self.stop_flagged.get(elder_id, ())),
@@ -129,7 +135,6 @@ class SafetyMixin(RuntimeBase):
         )
         check_id = new_id("chk", 6)
         scope = session_id or thread_id or check_id
-        live = self.live_scoreboard(elder_id, day) if memory == "on" else None
         trusted = elder.trusted_person
         lines = self.lines()
         guidance: Guidance | None = None
@@ -146,7 +151,14 @@ class SafetyMixin(RuntimeBase):
             guidance = lines.guidance("stop", stop_line(result.stop_group), variant_for=trusted,
                                       contact_id=trusted, chips=chips)
         elif result.decision == "needs_approval":
-            chips = rule_chips(result.rules_fired) + own_safety_chips(live, None, now=now)
+            person = None
+            if "R7" in result.rules_fired:
+                contact = self.family.contact(payee_contact_id) if payee_contact_id else None
+                person = person_amount_chip(live, payee_contact_id, contact.name_en if contact else "this person",
+                                            amount)
+            # R7: her history with this person says more than "never sent more than ₹2,000"
+            own = [person] if person is not None else own_safety_chips(live, None, now=now)
+            chips = rule_chips(result.rules_fired) + own
             approval = self._approval_for(
                 elder, check_id=check_id, scope=session_id or thread_id or "", key=key, amount=amount,
                 payee_contact_id=payee_contact_id, payee_masked=payee_masked, chips=chips,
@@ -479,19 +491,23 @@ class SafetyMixin(RuntimeBase):
         elder = self.family.elder(rec.elder_id)
         now = self.clock.at_day(rec.day)
         by = rec.who or "Family"
+        check = self.checks.get(rec.check_id)
+        unusual = check is not None and "R7" in check.rules_fired and "R1" not in check.rules_fired
+        what = "payment much larger than usual for that person" if unusual else "new-payee payment"
         if stopped:
-            summary = "A STOP cancelled a new-payee payment request; it can never be approved"
+            summary = f"A STOP cancelled a {what} request; it can never be approved"
         elif rec.status == "expired":
-            summary = "No answer in time, so the new-payee payment was declined"
+            summary = f"No answer in time, so the {what} was declined"
         else:
-            summary = f"{by} {'approved' if approved else 'declined'} a new-payee payment"
+            summary = f"{by} {'approved' if approved else 'declined'} a {what}"
         chips = list(self.checks[rec.check_id].chips) if rec.check_id in self.checks else []
         self.alerts.setdefault(elder.elder_id, []).append(
             Alert(id=new_id("alert", 6), kind="approval", at=now, summary_en=summary, chips=chips)
         )
         if rec.memory == "on" and not stopped:
             self.spawn(
-                self.gateway.record_approval_outcome(elder.elder_id, approved, now=now, memory=rec.memory),
+                self.gateway.record_approval_outcome(elder.elder_id, approved, now=now, memory=rec.memory,
+                                                     unusual=unusual),
                 "approval-memory",
             )
 

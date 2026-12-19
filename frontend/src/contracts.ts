@@ -88,7 +88,7 @@ export type RecalledType =
   | "observation" | "world" | "experience" | "mental_model" | "directive" | "scoreboard";
 export type ServiceState = "ok" | "fallback" | "down" | "fake" | "off";
 export type SafetyDecision = "allow" | "stop" | "needs_approval";
-export type SafetyRule = "R1" | "R2" | "R3" | "R4" | "R5" | "R6";
+export type SafetyRule = "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7";
 export type SafetyKind = "payment" | "message";
 export type ApprovalState = "pending" | "approved" | "declined" | "expired";
 export type SessionOutcome = "completed" | "abandoned" | "stopped";
@@ -348,6 +348,32 @@ export interface VoiceIntentResponse {
   path_used: string[];
   /** the confirm_intent item (photo + tick/cross + line), chosen by the backend */
   guidance?: Guidance | null;
+  /**
+   * set when Sahay did not understand her (picture tiles) and memory is ON: if she then picks a
+   * person's tile, POST /voice/learn with this id so Sahay understands her words next time
+   */
+  utterance_id?: string | null;
+}
+
+/** what a learned phrase can mean: a task that needs a person (the tasks on picture tiles) */
+export type LearnableIntent = "video_call" | "send_money";
+
+/** She picked a person's picture tile after Sahay did not understand her (memory ON). */
+export interface VoiceLearnRequest {
+  elder_id: Slug;
+  utterance_id: string;
+  intent: LearnableIntent;
+  contact_id: Slug;
+}
+
+export interface VoiceLearnResponse {
+  /** the phrase is now known (false with memory OFF or nothing learnable) */
+  learned: boolean;
+  /** her phrase as learned: normalised, numbers removed (judge panel / family only) */
+  phrase?: string | null;
+  /** the English memory line retained to her live bank (null if not retained) */
+  line?: string | null;
+  reason_not_learned?: string | null;
 }
 
 export interface LlmIntent {

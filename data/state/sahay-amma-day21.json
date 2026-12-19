@@ -97,6 +97,19 @@
     ]
   },
   "max_paid": 2000,
+  "paid_to": {
+    "chinna": {
+      "max_amount": 2000,
+      "dates": [
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-04",
+        "2026-12-08",
+        "2026-12-14"
+      ]
+    }
+  },
+  "words": {},
   "task_sessions": {
     "send_money": 5,
     "video_call": 20

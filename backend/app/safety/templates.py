@@ -9,6 +9,8 @@ English text for family and judges (the phone shows an icon + digits).
 * ``own_safety_chips``  - chips from her own skill scoreboard (source "own"): the biggest payment
                           she ever made, and "second fake-police message this month". Built from
                           numbers, so they also work when Hindsight is offline (source cache).
+* ``person_amount_chip`` - rule R7's own chip: "You usually send Arjun up to ₹2,000 (3 payments);
+                          this is ₹20,000", from her per-person payment history.
 * ``alert_text``        - the STOP alert to family: no amount, no digits, no message text.
 * ``approval_text``     - the Approve/Decline request: amount + masked payee + why (she agreed by
                           voice to ask family).
@@ -33,9 +35,10 @@ RULE_CHIP_TEXT: dict[str, str] = {
     "R4": "Real police never ask for money",
     "R5": "No one genuine asks for your OTP or PIN",
     "R6": "Never install an app a caller asks for",
+    "R7": "Much more than you usually send this person",
 }
 #: chip order: the reason that is easiest to grasp first (police), payment rules last
-RULE_CHIP_ORDER: tuple[str, ...] = ("R4", "R3", "R5", "R6", "R1", "R2")
+RULE_CHIP_ORDER: tuple[str, ...] = ("R4", "R3", "R5", "R6", "R7", "R1", "R2")
 
 #: STOP group -> base STOP line (the runtime/LineBook resolves the trusted-person variant)
 STOP_LINES: dict[str, str] = {
@@ -138,6 +141,25 @@ def own_safety_chips(scoreboard: Scoreboard | None, group: str | None, *, now: d
     return chips
 
 
+def person_amount_chip(scoreboard: Scoreboard | None, contact_id: str | None, name_en: str,
+                       amount: int | None) -> Chip | None:
+    """R7's own-history chip: what she usually sends THIS person, from her scoreboard (so it also
+    works when Hindsight is offline). None when there is no history or no amount."""
+    if scoreboard is None or amount is None or not contact_id:
+        return None
+    stat = scoreboard.payee_stat(contact_id)
+    if stat.count == 0 or stat.max_amount <= 0:
+        return None
+    times = "payment" if stat.count == 1 else "payments"
+    return Chip(
+        text=(f"You usually send {name_en} up to {format_inr(stat.max_amount)} "
+              f"({stat.count} {times}); this is {format_inr(amount)}"),
+        source="own",
+        proof_count=stat.count,
+        last_seen=stat.last_seen,
+    )
+
+
 def stop_line(group: str | None) -> str:
     """Base STOP line for the strongest rule group (variant resolved later by LineBook)."""
     if group is None:
@@ -170,7 +192,8 @@ def approval_text(
     payee_name: str | None = None,
     pronoun: Literal["she", "he"] = "she",
 ) -> str:
-    """Approve/Decline request for a new payee + big amount (never for a STOP, invariant 8).
+    """Approve/Decline request for a new payee + big amount, or a payment far above what she
+    usually sends a family contact (R7). Never for a STOP (invariant 8).
 
     Includes the amount, the masked payee (or a family-list name such as "Dr. Rao") and the chip
     texts; she agreed by voice that Sahay may ask family. A payee string that is not a proper

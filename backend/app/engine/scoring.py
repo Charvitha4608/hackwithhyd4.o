@@ -37,7 +37,7 @@ def apply_records(sb: Scoreboard, records: Iterable[EngineRecord], *, now: datet
         elif rec.kind == "stop":
             apply_stop(sb, rec.rules, now=now)
         elif rec.kind == "payment" and rec.amount:
-            apply_payment(sb, rec.amount)
+            apply_payment(sb, rec.amount, contact_id=rec.contact_id, on=now.date())
 
 
 def close_session(

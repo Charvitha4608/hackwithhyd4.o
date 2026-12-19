@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import secrets
+from collections import OrderedDict
 from collections.abc import Awaitable, Callable, Coroutine
 from datetime import UTC, datetime
 from pathlib import Path
@@ -53,6 +54,7 @@ CLEARED_STORES: tuple[str, ...] = (
     "approved_payees",
     "alerts",
     "consent_overrides",
+    "utterances",
     "intent_cache",
     "memory_gateway",
 )
@@ -149,6 +151,8 @@ class RuntimeBase:
         self.approved_payees: dict[str, set[str]] = {}
         self.alerts: dict[str, list[Alert]] = {}
         self.consent_overrides: dict[str, Consent] = {}
+        #: utterance_id -> a not-understood sentence's learnable phrase (POST /voice/learn)
+        self.utterances: OrderedDict[str, Any] = OrderedDict()
 
     # -- dynamic settings --------------------------------------------------------------------
 

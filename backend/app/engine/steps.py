@@ -993,7 +993,9 @@ def _success(
                 and screen_matches(state.task.goal_screen, screen.screen_id)):
             amount = (state.gate_check.amount if state.gate_check and state.gate_check.amount else state.amount)
             if amount:
-                result.records.append(EngineRecord(kind="payment", amount=amount, t_ms=event.t_ms))
+                paid = state.gate_check.payee_contact_id if state.gate_check else state.contact_id
+                result.records.append(EngineRecord(kind="payment", amount=amount, contact_id=paid,
+                                                   t_ms=event.t_ms))
                 _add_line(state, ev.payment_text(state.elder_display, amount, state.contact_id), "payment",
                           t_ms=event.t_ms)
         _celebrate(state, config, result)

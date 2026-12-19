@@ -77,6 +77,8 @@ class EngineRecord:
     rules: tuple[str, ...] = ()
     #: payment completed (bank.success in a real session)
     amount: int | None = None
+    #: payment: the family contact paid ("new" for a new payee), for the per-person history (R7)
+    contact_id: str | None = None
     t_ms: int = 0
 
 

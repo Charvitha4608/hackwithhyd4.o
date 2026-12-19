@@ -97,7 +97,7 @@ RecalledType = Literal[
 ]
 ServiceState = Literal["ok", "fallback", "down", "fake", "off"]
 SafetyDecision = Literal["allow", "stop", "needs_approval"]
-SafetyRule = Literal["R1", "R2", "R3", "R4", "R5", "R6"]
+SafetyRule = Literal["R1", "R2", "R3", "R4", "R5", "R6", "R7"]
 SafetyKind = Literal["payment", "message"]
 ApprovalState = Literal["pending", "approved", "declined", "expired"]
 SessionOutcome = Literal["completed", "abandoned", "stopped"]
@@ -460,6 +460,32 @@ class VoiceIntentResponse(Model):
     path_used: list[str]
     #: the confirm_intent item (photo + tick/cross + line), chosen by the backend
     guidance: Guidance | None = None
+    #: set when Sahay did not understand her (picture tiles) and memory is ON: if she then picks a
+    #: person's tile, POST /voice/learn with this id so Sahay understands her words next time
+    utterance_id: str | None = None
+
+
+#: what a learned phrase can mean: a task that needs a person (the tasks on picture tiles)
+LearnableIntent = Literal["video_call", "send_money"]
+
+
+class VoiceLearnRequest(Model):
+    """She picked a person's picture tile after Sahay did not understand her (memory ON)."""
+
+    elder_id: Slug
+    utterance_id: str = Field(min_length=1, max_length=40)
+    intent: LearnableIntent
+    contact_id: Slug
+
+
+class VoiceLearnResponse(Model):
+    #: the phrase is now known (False with memory OFF or nothing learnable)
+    learned: bool
+    #: her phrase as learned: normalised, numbers removed (judge panel / family only)
+    phrase: str | None = None
+    #: the English memory line retained to her live bank (None if not retained)
+    line: str | None = None
+    reason_not_learned: str | None = None
 
 
 class LlmIntent(Model):

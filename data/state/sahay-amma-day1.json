@@ -4,6 +4,8 @@
   "slips": {},
   "stops": {},
   "max_paid": 0,
+  "paid_to": {},
+  "words": {},
   "task_sessions": {},
   "practice": {},
   "applied_sessions": []

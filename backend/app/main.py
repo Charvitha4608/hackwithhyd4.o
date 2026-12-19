@@ -52,6 +52,8 @@ from app.contracts import (
     SessionStartRequest,
     SessionStartResponse,
     VoiceIntentResponse,
+    VoiceLearnRequest,
+    VoiceLearnResponse,
     VoiceLinesResponse,
 )
 from app.health import HEALTH, SERVICE_NAMES, public_snapshot  # noqa: F401 (SERVICE_NAMES re-exported for tests)
@@ -194,6 +196,12 @@ async def voice_intent(request: Request) -> VoiceIntentResponse:
 @router.post("/voice/intent_text", response_model=VoiceIntentResponse)
 async def voice_intent_text(body: IntentTextRequest) -> VoiceIntentResponse:
     return await get_runtime().voice_intent_text(body.elder_id, body.text)
+
+
+@router.post("/voice/learn", response_model=VoiceLearnResponse)
+async def voice_learn(body: VoiceLearnRequest) -> VoiceLearnResponse:
+    """She picked a person's picture tile after Sahay did not understand her: learn her words."""
+    return await get_runtime().voice_learn(body)
 
 
 @router.get("/voice/lines", response_model=VoiceLinesResponse)

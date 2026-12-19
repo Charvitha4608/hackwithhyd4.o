@@ -91,6 +91,19 @@
   },
   "stops": {},
   "max_paid": 5000,
+  "paid_to": {
+    "ravi": {
+      "max_amount": 5000,
+      "dates": [
+        "2026-11-26",
+        "2026-11-28",
+        "2026-12-01",
+        "2026-12-03",
+        "2026-12-05"
+      ]
+    }
+  },
+  "words": {},
   "task_sessions": {
     "send_money": 5,
     "video_call": 12

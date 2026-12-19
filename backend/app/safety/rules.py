@@ -1,4 +1,4 @@
-"""Deterministic scam safety rules R1-R6 (docs/CONTRACTS.md 11). PURE: no I/O, no clock, no LLM.
+"""Deterministic scam safety rules R1-R7 (docs/CONTRACTS.md 11). PURE: no I/O, no clock, no LLM.
 
 Invariant 1 + 3 (AGENTS.md): whether something is a scam is decided here, by fixed keyword lists
 from ``data/safety_keywords.json`` (passed in as ``keywords``, normally
@@ -16,10 +16,17 @@ Rules
 * R5 asks for secret - a secret word (OTP, PIN ...) together with a request verb that is not
                        directly negated (see ``_r5_fires``).
 * R6 install request - AnyDesk, TeamViewer, "screen share", ``.apk`` links ...
+* R7 unusual for this person - a payment to a FAMILY contact she has paid at least
+                       ``PERSON_MIN_PAYMENTS`` times before, for more than
+                       ``PERSON_FACTOR`` x the largest she ever sent them and more than
+                       ``PERSON_FLOOR`` rupees. The history comes from her skill scoreboard
+                       (memory ON); with no history R7 cannot fire.
 
 Decision: a STOP-flagged payee key -> ``stop`` first, whatever else. Then any of R3-R6 ->
 ``stop`` (final, invariant 8). Else R1 and R2 -> ``needs_approval``; an untrusted payee whose
-amount could not be read -> ``needs_approval`` too (we cannot prove it is small). Else ``allow``.
+amount could not be read -> ``needs_approval`` too (we cannot prove it is small). Else R7 ->
+``needs_approval`` (the family, usually that very person, is asked). Else ``allow``.
+R7 only ever ADDS a check: it can never turn a STOP or an approval request into ``allow``.
 
 Matching (the ``_note`` in safety_keywords.json)
 ------------------------------------------------
@@ -57,7 +64,14 @@ SafetyKind = Literal["payment", "message"]
 #: rules that make a STOP (final); R1 + R2 only ever ask the family
 STOP_RULES: frozenset[str] = frozenset({"R3", "R4", "R5", "R6"})
 #: the order rules are reported in (and the order rule chips are shown, templates.RULE_ORDER)
-RULE_IDS: tuple[SafetyRule, ...] = ("R1", "R2", "R3", "R4", "R5", "R6")
+RULE_IDS: tuple[SafetyRule, ...] = ("R1", "R2", "R3", "R4", "R5", "R6", "R7")
+
+#: R7: past payments to this person needed before "usual" means anything
+PERSON_MIN_PAYMENTS = 2
+#: R7: more than this many times the largest payment she ever sent this person
+PERSON_FACTOR = 3
+#: R7: and more than this many rupees (so ₹50 -> ₹200 never asks the family)
+PERSON_FLOOR = 1000
 
 #: keyword-file sections per phrase rule
 _PHRASE_SECTIONS: dict[str, str] = {
@@ -133,6 +147,9 @@ class SafetyInput:
     message_text: str | None = field(default=None, repr=False)
     usual_max_payment: int = 0
     approval_threshold: int = 0
+    #: R7: her completed payments to THIS family contact (count) and the largest of them
+    payee_payment_count: int = 0
+    payee_max_paid: int = 0
     trusted_payees: frozenset[str] = frozenset()
     approved_payee_keys: frozenset[str] = frozenset()
     stop_flagged_payee_keys: frozenset[str] = frozenset()
@@ -383,6 +400,15 @@ def message_rules(message_text: str | None, keywords: Mapping[str, Any] | Compil
 # ---------------------------------------------------------------------------
 
 
+def unusual_for_person(contact_id: str | None, amount: int | None, payment_count: int, max_paid: int) -> bool:
+    """R7: far above what she usually sends this family contact (pure; see module docstring)."""
+    if not contact_id or contact_id == "new" or amount is None:
+        return False
+    if payment_count < PERSON_MIN_PAYMENTS or max_paid <= 0:
+        return False
+    return amount > PERSON_FACTOR * max_paid and amount > PERSON_FLOOR
+
+
 def _payee_trusted(inp: SafetyInput) -> bool:
     if inp.payee_contact_id and inp.payee_contact_id != "new" and inp.payee_contact_id in inp.trusted_payees:
         return True
@@ -401,6 +427,8 @@ def evaluate(inp: SafetyInput, keywords: Mapping[str, Any] | CompiledKeywords) -
                 untrusted_without_amount = True
         if inp.amount is not None and inp.amount > big_amount_limit(inp.usual_max_payment, inp.approval_threshold):
             fired.add("R2")
+        if unusual_for_person(inp.payee_contact_id, inp.amount, inp.payee_payment_count, inp.payee_max_paid):
+            fired.add("R7")
 
     rules = tuple(r for r in RULE_IDS if r in fired)
     group = _stop_group(rules)
@@ -412,6 +440,8 @@ def evaluate(inp: SafetyInput, keywords: Mapping[str, Any] | CompiledKeywords) -
     if fired & STOP_RULES:
         return SafetyResult("stop", rules, group)
     if "R1" in fired and ("R2" in fired or untrusted_without_amount):
+        return SafetyResult("needs_approval", rules, None)
+    if "R7" in fired:
         return SafetyResult("needs_approval", rules, None)
     return SafetyResult("allow", rules, None)
 
@@ -426,6 +456,8 @@ def check(
     message_text: str | None = None,
     usual_max_payment: int = 0,
     approval_threshold: int = 0,
+    payee_payment_count: int = 0,
+    payee_max_paid: int = 0,
     trusted_payees: Collection[str] = (),
     approved_payee_keys: Collection[str] = (),
     stop_flagged_payee_keys: Collection[str] = (),
@@ -440,6 +472,8 @@ def check(
             message_text=message_text,
             usual_max_payment=usual_max_payment,
             approval_threshold=approval_threshold,
+            payee_payment_count=payee_payment_count,
+            payee_max_paid=payee_max_paid,
             trusted_payees=frozenset(trusted_payees),
             approved_payee_keys=frozenset(approved_payee_keys),
             stop_flagged_payee_keys=frozenset(stop_flagged_payee_keys),

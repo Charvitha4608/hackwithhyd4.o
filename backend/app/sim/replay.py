@@ -308,10 +308,14 @@ class _Session:
         self.checks += 1
         contact = check.payee_contact_id
         key = safety_rules.payee_key(self.elder.elder_id, contact, check.payee_masked if contact == "new" else None)
+        # R7 reads her history with this person, exactly as the runtime does (memory OFF: none)
+        history = self.state.scoreboard.payee_stat(contact) if self.memory == "on" else None
         res = safety_rules.check(
             kind="payment", keywords=load_safety_keywords(), payee_contact_id=contact, payee_key=key,
             amount=check.amount, usual_max_payment=self.elder.usual_max_payment,
             approval_threshold=self.family.approval_threshold, trusted_payees=self.family.trusted_payees,
+            payee_payment_count=history.count if history else 0,
+            payee_max_paid=history.max_amount if history else 0,
         )
         chips = rule_chips(res.rules_fired)
         if self.memory == "on":

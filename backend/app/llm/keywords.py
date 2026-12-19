@@ -13,13 +13,18 @@ call chinna" must still work. This is plain code, so it is predictable on stage:
   translated aliases, e.g. "little one" -> chinna) with rapidfuzz ``token_set_ratio >= 85``.
   Two different contacts tied for the best score = ambiguous = no contact (picture tiles).
 * **Amount**: the first number in the transcript ("500", "Rs.5,000", Telugu digits too).
+* **Learned words** (``learnable_phrase`` / ``match_learned``): her own phrase for a task + person,
+  learned when she picked a picture tile after Sahay did not understand her. The phrase is
+  normalised with every number removed (an amount is never learned), and a new sentence must
+  match the WHOLE phrase (rapidfuzz ``ratio >= 90``), so "the boy" cannot hijack "video call
+  the boy's teacher". Two different meanings tied = no match = picture tiles again.
 """
 
 from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from rapidfuzz import fuzz
@@ -28,6 +33,11 @@ from app.contracts import Intent
 from app.data import Contact
 
 ALIAS_THRESHOLD = 85
+#: whole-phrase similarity for a learned phrase (stricter than aliases: it was heard only once)
+LEARNED_THRESHOLD = 90
+#: a learnable phrase: at most this many characters and words (a sentence, not a story)
+LEARNED_MAX_CHARS = 60
+LEARNED_MAX_WORDS = 8
 KEYWORD_THRESHOLD = 85
 #: shorter words only match exactly ("pay" must not fuzzy-match "play")
 FUZZY_MIN_LEN = 5
@@ -143,3 +153,35 @@ def keyword_intent(transcript: str, contacts: Sequence[Contact]) -> KeywordMatch
         amount = parse_amount(transcript) if intent == "send_money" else None
         return KeywordMatch(intent, contact, amount, 0.6 if contact else 0.4)
     return KeywordMatch(intent, None, None, 0.6)
+
+
+def learnable_phrase(transcript: str | None) -> str | None:
+    """Her phrase as Sahay would learn it: normalised, every number and "rs" removed (amounts are
+    never learned), at least one letter, at most LEARNED_MAX_WORDS words / LEARNED_MAX_CHARS
+    characters. None if nothing is left to learn."""
+    if not transcript:
+        return None
+    words = [w for w in normalise(transcript).split() if not any(ch.isdigit() for ch in w) and w != "rs"]
+    phrase = " ".join(words)
+    if not phrase or len(words) > LEARNED_MAX_WORDS or len(phrase) > LEARNED_MAX_CHARS:
+        return None
+    return phrase
+
+
+def match_learned(transcript: str | None, learned: Mapping[str, tuple[str, str]]) -> str | None:
+    """The learned phrase this transcript says (whole-phrase ratio >= LEARNED_THRESHOLD), or None.
+    ``learned``: phrase -> (intent, contact_id). A tie between different meanings -> None."""
+    phrase = learnable_phrase(transcript)
+    if phrase is None or not learned:
+        return None
+    best_score = 0.0
+    best: dict[tuple[str, str], str] = {}
+    for known, meaning in learned.items():
+        score = 100.0 if known == phrase else fuzz.ratio(known, phrase)
+        if score < LEARNED_THRESHOLD:
+            continue
+        if score > best_score:
+            best_score, best = score, {meaning: known}
+        elif score == best_score:
+            best.setdefault(meaning, known)
+    return next(iter(best.values())) if len(best) == 1 else None

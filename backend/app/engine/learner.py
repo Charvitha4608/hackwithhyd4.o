@@ -29,6 +29,8 @@ HALF_LIFE_MIN = 0.25
 HALF_LIFE_MAX = 512.0
 #: dates kept per counter (enough for "seen N times" and "this month")
 MAX_DATES = 200
+#: the payee slot for a number that is not a family contact (contracts.NEW_PAYEE_SLOT)
+NEW_PAYEE = "new"
 
 #: STOP rule groups (docs/CONTRACTS.md 9): which STOP counter a rule feeds
 STOP_GROUP_OF_RULE: dict[str, str] = {"R3": "authority", "R4": "authority", "R5": "secret", "R6": "install"}
@@ -92,6 +94,40 @@ class PracticeStat:
 
 
 @dataclass
+class PayeeStat:
+    """Payments she completed to ONE family contact: the dates (oldest first) and the largest."""
+
+    dates: list[date] = field(default_factory=list)
+    max_amount: int = 0
+
+    @property
+    def count(self) -> int:
+        return len(self.dates)
+
+    @property
+    def last_seen(self) -> date | None:
+        return self.dates[-1] if self.dates else None
+
+
+@dataclass
+class LearnedWord:
+    """Her own words for a task + person, learned when she picked that person's picture tile
+    after Sahay did not understand her. ``dates``: each day she confirmed it (oldest first)."""
+
+    intent: str
+    contact_id: str
+    dates: list[date] = field(default_factory=list)
+
+    @property
+    def count(self) -> int:
+        return len(self.dates)
+
+    @property
+    def last_seen(self) -> date | None:
+        return self.dates[-1] if self.dates else None
+
+
+@dataclass
 class Scoreboard:
     elder_id: str
     kcs: dict[str, KcState] = field(default_factory=dict)
@@ -101,6 +137,11 @@ class Scoreboard:
     stops: dict[str, CountStat] = field(default_factory=dict)
     #: the largest payment she actually completed (rupees)
     max_paid: int = 0
+    #: family contact id -> her completed payments to that person (rule R7 "unusual for this
+    #: person"). New payees are never pooled here: only real family contact ids.
+    paid_to: dict[str, PayeeStat] = field(default_factory=dict)
+    #: her phrase (normalised, no digits) -> what it meant when she chose a picture tile
+    words: dict[str, LearnedWord] = field(default_factory=dict)
     #: finished sessions per task_id (an elder with 0 is a "newcomer" to that task)
     task_sessions: dict[str, int] = field(default_factory=dict)
     practice: dict[str, PracticeStat] = field(default_factory=dict)
@@ -121,6 +162,10 @@ class Scoreboard:
 
     def stop_stat(self, group: str) -> CountStat:
         return self.stops.get(group) or CountStat()
+
+    def payee_stat(self, contact_id: str | None) -> PayeeStat:
+        """Her payment history with this family contact (empty for None / unknown / "new")."""
+        return (self.paid_to.get(contact_id) if contact_id else None) or PayeeStat()
 
     def is_newcomer(self, task_id: str) -> bool:
         return self.task_sessions.get(task_id, 0) == 0
@@ -150,6 +195,14 @@ class Scoreboard:
             "slips": {k: [d.isoformat() for d in v.dates] for k, v in sorted(self.slips.items())},
             "stops": {k: [d.isoformat() for d in v.dates] for k, v in sorted(self.stops.items())},
             "max_paid": self.max_paid,
+            "paid_to": {
+                k: {"max_amount": v.max_amount, "dates": [d.isoformat() for d in v.dates]}
+                for k, v in sorted(self.paid_to.items())
+            },
+            "words": {
+                k: {"intent": v.intent, "contact_id": v.contact_id, "dates": [d.isoformat() for d in v.dates]}
+                for k, v in sorted(self.words.items())
+            },
             "task_sessions": dict(sorted(self.task_sessions.items())),
             "practice": {
                 k: {"streak": v.streak, "runs": v.runs, "real_done": v.real_done}
@@ -179,6 +232,16 @@ class Scoreboard:
             slips={k: _dates(v) for k, v in (raw.get("slips") or {}).items()},
             stops={k: _dates(v) for k, v in (raw.get("stops") or {}).items()},
             max_paid=int(raw.get("max_paid", 0)),
+            paid_to={
+                k: PayeeStat(dates=[date.fromisoformat(d) for d in v.get("dates") or []],
+                             max_amount=int(v.get("max_amount", 0)))
+                for k, v in (raw.get("paid_to") or {}).items()
+            },
+            words={
+                k: LearnedWord(intent=str(v["intent"]), contact_id=str(v["contact_id"]),
+                               dates=[date.fromisoformat(d) for d in v.get("dates") or []])
+                for k, v in (raw.get("words") or {}).items()
+            },
             task_sessions={k: int(v) for k, v in (raw.get("task_sessions") or {}).items()},
             practice={
                 k: PracticeStat(streak=int(v.get("streak", 0)), runs=int(v.get("runs", 0)),
@@ -248,9 +311,31 @@ def apply_stop(sb: Scoreboard, rules: list[str] | tuple[str, ...], *, now: datet
     return group
 
 
-def apply_payment(sb: Scoreboard, amount: int) -> None:
-    """A payment she actually completed (bank.success reached in a real session)."""
+def apply_payment(sb: Scoreboard, amount: int, *, contact_id: str | None = None, on: date | None = None) -> None:
+    """A payment she actually completed (bank.success reached in a real session).
+
+    ``contact_id``: the family contact it went to; a new payee ("new") or None is not tracked
+    per person, so two strangers can never add up to a "usual" amount."""
     sb.max_paid = max(sb.max_paid, int(amount))
+    if contact_id and contact_id != NEW_PAYEE and on is not None:
+        stat = sb.paid_to.setdefault(contact_id, PayeeStat())
+        stat.dates.append(on)
+        if len(stat.dates) > MAX_DATES:
+            del stat.dates[: len(stat.dates) - MAX_DATES]
+        stat.max_amount = max(stat.max_amount, int(amount))
+
+
+def learn_word(sb: Scoreboard, phrase: str, intent: str, contact_id: str, *, on: date) -> LearnedWord:
+    """Remember what her phrase meant. A different meaning for the same phrase REPLACES the old
+    one (she corrected Sahay by choosing another tile), with a fresh history."""
+    word = sb.words.get(phrase)
+    if word is None or (word.intent, word.contact_id) != (intent, contact_id):
+        word = LearnedWord(intent=intent, contact_id=contact_id)
+        sb.words[phrase] = word
+    word.dates.append(on)
+    if len(word.dates) > MAX_DATES:
+        del word.dates[: len(word.dates) - MAX_DATES]
+    return word
 
 
 def finish_session(sb: Scoreboard, task_id: str, session_id: str | None = None) -> None:

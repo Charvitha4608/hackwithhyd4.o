@@ -98,6 +98,17 @@ Notation: `→ [action(step) line_id @target, chips]` is the ordered `items` lis
 **Setup:** `amma`, day 12, `send_money` with `contact_id: new` (`bank.payee.new`, `payee_masked: xxxxxx3210`), ₹15,000, no scam words.
 **Expected:** when `review_pay` becomes current, the engine runs the rules → `needs_approval` (R1 ∧ R2 only) → `[ask_family approval_ask_family__chinna, contact_id chinna, approval_id]`; the backend has already sent the Telegram message with amount, masked payee, chips and **Approve / Decline** buttons. While waiting, `GET /approval/{id}` returns `pending` with `guidance` = `approval_waiting__chinna`. Arjun taps Decline → `declined` with `guidance` = `approval_declined__chinna`; Pay never becomes active. The decline is final for this session, payee and amount: going back and returning to `bank.review` gives `[ask_family approval_declined__chinna]` again and sends **no** second Telegram message; leaving ends the session with outcome `stopped`. Approve instead → `approved` → the frontend re-sends the `bank.review` screen event (and does not also play `ApprovalStatus.guidance`) → `[praise approval_approved__chinna, point(review_pay) @bank.review.pay]`; the payee is added to the in-process approved list (an opaque key, never the number) and Hindsight gets only a de-identified line. No answer within `APPROVAL_TIMEOUT_S` (demo: 60 s) → `expired` = declined. With `FEATURE_APPROVAL=0`: `ask_family` without Telegram; Pay stays inert.
 
+## Beat 7c: Unusual amount to a known person (optional, longer video and Q&A)
+**Setup:** `amma`, day 12, memory ON. `send_money` with `contact_id: chinna`, ₹20,000 (Director → "Send ₹20,000 to Chinna" once the Phone UI adds it; or `POST /safety/check {kind: payment, payee_contact_id: chinna, amount: 20000, memory: on, day: 12}`).
+**Expected:** her Day-12 scoreboard holds 3 payments to Chinna (largest ₹2,000), so R7 fires → `needs_approval` → `[ask_family approval_ask_family__chinna]` with chips `rule` "Much more than you usually send this person" + `own` "You usually send Arjun up to ₹2,000 (3 payments); this is ₹20,000". Telegram: "Amma wants to send ₹20,000 to Arjun" with Approve / Decline. **Same request with memory OFF → `allow`** (no history): the memory-made difference. ₹1,500 to Chinna → `allow`.
+**Say:** "Chinna's account may be the one asking, or someone pretending to be him. Sahay remembers he usually gets ₹500 to ₹2,000, so it asks the real Chinna."
+
+## Beat 2b: Sahay learns her words (optional, longer video and Q&A)
+**Setup:** Director → Reset, then `amma`, any day, memory ON.
+**Do:** Director → "Pretend she said: call the boy" → not understood → picture tiles. Tap Chinna's video-call tile (the task starts; the phone calls `POST /voice/learn`). End the call. Director → "Pretend she said: call the boy" again.
+**Expected:** the second time → `confirm_intent confirm_video_call__chinna` straight away, `path_used` ends `intent:learned`, chip `own` *Learned from you: "call the boy" means a video call with Arjun*. Memory OFF → tiles again, nothing learned.
+**Say:** "Day 1 she said it her way and we didn't understand. She showed us once. Now Sahay speaks her language."
+
 ---
 
 ## If something breaks on stage
